@@ -154,7 +154,7 @@ async function verifyDeferredResources(browser, base, width) {
 async function verifyPetRetry(browser, base) {
     const context = await createContext(browser, base);
     let attempts = 0;
-    await context.route('**/assets/pet-summon.js', route => ++attempts === 1 ? route.abort('failed') : route.continue());
+    await context.route(/\/assets\/pet-summon\.js(?:\?|$)/, route => ++attempts === 1 ? route.abort('failed') : route.continue());
     const page = await context.newPage();
     try {
         await page.goto(`${base}/index.html?music=off`, { waitUntil: 'domcontentloaded' });
@@ -165,6 +165,56 @@ async function verifyPetRetry(browser, base) {
         await page.waitForFunction(() => document.getElementById('summonMenu').classList.contains('show'));
         assert.equal(attempts, 2);
         console.log('PASS failed companion script can retry on the next click');
+    } finally {
+        await context.close();
+    }
+}
+
+async function verifyCompanionAnchors(browser, base) {
+    const context = await createContext(browser, base, { reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    try {
+        await page.goto(`${base}/index.html?music=off`, { waitUntil: 'domcontentloaded' });
+        for (const id of ['mochi', 'appcopilot', 'timo', 'mochi']) {
+            await page.locator('#summonBtn').click();
+            await page.locator(`#summonMenu [data-char="${id}"]`).click();
+            await page.waitForFunction(id => window.__mochiPet?.currentPetId === id
+                && window.__mochiPet.active && !document.getElementById('summonBtn').disabled, id);
+            const samples = await page.evaluate(async () => {
+                const pet = window.__mochiPet;
+                cancelAnimationFrame(pet.raf);
+                pet.raf = null;
+                pet.state = 'idle';
+                const samples = [];
+                for (const [pose, facing] of [['sit', 1], ['walk', 1], ['walk', -1], ['sleep', 1]]) {
+                    const frame = pet.poses[pose].frames[0];
+                    await pet.preloadFrame(frame).decode();
+                    pet.setPose(pose);
+                    pet.facing = facing;
+                    pet.render(pet.poseStartedAt);
+                    const box = pet.sprite.getBoundingClientRect();
+                    const stage = pet.el.getBoundingClientRect();
+                    const m = pet.frameMetrics[frame];
+                    const x = facing === 1 ? m.a : m.w - m.a;
+                    samples.push({
+                        pose, facing, expectedFrame: frame, frame: pet.currentFramePath,
+                        centerError: box.left + box.width * x / m.w - (stage.left + stage.width / 2),
+                        groundError: box.top + box.height * (m.g ?? m.b) / m.h - stage.bottom,
+                        aspectError: Math.abs(box.width / box.height - m.w / m.h)
+                    });
+                }
+                pet.startLoop();
+                return samples;
+            });
+            for (const sample of samples) {
+                const description = `${id} ${sample.pose} facing ${sample.facing}`;
+                assert.equal(sample.frame, sample.expectedFrame, description);
+                assert(Math.abs(sample.centerError) < 0.1, `${description} shifted horizontally by ${sample.centerError}px`);
+                assert(Math.abs(sample.groundError) < 0.1, `${description} moved the ground by ${sample.groundError}px`);
+                assert(sample.aspectError < 0.001, `${description} distorted the source image`);
+            }
+        }
+        console.log('PASS all companions retain their anchor, ground line and aspect ratio across poses, mirrors and switches');
     } finally {
         await context.close();
     }
@@ -201,6 +251,7 @@ async function verifyWithoutScript(browser, base) {
         }
         for (const width of [1440, 390]) await verifyDeferredResources(browser, base, width);
         await verifyPetRetry(browser, base);
+        await verifyCompanionAnchors(browser, base);
         await verifyWithoutScript(browser, base);
         fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
     } finally {

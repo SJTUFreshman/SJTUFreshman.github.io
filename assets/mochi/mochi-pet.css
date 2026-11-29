@@ -8,6 +8,7 @@
     pointer-events: none;
     display: none;
     overflow: visible;
+    transition-property: none;
     will-change: transform;
 }
 
@@ -17,7 +18,7 @@
 
 .mochi-sprite {
     position: absolute;
-    left: 0;
+    left: 50%;
     bottom: 0;
     width: var(--mochi-frame-width, 136px);
     height: var(--mochi-frame-height, 154px);
@@ -26,10 +27,11 @@
     image-rendering: pixelated;
     pointer-events: auto;
     cursor: pointer;
-    transform-origin: 50% 100%;
+    transform-origin: 0 100%;
     filter: none;
     user-select: none;
     -webkit-user-drag: none;
+    transition-property: none;
     will-change: transform;
 }
 

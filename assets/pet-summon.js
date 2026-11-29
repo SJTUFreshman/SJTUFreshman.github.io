@@ -2,7 +2,7 @@
     "use strict";
 
     const SESSION_KEY = "runde:pet-runtime:v2";
-    const RUNTIME_VERSION = "20260729-lazy-v4";
+    const RUNTIME_VERSION = "20261129-motion-v1";
     const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const PETS = {
         mochi: { name: "Mochi", accent: "#ff78ad" },
@@ -467,7 +467,8 @@
         if (!cache) return [];
         const launchSources = [
             ...(petInstance?.poses?.stand?.frames || []),
-            ...(petInstance?.poses?.walk?.frames || [])
+            ...(petInstance?.poses?.walk?.frames || []),
+            ...(petInstance?.clips?.sitToWalk?.frames || [])
         ];
         const images = Array.from(new Set(launchSources))
             .map((source) => cache.get(source))
@@ -536,7 +537,7 @@
     async function preparePet(petId, visual, forceRetry) {
         await ensureSystemAssets(petId, visual);
         if (!petInstance) {
-            petInstance = new window.MochiPet({ initialPetId: petId });
+            petInstance = new window.MochiPet({ initialPetId: petId, assetVersion: RUNTIME_VERSION });
             window.__mochiPet = petInstance;
             instrumentPet(petInstance);
         } else if (petInstance.currentPetId !== petId) {

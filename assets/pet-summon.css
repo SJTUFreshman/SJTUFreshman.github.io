@@ -29,7 +29,7 @@
     --pet-coral: #ff705f;
     --pet-gold: #ffd34f;
     position: relative;
-    z-index: 1005;
+    z-index: 10006;
     margin-left: 8px;
     font-family: var(--font-ui, "IBM Plex Sans", sans-serif);
 }

@@ -76,7 +76,7 @@
     <!-- Font Awesome -->
     <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
-    <link rel="stylesheet" href="assets/pet-summon.css?v=20261115-original-type">
+    <link rel="stylesheet" href="assets/pet-summon.css?v=20261129-motion-v1">
     <link rel="stylesheet" href="assets/site-identity.css?v=20261028-name-cycle">
     <script src="assets/site-identity.js?v=20261028-name-cycle" defer></script>
     <link rel="stylesheet" href="assets/news-journal.css?v=20261123-bound-journal">
@@ -1462,7 +1462,7 @@ function scheduleClustrMaps() {
         loading = true;
         button.setAttribute('aria-busy', 'true');
         const script = document.createElement('script');
-        script.src = 'assets/pet-summon.js';
+        script.src = 'assets/pet-summon.js?v=20261129-motion-v1';
         script.async = true;
         script.onload = () => {
             button.removeEventListener('click', activate, true);
