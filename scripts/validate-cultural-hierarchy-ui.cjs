@@ -178,6 +178,31 @@ async function test(browser, url, mobile) {
             const entry = graph.entryPoints[`europe_usa:overview:${country}`];
             check(entry.skipPeople && !entry.people.length, mode + ' ' + country + ' has no ethnicity gate');
             dialog = await open(page, { map: 'euro-usa', view: 'overview', region: { id: country, visited: false } });
+            const selectorId = await dialog.getAttribute('data-hierarchy-id');
+            const geographicOverview = dialog.locator('[data-geographic-overview]');
+            check(await geographicOverview.count() === 1, mode + ' ' + country + ' cultural selector offers the complete geographic overview');
+            await geographicOverview.click();
+            await dialog.locator('.region-landscape-svg').waitFor();
+            await dialog.locator('.region-load-status').waitFor({ state: 'detached' });
+            const registry = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/maps/regions/manifest.json'), 'utf8')).regions;
+            const geographicKey = [`europe_usa:overview:${country}`, `europe_usa:${country}`, country].find(key => registry[key]);
+            const published = registry[geographicKey];
+            const plate = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/maps/regions', typeof published === 'string' ? published : published.file), 'utf8'));
+            const terrain = dialog.locator('.region-landscape-svg .region-terrain-image');
+            const terrainHref = await terrain.getAttribute('href');
+            const expectedImage = /^(?:https?:|assets\/)/.test(plate.image) ? plate.image : 'assets/maps/regions/' + plate.image;
+            check(new URL(terrainHref, url).pathname === new URL(expectedImage, url).pathname &&
+                Number(await terrain.getAttribute('width')) === plate.width && Number(await terrain.getAttribute('height')) === plate.height,
+                mode + ' ' + country + ' overview renders the independently repaired whole-country plate');
+            check(await page.evaluate(async source => { const image = new Image(); image.src = source; await image.decode(); return image.naturalWidth >= 1200; }, terrainHref),
+                mode + ' ' + country + ' whole-country terrain actually decodes');
+            if (country === 'MEX') check(plate.complete_geometry_version && plate.geographic_bounds[1] < 15 && plate.geographic_bounds[2] > -87,
+                mode + ' Mexico overview reaches southern Chiapas and the Yucatán rather than the former map crop');
+            await dialog.locator('.region-explorer-close').click();
+            await nodeReady(dialog, selectorId);
+            check(await dialog.locator('[data-geographic-overview]').count() === 1 &&
+                await dialog.locator(`[data-hierarchy-target="${entry.start[0]}"]`).count() > 0,
+                mode + ' ' + country + ' closing geographic overview restores the culture selector');
             if (!entry.start.includes(await dialog.getAttribute('data-hierarchy-id'))) await branch(dialog, entry.start[0]);
             const current = await dialog.getAttribute('data-hierarchy-id');
             check(entry.start.includes(current) && await dialog.getAttribute('data-hierarchy-level') === 'culture',

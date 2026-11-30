@@ -1,7 +1,7 @@
 (function () {
     'use strict';
     const BASE = 'assets/maps/regions/';
-    const VERSION = '20261130-cultural-hierarchy-v1';
+    const VERSION = '20261130-cultural-hierarchy-v2';
     const cache = new Map();
     let active = null;
     let language = 'en';
@@ -245,6 +245,12 @@
         session.close.textContent = `← ${session.regionStack?.length ? titleOf(session.regionStack.at(-1).record) : copy().close}`;
         const body = node('section', 'atlas-hierarchy-hub');
         body.append(node('p', 'atlas-hierarchy-intro', local(record.description) || hierarchyWords().selection));
+        if (record.geographicOverview) {
+            const overview = node('button', 'region-enter-area', local({ en: 'Geographic overview', 'zh-CN': '地理全览', 'zh-TW': '地理全覽' }) + ' ↗');
+            overview.type = 'button'; overview.dataset.geographicOverview = '';
+            overview.addEventListener('click', () => openRelated(record.geographicOverview, record, null));
+            body.append(overview);
+        }
         const grid = node('div', 'atlas-hierarchy-grid');
         (record.children || []).forEach(child => {
             const card = node('button', 'atlas-hierarchy-card'); card.type = 'button'; card.dataset.hierarchyNode = child.id;
@@ -303,6 +309,7 @@
         if (!ids?.length) throw new Error('Missing hierarchy entry for the displayed region');
         if (ids.length === 1) return hierarchyRecord(ids[0]);
         return { id: `routes:${map}`, title: options.region ? options.region.title || options.region.label || options.region.name || hierarchyWords().browse : hierarchyWords().browse,
+            geographicOverview: entry?.skipPeople && options.region ? { map: options.map, view: options.view, region: options.region } : null,
             hierarchyHub: true, children: ids.map(id => graph.nodes[id]).filter(Boolean)
                 .sort((a, b) => Number(a.kind === 'context-index') - Number(b.kind === 'context-index')) };
     }
