@@ -79,8 +79,10 @@ async function setup(browser, url, mobile, noWebGL = false) {
     const page = await context.newPage(); page.setDefaultTimeout(30000);
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     await page.locator('.lang-btn[data-lang="zh-TW"]').click();
-    await page.locator('#sectionDrawerToggle').click();
-    await page.locator('#sectionDrawer [data-portal-id="footprints"]').click();
+    if (await page.locator('#sectionDrawerToggle').count()) {
+        await page.locator('#sectionDrawerToggle').click();
+        await page.locator('#sectionDrawer [data-portal-id="footprints"]').click();
+    } else await page.evaluate(() => openPortalPanel(portalDefinitions.find(portal => portal.id === 'footprints')));
     await page.locator('#chinaMap .footprints-preview-hits').waitFor();
     return { context, page };
 }

@@ -187,7 +187,7 @@ def dem(bounds, crs, extent, width, height):
     reproject(mosaic,elevation,src_transform=from_bounds(*source_extent,mosaic.shape[1],mosaic.shape[0]),src_crs='EPSG:3857',dst_transform=from_bounds(*extent,width,height),dst_crs=crs,resampling=Resampling.bilinear,num_threads=2)
     return elevation,zoom
 
-def plate(members, width=1280, height=1000):
+def plate(members, width=1280, height=1000, padding=110):
     outline=polygonal(make_valid(unary_union([m['geometry'] for m in members])))
     west,south,east,north=outline.bounds
     # Explicit sphere avoids PROJ-version differences in ellipsoidal eqc:
@@ -199,7 +199,7 @@ def plate(members, width=1280, height=1000):
     px,py=forward.transform(test_lon,test_lat)
     assert abs(gx[0]-px)<.001 and abs(gy[0]-py)<.001,'Raster/vector CRS mismatch'
     projected=transform(forward.transform,outline)
-    x0,y0,x1,y1=projected.bounds; scale=max((x1-x0)/(width-110),(y1-y0)/(height-110))
+    x0,y0,x1,y1=projected.bounds; scale=max((x1-x0)/(width-padding),(y1-y0)/(height-padding))
     cx,cy=(x0+x1)/2,(y0+y1)/2
     extent=(cx-width*scale/2,cy-height*scale/2,cx+width*scale/2,cy+height*scale/2)
     def pixels(lon,lat,z=None):

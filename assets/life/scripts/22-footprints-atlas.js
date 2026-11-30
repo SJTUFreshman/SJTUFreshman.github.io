@@ -4,7 +4,7 @@
     // 维护指南：tools/relief-atlas/ADDING-FOOTPRINTS.md；这里是显示层，不是到访/行程数据的编辑入口。
     // 新城市改 site_content.json 的 visited_china；新路线改 scripts/prepare-footprint-routes.py 再生成、打包。
     // 城市或路线重新打包后，同步修改此版本、life.html 中脚本的 atlas= 及全部 Life 资源的共享 v=。
-    const ATLAS_VERSION = '20261117-open-atlas';
+    const ATLAS_VERSION = '20261130-cultural-hierarchy-v1';
     const ATLAS_URL = `assets/maps/relief/atlas-preview.json?v=${ATLAS_VERSION}`;
     const MAP_DEFINITIONS = [
         {
@@ -539,6 +539,10 @@
         openButton.type = 'button';
         openButton.className = 'footprints-map-open';
         openButton.setAttribute('aria-haspopup', 'dialog');
+        const browseButton = document.createElement('button');
+        browseButton.type = 'button'; browseButton.className = 'footprints-map-open footprints-hierarchy-open';
+        browseButton.setAttribute('aria-haspopup', 'dialog');
+        browseButton.addEventListener('click', () => window.footprintsRegions?.open({ map: definition.id, browse: true, language: currentLanguage, trigger: browseButton }));
         const instance = {
             definition, map, box, viewport, stage,
             view: map.views[definition.defaultView] ? definition.defaultView : Object.keys(map.views)[0],
@@ -659,6 +663,7 @@
                 this.updateViewButtons();
                 openButton.textContent = `↗ ${currentCopy().expand}`;
                 openButton.setAttribute('aria-label', currentCopy().expand);
+                browseButton.textContent = localized({ en: 'Peoples & cultures', 'zh-CN': '民族与文化', 'zh-TW': '民族與文化' });
                 retry.textContent = currentCopy().retry;
                 insetTitles.forEach(({ inset, title }) => { title.textContent = localized(inset.title); });
                 this.updateHitLanguage?.();
@@ -670,7 +675,7 @@
         openButton.addEventListener('click', () => instance.openViewer());
         const actions = document.createElement('div');
         actions.className = 'footprints-map-title-actions';
-        actions.append(viewToggleFor(instance), openButton);
+        actions.append(viewToggleFor(instance), browseButton, openButton);
         box.closest('.footprints-map-card').querySelector('.map-card-title').append(actions);
         instance.setView(instance.view);
         instance.updateLanguage();

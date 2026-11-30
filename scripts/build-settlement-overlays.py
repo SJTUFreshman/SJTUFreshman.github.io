@@ -91,7 +91,7 @@ def svg_path(geom):
         return ''.join('M'+'L'.join(f'{x:.1f},{y:.1f}' for x,y in ring.coords)+'Z' for ring in [geom.exterior,*geom.interiors])
     return ''.join(svg_path(part) for part in getattr(geom,'geoms',[]))
 
-def project_view(view):
+def project_view(view,clip_override=None):
     width,height=view.get('width',1280),view.get('height',1000)
     x0,y0,x1,y1=view['extent_m']
     forward=Transformer.from_crs('ESRI:54009',view['projection'],always_xy=True)
@@ -108,7 +108,7 @@ def project_view(view):
         window=window.intersection(Window(0,0,src.width,src.height))
         values=src.read(1,window=window)
         source_transform=src.window_transform(window)
-    clip=outline_geometry(view.get('outline'))
+    clip=clip_override if clip_override is not None else outline_geometry(view.get('outline'))
     if clip is None:clip=box(0,0,width,height)
     def pixels(x,y,z=None):
         px,py=forward.transform(x,y)
@@ -143,16 +143,36 @@ def visited_places():
     # deliberately never converted to invented city visits.
     return result
 
+def region_views(doc):
+    """Separate page layout from each independently projected geography."""
+    whole=outline_geometry(doc.get('outline'))
+    if whole is None:whole=Polygon()
+    frames=doc.get('inset_frames',[])
+    rectangles=[box(f['x'],f['y'],f['x']+f['width'],f['y']+f['height']) for f in frames]
+    main=outline_geometry(doc.get('main_outline'))
+    if main is None:main=whole.difference(unary_union(rectangles)) if rectangles else whole
+    views=[(doc,main,None)]
+    for frame,rectangle in zip(frames,rectangles):
+        local=frame if 'extent_m' in frame else next(part for part in doc.get('insets',[]) if part['id']==frame['id'])
+        clip=outline_geometry(local.get('outline'))
+        if clip is None:
+            w,h=local.get('width',1280),local.get('height',1000)
+            clip=transform(lambda x,y,z=None:((np.asarray(x)-frame['x'])*w/frame['width'],(np.asarray(y)-frame['y'])*h/frame['height']),whole.intersection(rectangle))
+        views.append((local,clip,frame))
+    return views
+
 def region_markers(doc,cities):
-    clip=outline_geometry(doc.get('outline'))
-    if clip is None:return []
-    fwd=Transformer.from_crs('EPSG:4326',doc['projection'],always_xy=True)
-    x0,y0,x1,y1=doc['extent_m'];w,h=doc.get('width',1280),doc.get('height',1000)
     result=[]
-    for city in cities:
-        x,y=fwd.transform(*city['lngLat']);point=[(x-x0)/(x1-x0)*w,(y1-y)/(y1-y0)*h]
-        if clip.covers(Point(*point)):
-            result.append({**city,'point':[round(v,2) for v in point]})
+    seen=set()
+    for view,clip,frame in region_views(doc):
+        fwd=Transformer.from_crs('EPSG:4326',view['projection'],always_xy=True)
+        x0,y0,x1,y1=view['extent_m'];w,h=view.get('width',1280),view.get('height',1000)
+        for city in cities:
+            if city['id'] in seen:continue
+            x,y=fwd.transform(*city['lngLat']);point=[(x-x0)/(x1-x0)*w,(y1-y)/(y1-y0)*h]
+            if clip.covers(Point(*point)):
+                if frame:point=[frame['x']+point[0]/w*frame['width'],frame['y']+point[1]/h*frame['height']]
+                result.append({**city,'point':[round(v,2) for v in point]});seen.add(city['id'])
     return result
 
 def build_region(path,cities):
@@ -160,17 +180,20 @@ def build_region(path,cities):
     if not all(k in doc for k in ['id','projection','extent_m','outline']):return None
     output=OUT/'regions'/path.name
     # Content-only changes do not require recomputing the geographical mask.
-    key=hashlib.sha256((VERSION+json.dumps({k:doc.get(k) for k in ['id','projection','extent_m','outline','inset_frames']},sort_keys=True)).encode()).hexdigest()
+    geometry={k:doc.get(k) for k in ['id','projection','extent_m','outline','inset_frames']}
+    if doc.get('main_outline'):geometry['main_outline']=doc['main_outline']
+    frame_version='-fitted-frames-v1' if doc.get('inset_frames') else ''
+    key=hashlib.sha256((VERSION+frame_version+json.dumps(geometry,sort_keys=True)).encode()).hexdigest()
     existing=read(output) if output.exists() else {}
     if existing.get('geometryKey')==key:data=existing
     else:
-        data={'id':doc['id'],'version':VERSION,'geometryKey':key,**project_view(doc)}
-        for frame in doc.get('inset_frames',[]):
+        views=region_views(doc)
+        data={'id':doc['id'],'version':VERSION,'geometryKey':key,**project_view(doc,views[0][1])}
+        for local,clip,frame in views[1:]:
             # Frame extents describe an independently projected inset. Source
             # cell selection is exact; normal page-layout coordinates are not
             # treated as geographic coordinates.
-            local=frame if 'extent_m' in frame else next(part for part in doc.get('insets',[]) if part['id']==frame['id'])
-            inset=project_view(local)
+            inset=project_view(local,clip)
             if inset['paths']:
                 data.setdefault('insets',[]).append({'id':frame['id'],'frame':frame,**inset})
     data['visitedCities']=region_markers(doc,cities)

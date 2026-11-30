@@ -1,14 +1,14 @@
 """Publish an explorable plate for every region displayed by the three atlases.
 
 Existing independent administrative bakes are reused at their native scale.
-Previously unbaked foreign regions are clipped from the archived real-DEM atlas
-in its original projection; no invented elevations or borders are introduced.
-These contextual plates explicitly retain that provenance (they are not new
-independent lighting bakes). Run after build-region-terrain/content, then run
-build-footprint-previews and build-settlement-overlays if applicable.
+Existing complete-geometry plates are retained. The final stage audits every
+context plate against the archived full source geometry and independently
+rebuilds any clipped geography from real DEM samples. Run after
+build-region-terrain/content, then run build-footprint-previews and
+build-settlement-overlays if applicable.
 """
 from __future__ import annotations
-import argparse, concurrent.futures, gzip, hashlib, importlib.util, json, re
+import argparse, concurrent.futures, gzip, hashlib, importlib.util, json, re, subprocess, sys
 from copy import deepcopy
 from pathlib import Path
 from urllib.parse import quote, urlencode
@@ -48,6 +48,12 @@ def path_of(g):
 def explore(mapid,r):return {'map':mapid,'view':'detail','region':{k:r[k] for k in ['id','name','label','visited','country'] if k in r}}
 
 def plate(mapid,view,r,meta,image,members):
+    filename='coverage-'+hashlib.sha256(f'{mapid}:{view}:{r["id"]}'.encode()).hexdigest()[:16]
+    previous=OUT/(filename+'.json')
+    if previous.exists():
+        record=read(previous)
+        if record.get('complete_geometry_version'):
+            return previous.name,record
     source_path=r.get('boundary_path') or r.get('path','')
     # Atlas paths already describe precisely the displayed map window.
     g=shape_of(source_path).intersection(box(0,0,meta['width'],meta['height']))
@@ -66,7 +72,6 @@ def plate(mapid,view,r,meta,image,members):
         ring_mask=Image.new('1',mask.size);ImageDraw.Draw(ring_mask).polygon(ring,fill=1)
         mask=ImageChops.logical_xor(mask,ring_mask)
     rgba[:,:,3]=np.asarray(mask,dtype='uint8')*255
-    filename='coverage-'+hashlib.sha256(f'{mapid}:{view}:{r["id"]}'.encode()).hexdigest()[:16]
     Image.fromarray(rgba).save(OUT/(filename+'.webp'),quality=86,method=4)
     ex=meta['extent_km'];mw=meta['width'];mh=meta['height']
     def metres(x,y):return (ex[0]+x/mw*(ex[2]-ex[0]))*1000,(ex[3]-y/mh*(ex[3]-ex[1]))*1000
@@ -229,5 +234,6 @@ def main():
     all_content=read(OUT/'content.json');all_content['entries']=entries;write(OUT/'content.json',all_content)
     write(RELIEF/'atlas.json',atlas)
     print('Published coverage:',len(documents),'additional plates;',len(index['regions']),'entry keys',flush=True)
+    subprocess.run([sys.executable,str(ROOT/'scripts/build-complete-region-geography.py'),'--build'],check=True)
 
 if __name__=='__main__':main()

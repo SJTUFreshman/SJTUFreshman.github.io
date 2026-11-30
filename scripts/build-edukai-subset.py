@@ -68,6 +68,7 @@ LIFE_DATA_ROOTS = (
     REPO_ROOT / 'assets' / 'maps' / 'regions',
     REPO_ROOT / 'assets' / 'maps' / 'administrative',
     REPO_ROOT / 'assets' / 'maps' / 'settlements',
+    REPO_ROOT / 'assets' / 'maps' / 'hierarchy',
 )
 
 # Space is needed even if a future page happens to contain no literal spaces.

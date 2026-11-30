@@ -1,7 +1,7 @@
 (function () {
     'use strict';
     const BASE = 'assets/maps/regions/';
-    const VERSION = '20261117-settlement-guide-v1';
+    const VERSION = '20261130-cultural-hierarchy-v1';
     const cache = new Map();
     let active = null;
     let language = 'en';
@@ -25,6 +25,16 @@
         .replace(/\bR\.?O\.?C\b\.?/g, 'Chinese Taipei');
     const local = value => displayText(typeof value === 'object' && value ? value[language] || value.en || value['zh-CN'] || '' : value);
     const titleOf = item => local(item?.title || item?.label || item?.name || item?.id);
+    function unitMatchesId(unit, id, seen = new Set()) {
+        if (id == null) return false;
+        if ([unit.id, unit.administrativeId, unit.record?.region?.id].some(value => value != null && String(value) === String(id))) return true;
+        if (!unit.hierarchyNode || seen.has(unit.hierarchyNode)) return false;
+        seen.add(unit.hierarchyNode);
+        return (hierarchy?.nodes[unit.hierarchyNode]?.children || []).some(key => {
+            const child = hierarchy.nodes[typeof key === 'string' ? key : key.id];
+            return child && unitMatchesId({ ...child, hierarchyNode: child.id }, id, seen);
+        });
+    }
     function node(tag, className, text) {
         const element = document.createElement(tag);
         if (className) element.className = className;
@@ -119,7 +129,14 @@
             return { ...item, ...article, title: article.label || item.title || item.label };
         };
         Object.assign(detail, enrich(detail));
-        detail.subregions = (detail.subregions || []).map(enrich);
+        // Offshore frames can contain another piece of the same unit. Keep
+        // every path interactive while showing one entry in the region list.
+        const units = new Map();
+        (detail.subregions || []).map(enrich).forEach(unit => {
+            const previous = units.get(unit.id);
+            units.set(unit.id, previous ? { ...previous, path: [previous.path, unit.path].filter(Boolean).join(' ') } : unit);
+        });
+        detail.subregions = [...units.values()];
         detail.places = (detail.places || []).map(enrich);
         detail.credits = detail.credits || index.credits || [];
         detail.settlements = await settlements('regions', detail.id);
@@ -154,6 +171,141 @@
         (session?.models || []).forEach(dispose => dispose());
         if (session) session.models = [];
     }
+    const hierarchyWords = () => ({
+        en: { people: 'PEOPLES & TRADITIONS', culture: 'REGIONAL CULTURES', administrative: 'PRESENT-DAY ADMINISTRATIVE AREAS', context: 'GEOGRAPHIC REFERENCE', statistical: 'GEOGRAPHIC / STATISTICAL REFERENCE', browse: 'Explore the atlas', related: 'Related traditions', next: 'Continue exploring', selection: 'Choose a cultural route', route: 'Your route through the atlas' },
+        'zh-CN': { people: '民族与族群', culture: '地域文化', administrative: '现行行政单元', context: '地域资料索引', statistical: '地理／统计地域参照', browse: '民族与文化导览', related: '相关文化', next: '继续探索', selection: '选择一条文化脉络', route: '当前导览路径' },
+        'zh-TW': { people: '民族與族群', culture: '地域文化', administrative: '現行行政單元', context: '地域資料索引', statistical: '地理／統計地域參照', browse: '民族與文化導覽', related: '相關文化', next: '繼續探索', selection: '選擇一條文化脈絡', route: '目前導覽路徑' }
+    })[language] || {};
+    let hierarchy;
+    const hierarchyIndex = async () => hierarchy ||= await fetchJSON('assets/maps/hierarchy/manifest.json');
+    const sourceURL = source => typeof source === 'string' ? source : source?.url;
+    function hierarchyBreadcrumbs(record) {
+        const session = active;
+        const frames = [...(session.regionStack || [])];
+        if (session.view === 'administrative' && session.parent) frames.push({ record: session.parent, options: session.options });
+        const trail = [...frames.map(frame => frame.record), record];
+        if (!trail.some(item => item.hierarchyId || item.hierarchyHub)) return;
+        const nav = node('nav', 'atlas-breadcrumbs'); nav.setAttribute('aria-label', hierarchyWords().route);
+        trail.forEach((item, index) => {
+            if (index) nav.append(node('span', 'atlas-breadcrumb-divider', '›'));
+            const button = node('button', '', titleOf(item)); button.type = 'button';
+            if (item.hierarchyId) button.dataset.hierarchyTarget = item.hierarchyId;
+            if (index === trail.length - 1) button.setAttribute('aria-current', 'page');
+            else button.addEventListener('click', () => {
+                session.request = (session.request || 0) + 1;
+                session.regionStack = frames.slice(0, index); session.options = frames[index].options;
+                renderRecord(item); session.content.setAttribute('aria-busy', 'false'); session.content.scrollTop = 0;
+            });
+            nav.append(button);
+        });
+        session.content.prepend(nav);
+    }
+    async function hierarchyRecord(id) {
+        const graph = await hierarchyIndex(), item = graph.nodes[id];
+        if (!item) throw new Error('Unknown atlas hierarchy node: ' + id);
+        const children = (item.children || []).map(key => graph.nodes[typeof key === 'string' ? key : key.id]).filter(Boolean)
+            .sort((a, b) => Number(a.kind === 'context-index') - Number(b.kind === 'context-index'));
+        if (!item.record) return { ...item, id, hierarchyId: id, hierarchyHub: true, children, credits: [] };
+        const base = await resolveDetail(item.record);
+        const members = children.map(child => {
+            const geometry = (base.subregions || []).find(unit => unit.hierarchyNode === child.id || unit.id === child.id || unit.id === child.administrativeId || unit.id === child.record?.region?.id);
+            return { ...geometry, ...child, path: geometry?.path, hierarchyNode: child.id, title: child.title,
+                content: child.level === 'administrative' ? geometry?.content : null,
+                visited: geometry?.visited ?? child.visited, source: sourceURL(child.sources?.[0]) || geometry?.source };
+        });
+        return { ...base, title: item.title, description: item.description, content: item.level === 'administrative' ? base.content : null, source: sourceURL(item.sources?.[0]),
+            textSources: (item.sources || []).map(sourceURL).filter(Boolean), textKind: 'editorial-cultural',
+            hierarchyId: id, hierarchyLevel: item.level, hierarchyRelated: item.related || [], hierarchyKind: item.kind, hierarchyUnitType: item.unitType, note: item.geometryNote || base.note,
+            mode: 'hierarchy', subregions: members };
+    }
+    function renderRecord(record) {
+        if (record.hierarchyHub) return renderHierarchyHub(record);
+        renderDetail(record);
+    }
+    function hierarchyRelated(record) {
+        const ids = record.hierarchyRelated || record.related || [];
+        if (!ids.length) return;
+        const section = node('section', 'atlas-related'); section.append(node('h3', '', hierarchyWords().related));
+        ids.forEach(value => {
+            const id = typeof value === 'string' ? value : value.id, item = hierarchy?.nodes[id];
+            if (!item) return;
+            const button = node('button', '', titleOf(item) + ' ↗'); button.type = 'button';
+            button.addEventListener('click', () => openHierarchy(id, record)); section.append(button);
+        });
+        active.content.append(section);
+    }
+    function renderHierarchyHub(record) {
+        const session = active; if (!session) return;
+        disposeModels(session); session.record = record; session.view = 'region';
+        session.dialog.classList.remove('is-administrative'); session.dialog.classList.add('is-ready');
+        session.dialog.dataset.hierarchyId = record.hierarchyId || record.id;
+        session.dialog.dataset.hierarchyLevel = record.level || 'routes';
+        session.title.textContent = titleOf(record);
+        session.kicker.textContent = hierarchyWords()[record.unitType === 'statistical-reference' ? 'statistical' : record.kind === 'context-index' ? 'context' : record.level] || hierarchyWords().browse;
+        session.close.textContent = `← ${session.regionStack?.length ? titleOf(session.regionStack.at(-1).record) : copy().close}`;
+        const body = node('section', 'atlas-hierarchy-hub');
+        body.append(node('p', 'atlas-hierarchy-intro', local(record.description) || hierarchyWords().selection));
+        const grid = node('div', 'atlas-hierarchy-grid');
+        (record.children || []).forEach(child => {
+            const card = node('button', 'atlas-hierarchy-card'); card.type = 'button'; card.dataset.hierarchyNode = child.id;
+            card.dataset.hierarchyTarget = child.id;
+            if (child.preview) {
+                const img = node('img', child.previewKind === 'photo' ? 'atlas-hierarchy-photo' : '');
+                img.src = url(child.preview); img.alt = local(child.previewCaption); img.loading = 'lazy'; card.append(img);
+            }
+            const text = node('span', 'atlas-hierarchy-card-copy');
+            text.append(node('span', 'region-note-eyebrow', hierarchyWords()[child.unitType === 'statistical-reference' ? 'statistical' : child.kind === 'context-index' ? 'context' : child.level]), node('strong', '', titleOf(child)), node('span', 'atlas-hierarchy-card-description', local(child.description)), node('span', 'atlas-hierarchy-next', hierarchyWords().next + ' ↗'));
+            card.append(text); card.addEventListener('click', () => openHierarchy(child.id, record));
+            const tile = node('div', 'atlas-hierarchy-tile'); tile.append(card);
+            if (child.previewKind === 'photo' && child.previewCredit) {
+                const credit = node(child.previewSource ? 'a' : 'span', 'atlas-hierarchy-photo-credit', local(child.previewCredit));
+                if (child.previewSource) { credit.href = child.previewSource; credit.target = '_blank'; credit.rel = 'noopener noreferrer'; }
+                tile.append(credit);
+            }
+            grid.append(tile);
+        });
+        body.append(grid);
+        const sources = node('div', 'atlas-hierarchy-sources');
+        (record.sources || []).forEach((source, i) => { const link = node('a', '', `${copy().source} ${i + 1} ↗`); link.href = sourceURL(source); link.target = '_blank'; link.rel = 'noopener noreferrer'; sources.append(link); });
+        body.append(sources); session.content.replaceChildren(body); hierarchyBreadcrumbs(record); hierarchyRelated(record);
+    }
+    async function openHierarchy(id, parent) {
+        const session = active; if (!session) return;
+        const graph = await hierarchyIndex(), item = graph.nodes[id];
+        if (item?.administrativeId) {
+            session.adminHierarchy = id;
+            return openAdministrative({ ...item, id: item.administrativeId }, parent);
+        }
+        const request = session.request = (session.request || 0) + 1;
+        if (parent) (session.regionStack ||= []).push({ record: parent, options: session.options, unitId: id });
+        session.view = 'region-loading'; session.options = { hierarchyId: id };
+        session.close.textContent = `← ${parent ? titleOf(parent) : copy().close}`;
+        session.content.replaceChildren(node('p', 'region-load-status', copy().loading)); session.content.setAttribute('aria-busy', 'true');
+        const load = async () => {
+            try {
+                const record = await hierarchyRecord(id);
+                if (active === session && session.request === request && session.dialog.open) { renderRecord(record); session.content.scrollTop = 0; session.close.focus({ preventScroll: true }); }
+            } catch (error) {
+                if (active !== session || session.request !== request) return;
+                const retry = node('button', 'region-load-retry', copy().retry); retry.type = 'button'; retry.addEventListener('click', load);
+                session.content.replaceChildren(node('p', 'region-load-status', copy().failed), retry); console.warn('Atlas hierarchy:', error);
+            } finally { if (active === session && session.request === request) session.content.setAttribute('aria-busy', 'false'); }
+        };
+        await load();
+    }
+    async function initialRecord(options) {
+        if (options.raw === true) return resolveDetail(options);
+        const graph = await hierarchyIndex();
+        if (options.hierarchyId) return hierarchyRecord(options.hierarchyId);
+        const map = options.map.replace('east-asia', 'east_asia').replace('euro-usa', 'europe_usa');
+        const entry = graph.entryPoints[`${map}:${options.view}:${options.region?.id}`];
+        const ids = options.browse ? graph.mapRoots[map] : entry?.start;
+        if (!ids?.length) throw new Error('Missing hierarchy entry for the displayed region');
+        if (ids.length === 1) return hierarchyRecord(ids[0]);
+        return { id: `routes:${map}`, title: options.region ? options.region.title || options.region.label || options.region.name || hierarchyWords().browse : hierarchyWords().browse,
+            hierarchyHub: true, children: ids.map(id => graph.nodes[id]).filter(Boolean)
+                .sort((a, b) => Number(a.kind === 'context-index') - Number(b.kind === 'context-index')) };
+    }
     function renderDetail(record) {
         if (!active) return;
         const session = active;
@@ -161,11 +313,13 @@
         const { dialog, content, options } = session;
         session.record = record;
         session.view = 'region';
+        session.dialog.dataset.hierarchyId = record.hierarchyId || '';
+        session.dialog.dataset.hierarchyLevel = record.hierarchyLevel || 'geography';
         dialog.classList.remove('is-administrative');
         content.replaceChildren();
         dialog.classList.add('is-ready');
         session.title.textContent = titleOf(record) || titleOf(options.region);
-        session.kicker.textContent = copy().atlas;
+        session.kicker.textContent = record.hierarchyLevel ? hierarchyWords()[record.hierarchyUnitType === 'statistical-reference' ? 'statistical' : record.hierarchyKind === 'context-index' ? 'context' : record.hierarchyLevel] : copy().atlas;
         session.close.textContent = `← ${session.regionStack?.length ? titleOf(session.regionStack.at(-1).record) : copy().close}`;
         const layout = node('div', 'region-explorer-layout');
         const main = node('section', 'region-landscape');
@@ -175,7 +329,10 @@
         const canvas = node('div', 'region-landscape-canvas');
         const map = svg('svg', { viewBox: '0 0 1200 900', class: 'region-landscape-svg', role: 'group', 'aria-label': titleOf(record) });
         const width = record.width || 1200, height = record.height || 900;
-        const fit = Math.min(780 / width, 700 / height);
+        // Only reserve side margins when there are actual anchored photographs.
+        // Empty margins made newly complete countries needlessly hard to read.
+        const hasPhotoCards = Boolean(record.places?.length);
+        const fit = Math.min((hasPhotoCards ? 780 : 1120) / width, (hasPhotoCards ? 700 : 820) / height);
         const mapWidth = width * fit, mapHeight = height * fit;
         const left = (1200 - mapWidth) / 2, top = (900 - mapHeight) / 2;
         const project = point => [left + Number(point?.[0] || 0) * fit, top + Number(point?.[1] || 0) * fit];
@@ -212,7 +369,7 @@
             tabs.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.unit === (item?.id || ''))));
             notes.replaceChildren();
             const entry = item || record;
-            const visit = item ? item.visited ?? units.find(unit => unit.id === item.id)?.visited : options.region.visited;
+            const visit = item ? item.visited ?? units.find(unit => unit.id === item.id)?.visited : options.region?.visited ?? record.visited;
             routeStatus.textContent = visit === true ? copy().visited : visit === false ? copy().discover : copy().photo;
             const contentEntry = entry.content || entry;
             notes.append(node('p', 'region-note-eyebrow', copy().about), node('h3', 'region-note-title', titleOf(entry)));
@@ -260,7 +417,7 @@
         function itemAt(target) {
             const element = target instanceof Element ? target.closest('[data-unit], [data-place]') : null;
             return element?.dataset.place ? places.find(place => place.id === element.dataset.place)
-                : units.find(unit => unit.id === element?.dataset.unit) || record.settlements?.visitedCities?.find(city => (city.unitId || city.id) === element?.dataset.unit) || null;
+                : units.find(unit => unitMatchesId(unit, element?.dataset.unit)) || record.settlements?.visitedCities?.find(city => (city.unitId || city.id) === element?.dataset.unit) || null;
         }
         function restoreOnLeave(event) {
             // Touch selections stay open for reading; mouse/pen previews follow their location.
@@ -269,11 +426,13 @@
         function tab(item) {
             const button = node('button', '', item ? titleOf(item) : copy().reset);
             button.type = 'button'; button.dataset.unit = item?.id || '';
+            if (item?.hierarchyNode) button.dataset.hierarchyTarget = item.hierarchyNode;
             button.addEventListener('click', () => exploreUnit(item, record, choose));
             tabs.append(button);
         }
         tab(null);
         units.forEach(unit => {
+            if (!unit.path) { tab(unit); return; }
             const path = svg('path', { d: unit.path, class: 'region-district', 'data-unit': unit.id,
                 tabindex: 0, role: 'button', 'aria-label': titleOf(unit), 'vector-effect': 'non-scaling-stroke', 'fill-rule': 'evenodd' });
             path.addEventListener('pointerenter', () => choose(unit));
@@ -294,7 +453,7 @@
                 role: 'button', 'data-unit': city.unitId || city.id, 'aria-label': `${titleOf(city)} · ${settlementCopy().visits}` });
             marker.append(svg('circle', { r: 10, class: 'visited-city-halo' }), svg('circle', { r: 4, class: 'visited-city-dot' }));
             const label = svg('text', { x: 13, y: 4 }); label.textContent = titleOf(city); marker.append(label);
-            const unit = units.find(item => item.id === (city.unitId || city.id));
+            const unit = units.find(item => unitMatchesId(item, city.unitId || city.id));
             const select = () => choose(unit || city);
             marker.addEventListener('pointerenter', select); marker.addEventListener('focus', select);
             marker.addEventListener('pointerleave', restoreOnLeave);
@@ -349,7 +508,7 @@
         });
         const footer = node('div', 'region-landscape-footer');
         const hint = record.mode === 'cultural' ? local({ en: 'Hover to discover · Click an area to explore its landscape', 'zh-CN': '悬停看简介 · 点击行政区，深入全域与主城', 'zh-TW': '懸停看簡介 · 點擊行政區，深入全域與主城' })
-            : units.some(unit => unit.explore || unit.administrative) ? local({ en: 'Hover to discover · Click a district to explore', 'zh-CN': '悬停看简介 · 点击分区，继续探索', 'zh-TW': '懸停看簡介 · 點擊分區，繼續探索' }) : copy().hint;
+            : units.some(unit => unit.explore || unit.administrative || unit.hierarchyNode) ? local({ en: 'Hover to discover · Click a district to explore', 'zh-CN': '悬停看简介 · 点击分区，继续探索', 'zh-TW': '懸停看簡介 · 點擊分區，繼續探索' }) : copy().hint;
         footer.append(node('span', 'region-explore-hint', hint));
         if (record.borders?.length) footer.append(node('span', 'region-border-key', copy().borders));
         if (record.borders?.some(border => border.kind === 'disputed')) {
@@ -376,8 +535,11 @@
         // Force first rendering, including the whole-region introduction.
         selection = undefined;
         choose(null);
+        hierarchyBreadcrumbs(record);
+        hierarchyRelated(record);
     }
     function exploreUnit(unit, parent, choose) {
+        if (unit?.hierarchyNode) return openHierarchy(unit.hierarchyNode, parent);
         if (unit?.explore) return openRelated(unit.explore, parent, unit.id);
         if (unit && (parent.mode === 'cultural' || unit.administrative)) return openAdministrative(unit, parent);
         choose(unit);
@@ -396,7 +558,7 @@
             try {
                 const detail = await resolveDetail(session.options);
                 if (active === session && session.request === request && session.dialog.open) {
-                    renderDetail(detail); session.content.scrollTop = 0; session.close.focus({ preventScroll: true });
+                    renderRecord(detail); session.content.scrollTop = 0; session.close.focus({ preventScroll: true });
                 }
             } catch (error) {
                 if (active !== session || session.request !== request) return;
@@ -414,7 +576,7 @@
         if (!previous) return session.dialog.close();
         session.request = (session.request || 0) + 1;
         session.options = previous.options;
-        renderDetail(previous.record); session.content.setAttribute('aria-busy', 'false'); session.content.scrollTop = 0;
+        renderRecord(previous.record); session.content.setAttribute('aria-busy', 'false'); session.content.scrollTop = 0;
         const trigger = [...session.content.querySelectorAll('.region-district-tabs button')].find(button => button.dataset.unit === previous.unitId);
         (trigger || session.close).focus({ preventScroll: true });
     }
@@ -466,7 +628,7 @@
         if (!session?.parent) return;
         session.request = (session.request || 0) + 1;
         const id = session.unit?.id;
-        renderDetail(session.parent);
+        renderRecord(session.parent);
         session.content.setAttribute('aria-busy', 'false');
         session.content.scrollTop = 0;
         const trigger = [...session.content.querySelectorAll('.region-district-tabs button')].find(button => button.dataset.unit === id);
@@ -477,6 +639,8 @@
         if (!session) return;
         disposeModels(session);
         session.view = 'administrative';
+        session.dialog.dataset.hierarchyId = session.adminHierarchy || '';
+        session.dialog.dataset.hierarchyLevel = 'administrative';
         session.dialog.classList.add('is-ready', 'is-administrative');
         session.title.textContent = titleOf(record);
         session.kicker.textContent = `${titleOf(session.parent)} / ${adminCopy().overview}`;
@@ -710,6 +874,7 @@
             attribution.href = 'https://www.openstreetmap.org/copyright'; attribution.target = '_blank'; attribution.rel = 'noopener noreferrer'; content.append(attribution);
         }
         choose(null);
+        hierarchyBreadcrumbs({ ...record, hierarchyId: session.adminHierarchy });
     }
     async function open(options) {
         if (active) active.dialog.close();
@@ -743,8 +908,8 @@
             content.replaceChildren(node('p', 'region-load-status', copy().loading));
             content.setAttribute('aria-busy', 'true');
             try {
-                const record = await resolveDetail(options);
-                if (active === session && dialog.open) renderDetail(record);
+                const record = await initialRecord(options);
+                if (active === session && dialog.open) renderRecord(record);
             } catch (error) {
                 if (active !== session) return;
                 const retry = node('button', 'region-load-retry', copy().retry);
@@ -755,5 +920,5 @@
         }
         await load();
     }
-    window.footprintsRegions = { open, updateLanguage(value) { language = value; if (active?.view === 'administrative') renderAdministrative(active.administrative); else if (active?.record && active.view === 'region') renderDetail(active.record); } };
+    window.footprintsRegions = { open, updateLanguage(value) { language = value; if (active?.view === 'administrative') renderAdministrative(active.administrative); else if (active?.record && active.view === 'region') renderRecord(active.record); } };
 })();

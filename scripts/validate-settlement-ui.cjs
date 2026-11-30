@@ -11,7 +11,9 @@ const read = file => JSON.parse(fs.readFileSync(path.join(ROOT,file),'utf8'));
 let checks=0;
 const check=(condition,label)=>{assert(condition,label);checks++;console.log('PASS '+label);};
 async function open(page,options) {
-    await page.evaluate(value=>window.footprintsRegions.open({...value,language:'zh-CN'}),options);
+    // Hierarchy entry routing has its own acceptance suite; retain these
+    // geographic fixtures to compare the same settlement masks and mesh pixels.
+    await page.evaluate(value=>window.footprintsRegions.open({...value,raw:true,language:'zh-CN'}),options);
     const dialog=page.locator('.region-explorer[open]');
     await dialog.locator('.region-landscape-svg').waitFor();
     return dialog;

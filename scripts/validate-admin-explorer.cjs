@@ -192,7 +192,12 @@ async function pointInside(locator) {
 }
 async function culture(page, id) {
     const trigger = page.locator(`#chinaMap [data-hit-view="cultural"] [data-region-id="${id}"]`);
-    await trigger.focus(); await trigger.press('Enter');
+    await trigger.focus();
+    // This suite isolates the existing terrain/admin renderer. The real map's
+    // people → culture route is exercised by validate-cultural-hierarchy-ui.cjs.
+    await trigger.evaluate((element, regionId) => window.footprintsRegions.open({ raw: true,
+        map: 'china', view: 'cultural', region: { id: regionId }, trigger: element,
+        language: typeof state === 'object' ? state.currentLang : 'zh-CN' }), id);
     const dialog = page.locator('.region-explorer[open]');
     await dialog.locator('.region-landscape-svg').waitFor();
     await dialog.locator('.region-explorer-close').focus();
@@ -273,8 +278,10 @@ async function testDevice(browser, url, device) {
     try {
         await page.goto(url, { waitUntil: 'domcontentloaded' });
         await page.locator('.lang-btn[data-lang="zh-TW"]').click();
-        await page.locator('#sectionDrawerToggle').click();
-        await page.locator('#sectionDrawer [data-portal-id="footprints"]').click();
+        if (await page.locator('#sectionDrawerToggle').count()) {
+            await page.locator('#sectionDrawerToggle').click();
+            await page.locator('#sectionDrawer [data-portal-id="footprints"]').click();
+        } else await page.evaluate(() => openPortalPanel(portalDefinitions.find(portal => portal.id === 'footprints')));
         await page.locator('#chinaMap .footprints-preview-hits').waitFor();
         if (flags.has('--insets-only')) {
             await testInsets(page, device);
@@ -283,7 +290,10 @@ async function testDevice(browser, url, device) {
         }
         const dialog = await culture(page, 'CHN:wuyue');
         const parentTitle = await dialog.locator('.region-explorer-title').textContent();
-        check(!requests.some(value => value.includes('/maps/administrative/')), `${device} administrative assets are deferred until a unit is opened`);
+        // Cultural articles reuse local city photographs; only the administrative
+        // guide and model assets must wait for an administrative unit to open.
+        const earlyAdminRequests = requests.filter(value => /\/maps\/administrative\/(?!photos\/)/.test(value));
+        check(!earlyAdminRequests.length, `${device} administrative guides/models are deferred until a unit is opened: ${earlyAdminRequests.join(', ')}`);
         const unit = dialog.locator(`.region-district[data-unit="${firstUnit}"]`);
         if (mobile) { const point = await pointInside(unit); await page.touchscreen.tap(point.x, point.y); }
         else { const point = await pointInside(unit); await page.mouse.click(point.x, point.y); }
