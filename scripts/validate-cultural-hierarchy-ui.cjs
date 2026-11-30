@@ -114,9 +114,19 @@ async function test(browser, url, mobile) {
         check(await dialog.locator('[data-hierarchy-target="culture:tibet-kham"]').count() > 0, mode + ' breadcrumb returns to the people guide');
         await dialog.screenshot({ path: path.join(OUT, mode + '-tibetan-level.png') });
 
-        const wuyue = graph.entryPoints['china:cultural:CHN:wuyue'].cultures[0];
+        const wuyue = graph.entryPoints['china:cultural:CHN:wuyue'].start[0];
+        check(!graph.nodes['people:han'], mode + ' Han regions have no people-level gate');
+        dialog = await open(page, { map: 'china', view: 'cultural', region: { id: 'CHN:qilu', visited: false } });
+        await nodeReady(dialog, 'area:china:CHN:qilu');
+        for (const id of ['culture:qilu-qi', 'culture:qilu-lu', 'culture:qilu-canal'])
+            check(await dialog.locator(`[data-hierarchy-target="${id}"]`).count() > 0, mode + ' Qilu has real internal culture: ' + id);
+        await branch(dialog, 'culture:qilu-lu');
+        check(await dialog.locator('.region-district[data-unit="admin:370800"]').count() === 1,
+            mode + ' Lu culture reaches present-day Jining');
+        await dialog.locator('.region-explorer-close').click();
+        await nodeReady(dialog, 'area:china:CHN:qilu');
         const shanghai = Object.keys(graph.nodes).find(id => graph.nodes[id].administrativeId === '310000');
-        dialog = await open(page, { hierarchyId: wuyue });
+        dialog = await open(page, { map: 'china', view: 'cultural', region: { id: 'CHN:wuyue', visited: true } });
         await nodeReady(dialog, wuyue);
         const visitedCity = dialog.locator('.region-visited-city[data-unit="310000"] .visited-city-dot');
         check(await visitedCity.count() === 1, mode + ' visited-city marks survive canonical hierarchy IDs');
@@ -178,14 +188,11 @@ async function test(browser, url, mobile) {
             const entry = graph.entryPoints[`europe_usa:overview:${country}`];
             check(entry.skipPeople && !entry.people.length, mode + ' ' + country + ' has no ethnicity gate');
             dialog = await open(page, { map: 'euro-usa', view: 'overview', region: { id: country, visited: false } });
-            const selectorId = await dialog.getAttribute('data-hierarchy-id');
-            const geographicOverview = dialog.locator('[data-geographic-overview]');
-            check(await geographicOverview.count() === 1, mode + ' ' + country + ' cultural selector offers the complete geographic overview');
-            await geographicOverview.click();
+            await nodeReady(dialog, entry.start[0]);
+            check(await dialog.getAttribute('data-hierarchy-level') === 'area', mode + ' ' + country + ' opens its whole regional relief');
             await dialog.locator('.region-landscape-svg').waitFor();
-            await dialog.locator('.region-load-status').waitFor({ state: 'detached' });
             const registry = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/maps/regions/manifest.json'), 'utf8')).regions;
-            const geographicKey = [`europe_usa:overview:${country}`, `europe_usa:${country}`, country].find(key => registry[key]);
+            const geographicKey = `hierarchy:area:area:europe_usa:${country}`;
             const published = registry[geographicKey];
             const plate = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/maps/regions', typeof published === 'string' ? published : published.file), 'utf8'));
             const terrain = dialog.locator('.region-landscape-svg .region-terrain-image');
@@ -198,15 +205,8 @@ async function test(browser, url, mobile) {
                 mode + ' ' + country + ' whole-country terrain actually decodes');
             if (country === 'MEX') check(plate.complete_geometry_version && plate.geographic_bounds[1] < 15 && plate.geographic_bounds[2] > -87,
                 mode + ' Mexico overview reaches southern Chiapas and the Yucatán rather than the former map crop');
-            await dialog.locator('.region-explorer-close').click();
-            await nodeReady(dialog, selectorId);
-            check(await dialog.locator('[data-geographic-overview]').count() === 1 &&
-                await dialog.locator(`[data-hierarchy-target="${entry.start[0]}"]`).count() > 0,
-                mode + ' ' + country + ' closing geographic overview restores the culture selector');
-            if (!entry.start.includes(await dialog.getAttribute('data-hierarchy-id'))) await branch(dialog, entry.start[0]);
-            const current = await dialog.getAttribute('data-hierarchy-id');
-            check(entry.start.includes(current) && await dialog.getAttribute('data-hierarchy-level') === 'culture',
-                mode + ' ' + country + ' enters culture directly');
+            check(await dialog.locator('.region-district[data-unit^="culture:"]').count() > 0,
+                mode + ' ' + country + ' presents local cultures on the whole relief');
             check(await dialog.locator('.atlas-breadcrumbs [data-hierarchy-target^="people:"]').count() === 0,
                 mode + ' ' + country + ' does not imply an ethnic parent in the breadcrumb');
         }

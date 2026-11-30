@@ -1,7 +1,7 @@
 (function () {
     'use strict';
     const BASE = 'assets/maps/regions/';
-    const VERSION = '20261130-cultural-hierarchy-v2';
+    const VERSION = '20261130-regional-cultures-v1';
     const cache = new Map();
     let active = null;
     let language = 'en';
@@ -172,9 +172,9 @@
         if (session) session.models = [];
     }
     const hierarchyWords = () => ({
-        en: { people: 'PEOPLES & TRADITIONS', culture: 'REGIONAL CULTURES', administrative: 'PRESENT-DAY ADMINISTRATIVE AREAS', context: 'GEOGRAPHIC REFERENCE', statistical: 'GEOGRAPHIC / STATISTICAL REFERENCE', browse: 'Explore the atlas', related: 'Related traditions', next: 'Continue exploring', selection: 'Choose a cultural route', route: 'Your route through the atlas' },
-        'zh-CN': { people: '民族与族群', culture: '地域文化', administrative: '现行行政单元', context: '地域资料索引', statistical: '地理／统计地域参照', browse: '民族与文化导览', related: '相关文化', next: '继续探索', selection: '选择一条文化脉络', route: '当前导览路径' },
-        'zh-TW': { people: '民族與族群', culture: '地域文化', administrative: '現行行政單元', context: '地域資料索引', statistical: '地理／統計地域參照', browse: '民族與文化導覽', related: '相關文化', next: '繼續探索', selection: '選擇一條文化脈絡', route: '目前導覽路徑' }
+        en: { area: 'REGIONAL LANDSCAPE', people: 'PEOPLES & TRADITIONS', culture: 'REGIONAL CULTURES', administrative: 'PRESENT-DAY ADMINISTRATIVE AREAS', statistical: 'GEOGRAPHIC / STATISTICAL REFERENCE', browse: 'Explore the atlas', related: 'Related traditions', next: 'Continue exploring', selection: 'Choose a regional culture', route: 'Your route through the atlas' },
+        'zh-CN': { area: '地域全貌', people: '民族与族群', culture: '内部文化区', administrative: '现行行政单元', statistical: '地理／统计地域参照', browse: '文化区导览', related: '相关文化', next: '继续探索', selection: '选择内部文化区', route: '当前导览路径' },
+        'zh-TW': { area: '地域全貌', people: '民族與族群', culture: '內部文化區', administrative: '現行行政單元', statistical: '地理／統計地域參照', browse: '文化區導覽', related: '相關文化', next: '繼續探索', selection: '選擇內部文化區', route: '目前導覽路徑' }
     })[language] || {};
     let hierarchy;
     const hierarchyIndex = async () => hierarchy ||= await fetchJSON('assets/maps/hierarchy/manifest.json');
@@ -203,13 +203,18 @@
     async function hierarchyRecord(id) {
         const graph = await hierarchyIndex(), item = graph.nodes[id];
         if (!item) throw new Error('Unknown atlas hierarchy node: ' + id);
-        const children = (item.children || []).map(key => graph.nodes[typeof key === 'string' ? key : key.id]).filter(Boolean)
-            .sort((a, b) => Number(a.kind === 'context-index') - Number(b.kind === 'context-index'));
+        const children = (item.children || []).map(key => graph.nodes[typeof key === 'string' ? key : key.id]).filter(Boolean);
         if (!item.record) return { ...item, id, hierarchyId: id, hierarchyHub: true, children, credits: [] };
         const base = await resolveDetail(item.record);
+        const descendants = (child, seen = new Set()) => {
+            if (seen.has(child.id)) return [];
+            seen.add(child.id);
+            return child.level === 'administrative' ? [child] : (child.children || []).flatMap(id => descendants(graph.nodes[id], seen));
+        };
         const members = children.map(child => {
             const geometry = (base.subregions || []).find(unit => unit.hierarchyNode === child.id || unit.id === child.id || unit.id === child.administrativeId || unit.id === child.record?.region?.id);
-            return { ...geometry, ...child, path: geometry?.path, hierarchyNode: child.id, title: child.title,
+            const parts = geometry ? [geometry] : descendants(child).map(leaf => (base.subregions || []).find(unit => unit.id === leaf.administrativeId || unit.id === leaf.id.replace(/^admin:/, ''))).filter(Boolean);
+            return { ...geometry, ...child, path: parts.map(part => part.path).filter(Boolean).join(' '), hierarchyNode: child.id, title: child.title,
                 content: child.level === 'administrative' ? geometry?.content : null,
                 visited: geometry?.visited ?? child.visited, source: sourceURL(child.sources?.[0]) || geometry?.source };
         });
@@ -241,7 +246,7 @@
         session.dialog.dataset.hierarchyId = record.hierarchyId || record.id;
         session.dialog.dataset.hierarchyLevel = record.level || 'routes';
         session.title.textContent = titleOf(record);
-        session.kicker.textContent = hierarchyWords()[record.unitType === 'statistical-reference' ? 'statistical' : record.kind === 'context-index' ? 'context' : record.level] || hierarchyWords().browse;
+        session.kicker.textContent = hierarchyWords()[record.unitType === 'statistical-reference' ? 'statistical' : record.level] || hierarchyWords().browse;
         session.close.textContent = `← ${session.regionStack?.length ? titleOf(session.regionStack.at(-1).record) : copy().close}`;
         const body = node('section', 'atlas-hierarchy-hub');
         body.append(node('p', 'atlas-hierarchy-intro', local(record.description) || hierarchyWords().selection));
@@ -260,7 +265,7 @@
                 img.src = url(child.preview); img.alt = local(child.previewCaption); img.loading = 'lazy'; card.append(img);
             }
             const text = node('span', 'atlas-hierarchy-card-copy');
-            text.append(node('span', 'region-note-eyebrow', hierarchyWords()[child.unitType === 'statistical-reference' ? 'statistical' : child.kind === 'context-index' ? 'context' : child.level]), node('strong', '', titleOf(child)), node('span', 'atlas-hierarchy-card-description', local(child.description)), node('span', 'atlas-hierarchy-next', hierarchyWords().next + ' ↗'));
+            text.append(node('span', 'region-note-eyebrow', hierarchyWords()[child.unitType === 'statistical-reference' ? 'statistical' : child.level]), node('strong', '', titleOf(child)), node('span', 'atlas-hierarchy-card-description', local(child.description)), node('span', 'atlas-hierarchy-next', hierarchyWords().next + ' ↗'));
             card.append(text); card.addEventListener('click', () => openHierarchy(child.id, record));
             const tile = node('div', 'atlas-hierarchy-tile'); tile.append(card);
             if (child.previewKind === 'photo' && child.previewCredit) {
@@ -310,8 +315,7 @@
         if (ids.length === 1) return hierarchyRecord(ids[0]);
         return { id: `routes:${map}`, title: options.region ? options.region.title || options.region.label || options.region.name || hierarchyWords().browse : hierarchyWords().browse,
             geographicOverview: entry?.skipPeople && options.region ? { map: options.map, view: options.view, region: options.region } : null,
-            hierarchyHub: true, children: ids.map(id => graph.nodes[id]).filter(Boolean)
-                .sort((a, b) => Number(a.kind === 'context-index') - Number(b.kind === 'context-index')) };
+            hierarchyHub: true, children: ids.map(id => graph.nodes[id]).filter(Boolean) };
     }
     function renderDetail(record) {
         if (!active) return;
@@ -326,7 +330,7 @@
         content.replaceChildren();
         dialog.classList.add('is-ready');
         session.title.textContent = titleOf(record) || titleOf(options.region);
-        session.kicker.textContent = record.hierarchyLevel ? hierarchyWords()[record.hierarchyUnitType === 'statistical-reference' ? 'statistical' : record.hierarchyKind === 'context-index' ? 'context' : record.hierarchyLevel] : copy().atlas;
+        session.kicker.textContent = record.hierarchyLevel ? hierarchyWords()[record.hierarchyUnitType === 'statistical-reference' ? 'statistical' : record.hierarchyLevel] : copy().atlas;
         session.close.textContent = `← ${session.regionStack?.length ? titleOf(session.regionStack.at(-1).record) : copy().close}`;
         const layout = node('div', 'region-explorer-layout');
         const main = node('section', 'region-landscape');

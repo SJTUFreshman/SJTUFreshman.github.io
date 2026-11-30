@@ -34,9 +34,10 @@ def main():
     nodes = hierarchy['nodes']
     entries = hierarchy['entryPoints']
     check(nodes and entries, 'The hierarchy must publish nodes and entry points')
+    check('people:han' not in nodes, 'Han regions must open directly at the named cultural area')
     inverse = {node_id: set() for node_id in nodes}
     for node_id, node in nodes.items():
-        check(node['level'] in ('people', 'culture', 'administrative'), f'{node_id}: explicit navigation level')
+        check(node['level'] in ('area', 'people', 'culture', 'administrative'), f'{node_id}: explicit navigation level')
         for field in ('title', 'description'):
             check(all(isinstance(node.get(field, {}).get(lang), str) and node[field][lang].strip()
                       for lang in LANGUAGES), f'{node_id}: trilingual {field}')
@@ -52,6 +53,8 @@ def main():
             check(child['level'] != 'people', f'{node_id}: navigation must not return downward to a people node')
             if node['level'] == 'people':
                 check(child['level'] == 'culture', f'{node_id}: people must lead through culture before administration')
+            if node['level'] == 'area' and any(nodes[c]['level'] == 'culture' for c in children):
+                check(child['level'] in ('culture','administrative'), f'{node_id}: whole area must lead to local cultures or remaining places')
             if node['level'] == 'administrative':
                 check(child['level'] == 'administrative', f'{node_id}: administration cannot become an ethnic classification')
         if node['level'] != 'administrative':
@@ -119,14 +122,12 @@ def main():
                   f'{key}: invalid {bucket} links')
         starts = entry.get('start', [])
         check(starts and all(node_id in nodes for node_id in starts), f'{key}: clickable start node')
-        check(entry.get('cultures'), f'{key}: every displayed region needs a cultural route')
+        check(entry.get('cultures') or any(nodes[start]['level']=='area' for start in starts), f'{key}: region must open its whole area')
         for start in starts:
-            check(nodes[start]['level'] != 'administrative', f'{key}: region entry must not skip its cultural route')
+            check(nodes[start]['level'] != 'administrative', f'{key}: region entry must not skip its whole-area route')
         if entry.get('skipPeople'):
-            check(not entry.get('people') and all(nodes[start]['level'] == 'culture' for start in starts),
+            check(not entry.get('people') and all(nodes[start]['level'] in ('area','culture') for start in starts),
                   f'{key}: culture-first navigation must not insert an ethnicity step')
-        elif entry.get('people'):
-            check(set(starts) <= set(entry['people']), f'{key}: ethnicity-first entry must actually start at its people level')
         for culture in entry['cultures']:
             check(any(culture in descendants(start) for start in starts), f'{key}: assigned culture is unreachable from the entry')
         if key in america:
@@ -146,9 +147,16 @@ def main():
     for name in ('u', 'tsang', 'kham', 'amdo', 'ngari'):
         check('culture:tibet-' + name in tibetan, f'Tibetan branch {name} is reachable')
     for key in ('china:cultural:CHN:qingzang', 'east_asia:overview:CHN:qingzang'):
-        check('people:tibetan' in entries[key]['start'], f'{key}: the same cultural world has one shared cross-map identity')
-    check('people:mongolic' in entries['east_asia:overview:MNG']['start'],
-          'The East Asia Mongolia entry reaches the complete cross-border Mongolic guide')
+        check(entries[key]['start'] == ['people:tibetan'], f'{key}: Tibetan people are the top-level entrance')
+        check(all('culture:tibet-kham' in descendants(start) for start in entries[key]['start']), f'{key}: Tibetan whole area exposes its internal regions')
+    for key in ('china:cultural:CHN:mongolian-steppe', 'east_asia:overview:CHN:mongolian-steppe', 'east_asia:overview:MNG'):
+        check(entries[key]['start'] == ['people:mongolic'], f'{key}: Mongolic peoples are the top-level entrance')
+    qilu = entries['china:cultural:CHN:qilu']
+    check(qilu['start'] == ['area:china:CHN:qilu'] and not qilu['people'], 'Qilu must not insert a Han people tier')
+    check({'culture:qilu-qi', 'culture:qilu-lu', 'culture:qilu-canal'} <= set(nodes[qilu['start'][0]]['children']),
+          'Qilu must lead to its actual local cultures before current cities')
+    check('culture:buryatia' in descendants(entries['east_asia:overview:MNG']['start'][0]),
+          'The East Asia Mongolia whole area reaches the cross-border Buryat region')
     kham_admin = {nodes[n].get('administrativeId') for n in descendants('culture:tibet-kham')}
     check({'540300', '513300', '533400'} <= kham_admin, 'Kham must include Chamdo, Garze and Diqing current administrative guides')
     for node_id in ('culture:buryatia', 'culture:kalmykia'):

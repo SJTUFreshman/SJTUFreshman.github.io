@@ -174,7 +174,8 @@
 .admin-model-stage.is-model .admin-model-svg { position: relative; z-index: 2; pointer-events: none; }
 .admin-model-stage.is-model .settlement-layer { visibility: hidden; }
 .settlement-layer { pointer-events: none; }
-.settlement-footprint { fill: #b87b5c40; stroke: #9a604aaa; stroke-width: .65; stroke-linejoin: round; }
+.settlement-footprint { fill: #ad6c4a38; stroke: none; }
+.admin-model-stage .settlement-footprint { fill: #ad6c4a55; }
 .settlement-key { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 9px 20px 0; }
 .settlement-switch { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #cdb9a8; border-radius: 20px; padding: 6px 11px; background: #efe4d6; color: #74513f; font: 11px/1.5 var(--ui); cursor: pointer; }
 .settlement-switch::before { content: ''; width: 10px; height: 8px; background: #b87b5c66; border: 1px solid #9a604a; border-radius: 2px; }

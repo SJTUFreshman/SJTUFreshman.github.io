@@ -261,8 +261,8 @@ def build():
         record=recordBySource[country];d=getdoc(record);title=entries.get(country,{}).get('label') or d['title'];en=title.get('en',country);cn=EDITORIAL.COUNTRY_NAMES.get(country,title.get('zh-CN',en))
         if country=='SGP':en='Singapore'
         cid='culture:regional-'+country.lower()
-        desc=L(f'This is the geographic cultural index for {en}. It gathers available regional and local references within the complete country outline; that outline does not define a cultural region. Named cross-border traditions remain separate entries, and the administrative links below lead to place-specific geography and articles.',f'这里是{cn}的文化资料地理索引，在完整国家轮廓中汇集现有地域与地方资料；这个轮廓不定义文化区。有明确名称的跨境文化传统保留独立入口，下列行政链接用于进入具体地方的山川、城市与文章。')
-        node(cid,'culture',L(en+' · Cultural index',cn+'·文化资料索引'),desc,[SOURCES['diversity'],SOURCES['europe']] if record['map']=='europe_usa' else [SOURCES['diversity']],record,geometryNote=NOTE,membershipKind='administrative-envelope',recordRole='context',kind='context-index')
+        desc=L(f'{en} appears within its geographic outline. Named regional traditions and present-day places remain linked to their own geography and articles.',f'{cn}在完整地理轮廓中呈现；有名称的地域传统和现行地方分别连接其地形与文章。')
+        node(cid,'culture',L(en,cn),desc,[SOURCES['diversity'],SOURCES['europe']] if record['map']=='europe_usa' else [SOURCES['diversity']],record,geometryNote=NOTE,membershipKind='administrative-envelope',recordRole='context',kind='context-index')
         for p in ps:connect('people:'+p,cid)
         members=[r for k,mp,v,r,rr in rows if mp==record['map'] and v=='detail' and (r.get('country')==country or r['id']==country)]
         for r in members:connect(cid,admin(r['id']))
@@ -405,6 +405,8 @@ def build():
         n['description']={**n['description'],'zh-TW':n['description'].get('zh-TW') or TRAD.convert(n['description']['zh-CN'])}
     write(OUT/'manifest.json',{'version':'20261130-cultural-hierarchy-v1','policy':{'exclusive':False,'skipPeopleCountries':sorted(cultureFirst),'note':NOTE},'sources':SOURCES,'nodes':nodes,'entryPoints':entryPoints,'mapRoots':mapRoots})
     write(ROOT/'scripts/atlas-hierarchy-geography.json',{'version':'20261130','nodes':geo})
+    import subprocess
+    subprocess.run([sys.executable,str(ROOT/'scripts/refine-cultural-hierarchy.py')],check=True)
     print(f'Hierarchy: {len(nodes)} nodes, {len(entryPoints)} entry points, '+', '.join(f'{level}={sum(n["level"]==level for n in nodes.values())}' for level in ['people','culture','administrative']))
 
 if __name__=='__main__':build()
