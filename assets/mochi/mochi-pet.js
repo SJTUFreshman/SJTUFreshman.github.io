@@ -148,7 +148,7 @@
             this.frameMetrics = this.currentProfile.metrics;
             this.sprite.alt = this.currentProfile.displayName;
             this.frameOffset = { x: 0, y: 0 };
-            this.assetVersion = '20260707-alltempo-v6';
+            this.assetVersion = options.assetVersion || '20261129-motion-v1';
             this.renderScale = 0.62;
             this.stageWidth = 224;
             this.stageHeight = 192;
@@ -166,23 +166,11 @@
                 }
                 return frames;
             };
-            const sprite = (name, width, height, fps, scale = 0.62, count = 20) => ({
-                frames: sequence(name, count),
-                width: Math.round(width * scale),
-                height: Math.round(height * scale),
-                fps
-            });
-            const clip = (name, width, height, fps, bob = 0, scale = 0.62, count = 20) => ({
-                ...sprite(name, width, height, fps, scale, count),
-                bob
-            });
-            const steadySteps = (count) => Array.from({ length: count }, () => 1);
-            const directionMotion = (name, count, fps, stepWeights = steadySteps(count)) => ({
-                frames: sequence(name, count),
-                width: Math.round(300 * 0.62),
-                height: Math.round(248 * 0.62),
-                fps,
-                stepWeights
+            const sprite = (name, count, fps) => ({ frames: sequence(name, count), fps });
+            // Direction sheets contain repeated exposures. Keep the turn brief without dropping its endpoints.
+            const turn = (name, count, samples) => ({
+                frames: pick(name, Array.from({ length: samples }, (_, i) => Math.round(i * (count - 1) / (samples - 1)))),
+                fps: 18
             });
 
             const quietSitFrames = [
@@ -197,9 +185,6 @@
                 idle: 4,
                 walk: 17,
                 verticalWalk: 16,
-                turn: 15,
-                longTurn: 16,
-                walkTransition: 16,
                 poseTransition: 12,
                 eat: 10,
                 eatTransition: 12,
@@ -209,7 +194,6 @@
                 sleep: 1.5,
                 restTransition: 9,
                 sleepTransition: 5,
-                workTransition: 12,
                 groom: 8,
                 sniff: 7,
                 peek: 7,
@@ -221,86 +205,72 @@
             };
 
             this.poses = {
-                stand: { frames: quietSitFrames, width: Math.round(220 * 0.62), height: Math.round(248 * 0.62), fps: tempo.idle },
-                sit: { frames: quietSitFrames, width: Math.round(220 * 0.62), height: Math.round(248 * 0.62), fps: tempo.idle },
-                walk: sprite('walk', 251, 222, tempo.walk, 0.62, 40),
-                eat: sprite('eat_cookie', 275, 237, tempo.eat),
-                happy: sprite('happy', 260, 256, tempo.happy),
-                rest: { frames: quietSleepFrames, width: Math.round(311 * 0.62), height: Math.round(199 * 0.62), fps: tempo.rest },
-                sleep: { frames: quietSleepFrames, width: Math.round(311 * 0.62), height: Math.round(199 * 0.62), fps: tempo.sleep },
-                groom: sprite('groom', 274, 256, tempo.groom),
-                peek: sprite('sniff', 355, 222, tempo.peek),
-                dance: sprite('play', 299, 256, tempo.dance)
+                stand: { frames: quietSitFrames, fps: tempo.idle },
+                sit: { frames: quietSitFrames, fps: tempo.idle },
+                walk: sprite('walk', 10, tempo.walk),
+                eat: sprite('eat_cookie', 20, tempo.eat),
+                happy: sprite('happy', 20, tempo.happy),
+                rest: { frames: quietSleepFrames, fps: tempo.rest },
+                sleep: { frames: quietSleepFrames, fps: tempo.sleep },
+                groom: sprite('groom', 20, tempo.groom),
+                peek: sprite('sniff', 20, tempo.peek),
+                dance: sprite('play', 20, tempo.dance)
             };
             this.walkVariants = {
                 horizontal: this.poses.walk,
-                down: directionMotion('run_down', 32, tempo.verticalWalk),
-                up: directionMotion('run_up', 32, tempo.verticalWalk)
+                down: sprite('run_down', 9, tempo.verticalWalk),
+                up: sprite('run_up', 9, tempo.verticalWalk)
             };
             this.directionTransitions = {
                 horizontal: {
-                    up: directionMotion('turn_side_to_up', 32, tempo.turn),
-                    down: directionMotion('turn_side_to_down', 32, tempo.turn)
+                    up: turn('turn_side_to_up', 32, 6),
+                    down: turn('turn_side_to_down', 32, 6)
                 },
                 up: {
-                    horizontal: directionMotion('turn_up_to_side', 32, tempo.turn),
-                    down: directionMotion('turn_up_to_down', 64, tempo.longTurn)
+                    horizontal: turn('turn_up_to_side', 32, 6),
+                    down: turn('turn_up_to_down', 64, 9)
                 },
                 down: {
-                    horizontal: directionMotion('turn_down_to_side', 32, tempo.turn),
-                    up: directionMotion('turn_down_to_up', 64, tempo.longTurn)
+                    horizontal: turn('turn_down_to_side', 32, 6),
+                    up: turn('turn_down_to_up', 64, 9)
                 }
             };
             this.clips = {
-                standToSit: clip('stand_to_sit', 220, 248, tempo.poseTransition, 1),
-                sitToStand: clip('sit_to_stand', 220, 248, tempo.poseTransition, 1),
-                standToWalk: clip('stand_to_walk', 300, 237, tempo.walkTransition, 0.7, 0.62, 40),
-                walkToStand: clip('walk_to_stand', 299, 235, tempo.walkTransition, 0.6, 0.62, 40),
-                sitToWalk: clip('sit_to_walk', 300, 237, tempo.walkTransition, 0.7, 0.62, 40),
-                walkToSit: clip('walk_to_sit', 299, 235, tempo.walkTransition, 0.6, 0.62, 40),
-                walkToEat: clip('walk_to_eat', 299, 235, tempo.walkTransition, 0.6, 0.62, 40),
-                sitToEat: clip('sit_to_eat', 299, 235, tempo.eatTransition, 1),
-                eatToHappy: clip('eat_to_happy', 260, 256, tempo.happyTransition, 2.4),
-                happyToSit: clip('happy_to_sit', 260, 256, tempo.happyTransition, 1.4),
-                happyToStand: clip('happy_to_stand', 260, 256, tempo.happyTransition, 1.4),
-                happyToWalk: clip('happy_to_walk', 300, 237, tempo.walkTransition, 0.8, 0.62, 40),
-                walkToRest: clip('walk_to_rest', 338, 217, tempo.walkTransition, 0.4, 0.62, 40),
-                sitToRest: clip('sit_to_rest', 338, 217, tempo.restTransition, 0.8),
-                standToRest: clip('stand_to_rest', 338, 217, tempo.restTransition, 0.8),
-                restToSleep: clip('rest_to_sleep', 311, 199, tempo.sleepTransition, 0.2),
-                sleepToRest: clip('sleep_to_rest', 311, 199, tempo.sleepTransition, 0.3),
-                restToSit: clip('rest_to_sit', 325, 232, tempo.restTransition, 1),
-                restToWalk: clip('rest_to_walk', 325, 232, tempo.walkTransition, 0.6, 0.62, 40),
-                sleepToWalk: clip('sleep_to_walk', 325, 232, tempo.walkTransition, 0.6, 0.62, 40),
-                sitToPlay: clip('sit_to_play', 299, 256, tempo.workTransition, 3),
-                playToSit: clip('play_to_sit', 299, 256, tempo.workTransition, 1.8),
-                eatGrape: clip('eat_grape', 289, 256, tempo.eat, 1),
-                eatCarrot: clip('eat_carrot', 271, 247, tempo.eat, 1.2),
-                eatCookie: clip('eat_cookie', 275, 237, tempo.eat, 1),
-                eatMelon: clip('eat_melon', 268, 251, tempo.eat, 1),
-                curious: clip('sniff', 355, 222, tempo.sniff, 1),
-                groom: clip('groom', 274, 256, tempo.groom, 0.8),
-                sniff: clip('sniff', 355, 222, tempo.sniff, 1),
-                peek: clip('sniff', 355, 222, tempo.peek, 1),
-                dance: clip('play', 299, 256, tempo.dance, 4),
-                happy: clip('happy', 260, 256, tempo.happy, 2.4),
+                standToSit: sprite('stand_to_sit', 20, tempo.poseTransition),
+                sitToStand: sprite('sit_to_stand', 20, tempo.poseTransition),
+                sitToEat: sprite('sit_to_eat', 20, tempo.eatTransition),
+                eatToHappy: sprite('eat_to_happy', 20, tempo.happyTransition),
+                happyToSit: sprite('happy_to_sit', 20, tempo.happyTransition),
+                happyToStand: sprite('happy_to_stand', 20, tempo.happyTransition),
+                sitToRest: sprite('sit_to_rest', 20, tempo.restTransition),
+                standToRest: sprite('stand_to_rest', 20, tempo.restTransition),
+                restToSleep: sprite('rest_to_sleep', 20, tempo.sleepTransition),
+                sleepToRest: sprite('sleep_to_rest', 20, tempo.sleepTransition),
+                restToSit: sprite('rest_to_sit', 20, tempo.restTransition),
+                eatGrape: sprite('eat_grape', 20, tempo.eat),
+                eatCarrot: sprite('eat_carrot', 20, tempo.eat),
+                eatCookie: sprite('eat_cookie', 20, tempo.eat),
+                eatMelon: sprite('eat_melon', 20, tempo.eat),
+                curious: sprite('sniff', 20, tempo.sniff),
+                groom: sprite('groom', 20, tempo.groom),
+                sniff: sprite('sniff', 20, tempo.sniff),
+                peek: sprite('sniff', 20, tempo.peek),
+                dance: sprite('play', 20, tempo.dance),
+                happy: sprite('happy', 20, tempo.happy),
                 pet: {
                     frames: [...range('sit', 0, 8), ...range('happy', 0, 19), ...range('sit', 8, 19)],
-                    width: Math.round(260 * 0.62),
-                    height: Math.round(256 * 0.62),
-                    fps: tempo.pet,
-                    bob: 3
+                    fps: tempo.pet
                 },
-                play: clip('play', 299, 256, tempo.play, 5),
-                hop: clip('happy', 260, 256, tempo.hop, 5),
+                play: sprite('play', 20, tempo.play),
+                hop: sprite('happy', 20, tempo.hop),
                 bye: {
                     frames: [...range('sit', 0, 10), ...range('happy', 0, 12), ...range('sit', 10, 19)],
-                    width: Math.round(260 * 0.62),
-                    height: Math.round(256 * 0.62),
-                    fps: tempo.bye,
-                    bob: 2.5
+                    fps: tempo.bye
                 }
             };
+            this.pickFrames = pick;
+            this.configureMotionClips();
+
             this.foodClipBySnack = {
                 grape: 'eatGrape',
                 carrot: 'eatCarrot',
@@ -339,7 +309,6 @@
             this.currentClip = null;
             this.afterClip = null;
             this.poseStartedAt = performance.now();
-            this.poseFrame = -1;
             this.currentFramePath = '';
             this.x = 0;
             this.y = 0;
@@ -367,24 +336,9 @@
             this.pendingWalkVariantAt = 0;
             this.directionClip = null;
             this.directionClipTarget = null;
-            this.directionClipStartedAt = 0;
-            const baseWalkStepWeights = [
-                0.35, 1.20, 1.35, 0.85, 0,
-                1.45, 1.30, 1.15, 0.50, 1.30,
-                0, 1.35, 0, 1.15, 0.55,
-                1.45, 1.25, 0.75, 0.55, 0
-            ];
-            this.walkStepWeights = baseWalkStepWeights.flatMap((weight, index) => {
-                const next = baseWalkStepWeights[(index + 1) % baseWalkStepWeights.length];
-                return [weight, (weight + next) / 2];
-            });
-            this.walkStepWeightScale = this.walkStepWeights.length / this.walkStepWeights.reduce((sum, weight) => sum + weight, 0);
-            this.lastLocomotionFrame = null;
-            this.lastLocomotionState = null;
-            this.lastLocomotionStartedAt = 0;
+            this.walkDistance = 0;
             this.lastTime = performance.now();
             this.raf = null;
-            this.preloadedPets = new Set();
             this.imageCaches = new Map();
             this.imageCache = this.getPetImageCache(this.currentPetId);
 
@@ -394,15 +348,24 @@
             this.setPose('stand');
         }
 
-        collectSpriteSets() {
-            const transitionSets = Object.values(this.directionTransitions || {})
-                .flatMap((transitions) => Object.values(transitions));
-            return [
-                ...Object.values(this.poses),
-                ...Object.values(this.clips),
-                ...Object.values(this.walkVariants),
-                ...transitionSets
-            ];
+        configureMotionClips() {
+            const compact = [0, 1, 2, 3, 4, 5];
+            const full = [0, 5, 10, 15, 20, 25, 30, 35, 39];
+            const startStop = this.currentPetId === 'mochi' ? full : compact;
+            const transition = (folder, indexes, fps = 16) => ({ frames: this.pickFrames(folder, indexes), fps });
+            Object.assign(this.clips, {
+                sitToWalk: transition('sit_to_walk', startStop),
+                standToWalk: transition('stand_to_walk', startStop),
+                walkToSit: transition('walk_to_sit', startStop),
+                walkToStand: transition('walk_to_stand', startStop),
+                walkToEat: transition('walk_to_eat', full),
+                happyToWalk: transition('happy_to_walk', full),
+                walkToRest: transition('walk_to_rest', full),
+                restToWalk: transition('rest_to_walk', full),
+                sleepToWalk: transition('sleep_to_walk', full)
+            });
+            this.clips.sitToPlay = transition('sit_to_play', compact);
+            this.clips.playToSit = transition('play_to_sit', compact);
         }
 
         getPetImageCache(petId = this.currentPetId) {
@@ -430,12 +393,14 @@
             return `${this.assetBase}${src}?v=${this.assetVersion}`;
         }
 
+        preloadSpriteSet(set) {
+            return set.frames.map(path => this.preloadFrame(path));
+        }
+
         preloadImages() {
-            if (this.preloadedPets.has(this.currentPetId)) return;
-            this.collectSpriteSets().forEach((spriteSet) => {
-                spriteSet.frames.forEach((src) => this.preloadFrame(src));
-            });
-            this.preloadedPets.add(this.currentPetId);
+            this.preloadSpriteSet(this.poses.stand);
+            this.preloadSpriteSet(this.clips.sitToWalk);
+            this.preloadSpriteSet(this.poses.walk);
         }
 
         ensureSnackUi() {
@@ -622,18 +587,22 @@
             this.returnAfterFeed = false;
             this.currentPetId = profile.id;
             this.currentProfile = profile;
+            this.configureMotionClips();
             this.assetBase = profile.assetBase;
             this.frameMetrics = profile.metrics || {};
             this.imageCache = this.getPetImageCache(profile.id);
-            this.poseFrame = -1;
             this.currentFramePath = '';
             this.frameOffset = { x: 0, y: 0 };
             this.sprite.alt = profile.displayName;
             if (this.snackTray) {
                 this.snackTray.setAttribute('aria-label', `${profile.displayName} snacks`);
             }
+            this.active = false;
+            this.state = 'hidden';
+            this.el.classList.remove('active');
+            this.afterClip = null;
             this.preloadImages();
-            this.setPose(this.stablePose || 'stand');
+            this.setPose('sit');
         }
 
         summon(petId) {
@@ -646,11 +615,11 @@
             this.mode = 'roam';
             this.state = 'travel';
             this.el.classList.add('active');
-            this.setPose('walk');
-            this.stablePose = 'walk';
+            this.setPose('sit');
             this.x = rect.left + rect.width / 2 - this.width / 2;
             this.y = rect.bottom + 6;
-            this.setRandomTarget(true);
+            this.keepInBounds();
+            this.startTravel(true);
             this.scheduleNextAutoAction(performance.now(), this.autoTempo.initialMin, this.autoTempo.initialSpread);
             this.showBubble(this.say('summon'));
         }
@@ -695,20 +664,18 @@
         }
 
         setPose(name) {
-            const pose = this.poses[name] || this.poses.stand;
             this.currentClip = null;
             if (this.pose !== name) {
                 this.el.dataset.pose = name;
                 this.pose = name;
                 this.poseStartedAt = performance.now();
-                this.poseFrame = -1;
             }
-            if (name !== 'walk') {
-                this.directionClip = null;
-                this.directionClipTarget = null;
-                this.directionClipStartedAt = 0;
-                this.resetLocomotionStep();
-            }
+            this.walkVariant = 'horizontal';
+            this.directionClip = null;
+            this.directionClipTarget = null;
+            this.pendingWalkVariant = null;
+            this.walkDistance = 0;
+            this.preloadSpriteSet(this.getActiveSpriteSet());
             this.setStageBox();
             this.updateSpriteFrame(performance.now());
             this.stablePose = name;
@@ -721,10 +688,6 @@
             this.el.style.setProperty('--mochi-height', `${this.stageHeight}px`);
         }
 
-        setSpriteBox() {
-            this.setStageBox();
-        }
-
         playClip(name, after) {
             const clip = this.clips[name];
             if (!clip) {
@@ -734,20 +697,20 @@
 
             this.directionClip = null;
             this.directionClipTarget = null;
-            this.directionClipStartedAt = 0;
             this.currentClip = {
                 ...clip,
                 name,
-                startedAt: performance.now(),
-                finished: false
+                startedAt: performance.now()
             };
+            this.currentClip.loading = this.preloadSpriteSet(clip).filter(image => !image.complete);
+            if (name.endsWith('ToWalk') && this.isLocomotionState()) {
+                this.currentClip.startSpeed = this.getTravelSpeed();
+                if (Math.abs(this.targetX - this.x) > 1) this.facing = this.targetX > this.x ? 1 : -1;
+            }
             this.afterClip = typeof after === 'function' ? after : null;
             this.state = 'clip';
             this.actionUntil = this.currentClip.startedAt + (clip.frames.length * 1000) / clip.fps;
-            this.poseFrame = -1;
-            this.resetLocomotionStep();
             this.el.dataset.pose = name;
-            this.setSpriteBox(clip);
             this.updateSpriteFrame(this.currentClip.startedAt);
         }
 
@@ -852,7 +815,6 @@
             this.currentClip = null;
             this.afterClip = null;
             this.actionUntil = 0;
-            this.resetLocomotionStep();
             if (typeof after === 'function') {
                 after();
             }
@@ -862,13 +824,13 @@
             return ['travel', 'toRest', 'toSnack', 'toPeek', 'dismiss', 'follow'].includes(this.state);
         }
 
-        getLocomotionProfile() {
-            if (this.state === 'follow') return { speed: 260, fps: 18, bobScale: 1.05 };
-            if (this.state === 'toSnack') return { speed: 210, fps: 17, bobScale: 1 };
-            if (this.state === 'toRest') return { speed: 185, fps: 16, bobScale: 0.9 };
-            if (this.state === 'dismiss') return { speed: 320, fps: 18, bobScale: 1.1 };
-            if (this.state === 'toPeek') return { speed: 160, fps: 16, bobScale: 0.85 };
-            return { speed: 150, fps: 17, bobScale: 0.9 };
+        getTravelSpeed() {
+            if (this.state === 'follow') return 260;
+            if (this.state === 'toSnack') return 210;
+            if (this.state === 'toRest') return 185;
+            if (this.state === 'dismiss') return 320;
+            if (this.state === 'toPeek') return 160;
+            return 150;
         }
 
         getActiveSpriteSet() {
@@ -882,138 +844,40 @@
             return this.walkVariants[this.walkVariant] || this.walkVariants.horizontal || this.poses.walk;
         }
 
-        getWalkFps() {
-            const variant = this.getWalkSpriteSet();
-            return variant.fps || this.getLocomotionProfile().fps;
-        }
-
-        getSpriteFps(spriteSet) {
-            if (!this.currentClip && this.pose === 'walk' && this.isLocomotionState()) {
-                return this.getWalkFps();
-            }
-            return spriteSet.fps || 10;
-        }
-
         getSpriteFrameIndex(spriteSet, now) {
-            const frames = spriteSet.frames && spriteSet.frames.length ? spriteSet.frames : this.poses.stand.frames;
-            const fps = this.getSpriteFps(spriteSet);
-            const startedAt = this.currentClip ? this.currentClip.startedAt : (spriteSet.startedAt || this.poseStartedAt);
-            const frameDuration = 1000 / fps;
-            const elapsed = Math.max(0, Number.isFinite(now) ? now - startedAt : 0);
-            let frame = Math.floor(elapsed / frameDuration);
-
-            if (this.currentClip || spriteSet.once) {
-                frame = Math.min(frame, frames.length - 1);
-            } else {
-                frame %= frames.length;
+            if (!this.currentClip && this.pose === 'walk' && !this.directionClip) {
+                // One gait exposure covers the same distance at roaming and following speeds.
+                return Math.floor(this.walkDistance * spriteSet.fps / 150) % spriteSet.frames.length;
             }
-
-            return Number.isFinite(frame) && frames[frame] ? frame : 0;
-        }
-
-        getWalkFrame(now) {
-            const walk = this.getWalkSpriteSet();
-            const fps = this.getWalkFps();
-            const startedAt = walk.startedAt || this.poseStartedAt;
-            const elapsed = Math.max(0, Number.isFinite(now) ? now - startedAt : 0);
-            const frame = Math.floor(elapsed / (1000 / fps));
-            if (walk.once) {
-                return Math.min(frame, walk.frames.length - 1);
-            }
-            return frame % walk.frames.length;
-        }
-
-        resetLocomotionStep() {
-            this.lastLocomotionFrame = null;
-            this.lastLocomotionState = null;
-            this.lastLocomotionStartedAt = 0;
-        }
-
-        getWalkStartedAt() {
-            const walk = this.getWalkSpriteSet();
-            return walk.startedAt || this.poseStartedAt;
-        }
-
-        getWalkStepWeights() {
-            const weights = this.getWalkSpriteSet().stepWeights || this.walkStepWeights;
-            const total = weights.reduce((sum, weight) => sum + weight, 0);
-            return {
-                weights,
-                scale: total > 0 ? weights.length / total : 1
-            };
-        }
-
-        consumeWalkStepWeight(now) {
-            const frame = this.getWalkFrame(now);
-            const startedAt = this.getWalkStartedAt();
-            if (
-                this.lastLocomotionFrame === null ||
-                this.lastLocomotionState !== this.state ||
-                this.lastLocomotionStartedAt !== startedAt
-            ) {
-                this.lastLocomotionFrame = frame;
-                this.lastLocomotionState = this.state;
-                this.lastLocomotionStartedAt = startedAt;
-                return 0;
-            }
-
-            const totalFrames = this.getWalkSpriteSet().frames.length;
-            const advance = (frame - this.lastLocomotionFrame + totalFrames) % totalFrames;
-            if (advance === 0) {
-                return 0;
-            }
-
-            let weight = 0;
-            const { weights, scale } = this.getWalkStepWeights();
-            for (let step = 1; step <= advance; step += 1) {
-                const frameIndex = (this.lastLocomotionFrame + step) % totalFrames;
-                weight += weights[frameIndex % weights.length] || 0;
-            }
-
-            this.lastLocomotionFrame = frame;
-            this.lastLocomotionState = this.state;
-            this.lastLocomotionStartedAt = startedAt;
-            return weight * scale;
+            const startedAt = spriteSet.startedAt ?? this.poseStartedAt;
+            const elapsed = Math.max(0, now - startedAt);
+            const frame = Math.floor(elapsed * spriteSet.fps / 1000);
+            if (this.currentClip || spriteSet.once) return Math.min(frame, spriteSet.frames.length - 1);
+            return frame % spriteSet.frames.length;
         }
 
         updateSpriteFrame(now) {
             const spriteSet = this.getActiveSpriteSet();
-            const frames = spriteSet.frames && spriteSet.frames.length ? spriteSet.frames : this.poses.stand.frames;
             const frame = this.getSpriteFrameIndex(spriteSet, now);
-            const framePath = frames[frame];
+            const framePath = spriteSet.frames[frame];
 
-            if (frame !== this.poseFrame || framePath !== this.currentFramePath) {
-                const cached = this.preloadFrame(framePath);
-                if (cached && !cached.complete && this.currentFramePath) {
-                    return;
-                }
-                this.poseFrame = frame;
-                this.currentFramePath = framePath;
-                this.sprite.src = cached ? cached.src : this.frameUrl(framePath);
-            }
-            this.frameOffset = this.getFrameOffset(spriteSet, framePath);
-        }
+            if (framePath === this.currentFramePath) return;
+            const image = this.preloadFrame(framePath);
+            if (!image.complete || !image.naturalWidth) return;
+            this.currentFramePath = framePath;
+            this.sprite.src = image.src;
 
-        getFrameOffset(spriteSet, framePath) {
-            const metrics = this.frameMetrics[framePath];
-            if (!metrics || !metrics.w || !metrics.h || !metrics.b) {
-                return { x: 0, y: 0 };
-            }
-
-            const frameW = spriteSet.width || metrics.w * this.renderScale;
-            const frameH = spriteSet.height || metrics.h * this.renderScale;
-            const fitX = frameW / metrics.w;
-            const fitY = frameH / metrics.h;
-            const anchorX = Number.isFinite(metrics.a) ? metrics.a : (metrics.l + metrics.r) / 2;
-            const renderedAnchorX = anchorX * fitX;
-            const renderedBottom = metrics.b * fitY;
-
-            this.sprite.style.setProperty('--mochi-frame-width', `${frameW.toFixed(2)}px`);
-            this.sprite.style.setProperty('--mochi-frame-height', `${frameH.toFixed(2)}px`);
-
-            return {
-                x: Math.round((this.stageWidth / 2 - renderedAnchorX) * 10) / 10,
-                y: Math.round((this.stageHeight - renderedBottom) * 10) / 10
+            const metrics = this.frameMetrics[framePath] || {};
+            const width = metrics.w || image.naturalWidth;
+            const height = metrics.h || image.naturalHeight;
+            const anchor = metrics.a ?? width / 2;
+            // g is the artist's ground line, independent of how high the feet are in this frame.
+            const ground = metrics.g ?? metrics.b ?? height;
+            this.sprite.style.setProperty('--mochi-frame-width', `${width * this.renderScale}px`);
+            this.sprite.style.setProperty('--mochi-frame-height', `${height * this.renderScale}px`);
+            this.frameOffset = {
+                x: -anchor * this.renderScale,
+                y: (height - ground) * this.renderScale
             };
         }
 
@@ -1124,13 +988,14 @@
                 this.setPose('sit');
             };
 
-            this.transitionPose('sit', () => {
-                this.playClip('sitToPlay', () => {
-                    this.playClip(Math.random() > 0.55 ? 'play' : 'dance', () => {
-                        this.playClip('playToSit', finish);
-                    });
-                });
-            });
+            this.performPlaySequence(finish);
+        }
+
+        performPlaySequence(finish) {
+            const sequence = this.currentPetId === 'mochi'
+                ? ['play']
+                : ['sitToPlay', 'play', 'playToSit'];
+            this.transitionPose('sit', () => this.playClipSequence(sequence, finish));
         }
 
         openSnackTray() {
@@ -1241,12 +1106,10 @@
         }
 
         startTravel(forceMove, bubbleText) {
-            const begin = () => {
-                this.state = 'travel';
-                this.setRandomTarget(forceMove);
-                if (bubbleText) this.showBubble(bubbleText);
-            };
-            this.transitionPose('walk', begin);
+            this.state = 'travel';
+            this.setRandomTarget(forceMove);
+            if (bubbleText) this.showBubble(bubbleText);
+            this.transitionPose('walk');
         }
 
         petMochi() {
@@ -1279,17 +1142,10 @@
             this.closeSnackTray();
             this.mode = 'roam';
             this.showBubble(this.say('play'));
-            this.transitionPose('sit', () => {
-                this.playClip('sitToPlay', () => {
-                    this.stablePose = 'dance';
-                    this.playClip(Math.random() > 0.45 ? 'play' : 'dance', () => {
-                        this.playClip('playToSit', () => {
-                            this.state = 'idle';
-                            this.setIdlePause(5400, 5600);
-                            this.setPose('sit');
-                        });
-                    });
-                });
+            this.performPlaySequence(() => {
+                this.state = 'idle';
+                this.setIdlePause(5400, 5600);
+                this.setPose('sit');
             });
         }
 
@@ -1418,6 +1274,7 @@
             };
             this.mode = 'follow';
             this.state = 'follow';
+            this.setFollowTarget();
             this.transitionPose('walk', begin);
         }
 
@@ -1486,7 +1343,28 @@
             if (this.menuOpen) return;
             if (this.state === 'drag') return;
 
-            if (this.state === 'clip') {
+            if (this.state === 'clip' && this.currentClip) {
+                const clip = this.currentClip;
+                const duration = clip.frames.length * 1000 / clip.fps;
+                if (clip.loading.length) {
+                    clip.startedAt = now;
+                    this.actionUntil = now + duration;
+                    clip.loading = clip.loading.filter(image => !image.complete);
+                    if (clip.loading.length) return;
+                }
+                const progress = this.clamp((now - clip.startedAt) / duration, 0, 1);
+                if (clip.startSpeed) {
+                    if (this.mode === 'follow') this.setFollowTarget();
+                    const exposure = progress * clip.frames.length;
+                    const pushOff = Math.floor((clip.frames.length - 1) / 2);
+                    const acceleration = this.clamp((exposure - pushOff) / 2, 0, 1);
+                    this.advanceTowardTarget(clip.startSpeed * dt * acceleration);
+                } else if (clip.settleFrom) {
+                    // The last third is the planted, settling pose.
+                    const remaining = Math.max(0, 1 - progress * 1.5) ** 2;
+                    this.x = this.targetX + (clip.settleFrom.x - this.targetX) * remaining;
+                    this.y = this.targetY + (clip.settleFrom.y - this.targetY) * remaining;
+                }
                 if (now >= this.actionUntil) {
                     this.finishClip();
                 }
@@ -1513,7 +1391,7 @@
 
                 if (now > this.nextIdlePoseAt && now < this.idleUntil - 500) {
                     const nextPose = this.stablePose === 'sit' ? 'stand' : 'sit';
-                        this.nextIdlePoseAt = now + 6800 + Math.random() * 5200;
+                    this.nextIdlePoseAt = now + 6800 + Math.random() * 5200;
                     this.transitionPose(nextPose, () => {
                         this.state = 'idle';
                     });
@@ -1538,13 +1416,20 @@
             }
         }
 
-        updateFollow(dt, now) {
+        setFollowTarget() {
             this.targetX = this.clamp(this.pointer.x - this.width / 2, 4, window.innerWidth - this.width - 4);
             this.targetY = this.clamp(this.pointer.y - this.height + 12, 4, window.innerHeight - this.height - 4);
+        }
 
+        updateFollow(dt, now) {
+            this.setFollowTarget();
             const distance = Math.hypot(this.targetX - this.x, this.targetY - this.y);
-            if (distance > 46) {
+            if (distance > 46 || this.stablePose === 'walk') {
                 this.state = 'follow';
+                if (this.stablePose !== 'walk') {
+                    this.transitionPose('walk');
+                    return;
+                }
                 this.moveToward(dt, now);
                 return;
             }
@@ -1600,40 +1485,38 @@
                 this.walkVariant = nextVariant;
                 this.directionClip = null;
                 this.directionClipTarget = null;
-                this.directionClipStartedAt = 0;
-                this.resetLocomotionStep();
-                this.poseStartedAt = now;
-                this.poseFrame = -1;
-                this.currentFramePath = '';
+                this.walkDistance = 0;
+                this.preloadSpriteSet(this.walkVariants[nextVariant]);
                 return;
             }
 
             this.directionClip = {
                 ...transition,
                 startedAt: now,
+                loading: this.preloadSpriteSet(transition).filter(image => !image.complete),
                 once: true
             };
+            this.preloadSpriteSet(this.walkVariants[nextVariant]);
             this.directionClipTarget = nextVariant;
-            this.directionClipStartedAt = now;
             this.pendingWalkVariant = null;
-            this.resetLocomotionStep();
             this.poseStartedAt = now;
-            this.poseFrame = -1;
             this.currentFramePath = '';
         }
 
         finishDirectionClip(now) {
             if (!this.directionClip) return;
-            const duration = (this.directionClip.frames.length * 1000) / (this.directionClip.fps || this.getLocomotionProfile().fps);
-            if (now < this.directionClipStartedAt + duration) return;
+            const clip = this.directionClip;
+            if (clip.loading.length) {
+                clip.startedAt = now;
+                clip.loading = clip.loading.filter(image => !image.complete);
+            }
+            if (now - clip.startedAt < clip.frames.length * 1000 / clip.fps) return;
 
+            this.walkDistance = 0;
             this.walkVariant = this.directionClipTarget || this.walkVariant;
             this.directionClip = null;
             this.directionClipTarget = null;
-            this.directionClipStartedAt = 0;
-            this.resetLocomotionStep();
             this.poseStartedAt = now;
-            this.poseFrame = -1;
             this.currentFramePath = '';
         }
 
@@ -1642,10 +1525,20 @@
             const dy = this.targetY - this.y;
             const distance = Math.hypot(dx, dy);
 
+            const speed = this.getTravelSpeed();
+            const stop = this.state === 'toRest' ? this.clips.walkToRest
+                : this.state === 'toPeek' ? this.clips.walkToStand : this.clips.walkToSit;
+            // Braking ends after two thirds of the landing clip, then the paws stay planted.
+            const brakingDistance = speed * stop.frames.length / stop.fps / 3;
+            if (this.state !== 'dismiss' && distance <= brakingDistance) {
+                this.onArrive(now);
+                if (this.currentClip) this.currentClip.settleFrom = { x: this.x, y: this.y };
+                return;
+            }
             if (distance < 4) {
                 this.x = this.targetX;
                 this.y = this.targetY;
-                this.onArrive(performance.now());
+                this.onArrive(now);
                 return;
             }
 
@@ -1662,13 +1555,26 @@
                 this.facing = 1;
             }
 
-            this.setPose('walk');
-            const profile = this.getLocomotionProfile();
-            const step = Math.min(distance, profile.speed * dt);
-            if (step > 0) {
-                this.x += (dx / distance) * step;
-                this.y += (dy / distance) * step;
+            if (this.pose !== 'walk') this.setPose('walk');
+            let turnSpeed = 1;
+            if (this.directionClip) {
+                const turn = this.directionClip;
+                const progress = (now - turn.startedAt) * turn.fps / (turn.frames.length * 1000);
+                turnSpeed = this.clamp((progress - 0.45) / 0.55, 0, 1);
             }
+            this.walkDistance += this.advanceTowardTarget(speed * dt * turnSpeed);
+        }
+
+        advanceTowardTarget(amount) {
+            const dx = this.targetX - this.x;
+            const dy = this.targetY - this.y;
+            const distance = Math.hypot(dx, dy);
+            const step = Math.min(amount, distance);
+            if (step > 0) {
+                this.x += dx * step / distance;
+                this.y += dy * step / distance;
+            }
+            return step;
         }
 
         onArrive(now) {
@@ -1752,8 +1658,11 @@
         }
 
         getBob(now) {
-            if (this.state === 'drag') {
-                return -2;
+            if (this.state === 'drag') return -2;
+            if (this.currentClip?.name === 'hop' && !this.currentClip.loading.length) {
+                const { startedAt, frames, fps } = this.currentClip;
+                const progress = this.clamp((now - startedAt) * fps / (frames.length * 1000), 0, 1);
+                return -8 * Math.sin(Math.PI * progress);
             }
             return 0;
         }
