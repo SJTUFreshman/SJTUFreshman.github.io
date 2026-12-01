@@ -38,6 +38,25 @@
 .footprints-city.is-restricted.is-active .footprints-city-hit { fill: #c5826330; stroke: #a14440; cursor: pointer; }
 .footprints-travel-key { display: inline-flex; align-items: center; gap: 5px; margin-right: 10px; color: #754a42; }
 .footprints-travel-key::before { content: ''; width: 15px; height: 9px; border: 1px solid #af8475; background: repeating-linear-gradient(135deg,#ae5946 0 1px,#f4e9da 1px 4px); }
+button.footprints-travel-key { border: 0; padding: 5px 0; background: transparent; font: inherit; cursor: pointer; text-underline-offset: 3px; }
+button.footprints-travel-key:is(:hover,:focus-visible) { text-decoration: underline; }
+.footprints-map-attribution button.footprints-travel-key { min-height: 28px; margin-right: 14px; font-size: 12px; }
+button.region-travel-key { margin: 0 0 12px; font: 13px/1.45 var(--ui); }
+.footprints-travel-locator { position: absolute; z-index: 2; pointer-events: none; width: 5px; height: 5px; border-radius: 50%; transform: translate(-50%,-50%); border: 1px solid #983e33; background: linear-gradient(135deg,#fff4e7 37%,#a44939 40% 59%,#fff4e7 62%); }
+.atlas-travel-policy { box-sizing: border-box; width: min(420px,calc(100vw - 26px)); max-height: min(78dvh,700px); overflow-y: auto; overscroll-behavior: contain; padding: 24px; border: 1px solid #b9b4a4; border-radius: 12px; background: #f9f7ef; color: #2c423f; box-shadow: 0 16px 70px #172a274a; font: 14px/1.65 var(--ui); }
+.atlas-travel-policy::backdrop { background: #21333265; }
+.atlas-travel-policy header { display: flex; align-items: baseline; justify-content: space-between; gap: 1em; }
+.atlas-travel-policy h3 { margin: 0; color: #394a43; font: 1.45rem/1.3 var(--ui); }
+.atlas-travel-policy button { border: 0; padding: .35em .5em; background: transparent; color: #625c50; font: inherit; cursor: pointer; }
+.travel-policy-intro { margin: 12px 0 16px; color: #53625b; }
+.atlas-travel-policy label { display: block; color: #5c645b; font-size: .8rem; }
+.atlas-travel-policy select { width: 100%; margin: 3px 0 0; min-height: 38px; border: 1px solid #bbb9a7; border-radius: 5px; padding: .2em .55em; background: #fffdf6; color: #293e38; font: inherit; }
+.atlas-travel-policy ul { margin: 0; padding: 0; list-style: none; }
+.atlas-travel-policy li { margin-top: 14px; padding-top: 12px; border-top: 1px solid #d9d7ca; }
+.atlas-travel-policy h4 { margin: 0; font: 600 1em/1.45 var(--ui); color: #7c4338; }
+.atlas-travel-policy li p { margin: 4px 0; }
+.atlas-travel-policy a { display: inline-block; margin-right: 12px; color: #44665b; font-size: .82rem; text-underline-offset: 3px; }
+.atlas-travel-policy footer { margin-top: 18px; color: #647168; font-size: .8rem; font-variant-numeric: tabular-nums; }
 .footprints-region-tip {
     position: absolute;
     bottom: 13px;

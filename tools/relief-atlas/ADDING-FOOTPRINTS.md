@@ -215,7 +215,11 @@ node scripts/validate-star-map.cjs --serve footprints
 
 世界图与三张区域图共用足迹名单和地域详情。世界底图使用 Equal Earth 投影，地形来自 NOAA ETOPO 2022。原有文化区可从全球视图直接进入。其余地域按 Natural Earth 的国家、属地和一级行政区展开，巴西等地另有具名地理分区。越南、老挝、北韩沿用东亚图的行政边界。加沙地带和约旦河西岸使用分开的入口，省界来自 OCHA 的巴勒斯坦共同业务数据集。[Natural Earth](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/) · [NOAA ETOPO](https://www.ncei.noaa.gov/products/etopo-global-relief-model) · [OCHA](https://data.humdata.org/dataset/cod-ab-pse)
 
-标记名单在 `scripts/atlas_travel.py`。底图遮罩与鼠标命中轮廓分开，缩放和切换视图时继续显示；跨境文化区只给名单内的土地加斜线。足迹页的图例说明这是个人旅行标记。
+个人旅行地图的红色斜线及依据在 `assets/maps/relief/travel-policy.json`。点击图例可查看每个地点的数据、日期和来源。跨境文化区按实际地块着色，斜线在缩放及切换图层时持续显示。
+
+核对名单时运行 `python scripts/build-atlas-travel-policy.py --refresh --as-of YYYY-MM-DD`，需要 openpyxl 和 lxml。脚本比较外交部建交表与联合国会员国及观察员国，区分美国免签旅行史与赴美签证，并检查 War WATCH 仍在当地发生的非国际性武装冲突。UCDP 候选事件补充 2026 年 1 至 10 月国内同一交战组合累计至少 25 人死亡、8 至 10 月仍有交战的地点。个人指定地点、领土分治及另有专门报告的暴力犯罪逐项列出。下次更新资料时需一并审查这些记录、美国海关名单、统计窗口及下载版本。
+
+犯罪统计取联合国毒罪办自 2023 年起各地最近一次报告。帮派相关凶杀率达到每十万人 3 人，或总体凶杀率达到 10，且 2025 年全球有组织犯罪指数的黑帮型组织至少 7 分或海洛因、可卡因、合成毒品交易至少一项达到 8 分，即列入。另纳入勒索至少 7 分，同时黑帮型组织至少 8 分，或毒品交易至少 9 分且犯罪网络至少 7 分的地点。门槛由本图选定，各国上报年份及覆盖程度有差异。更新斜线只需再运行 `python scripts/build-world-atlas.py --travel-only` 和 `python scripts/build-atlas-travel-details.py`。
 
 在仓库根目录重建世界资料时，按以下顺序运行。需要 NumPy、SciPy、Shapely、pyproj、rasterio、GeoPandas、pyogrio、Pillow、requests 和 OpenCC。首次运行会下载原始高程及公开数据到 `.render-work/world-sources/`。国家资料、分区几何、可旋转地形的采样网格、照片和署名发布在 `assets/maps/world-atlas/`。每个国家按需载入。
 

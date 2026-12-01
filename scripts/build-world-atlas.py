@@ -15,9 +15,9 @@ from shapely.geometry import box, shape
 from shapely.ops import transform, unary_union
 
 from atlas_places import label, SIMPLIFIED
-from atlas_travel import COUNTRIES, GAZA, WEST_BANK, LABELS, mask_file, path_of, pixel_transform, regional_masks
+from atlas_travel import POLICY, GAZA, WEST_BANK, LABELS, mask_file, path_of, pixel_transform, regional_masks
 from footprint_web_geometry import rings
-from world_atlas_sources import ROOT, OUT, world_divisions, natural_earth, read, source, write
+from world_atlas_sources import ROOT, OUT, divisions, world_divisions, natural_earth, read, source, write
 
 RELIEF=ROOT/'assets/maps/relief'
 PROJECTION='+proj=eqearth +lon_0=0 +datum=WGS84 +units=m +no_defs'
@@ -109,21 +109,19 @@ def build():
     fitter=load('world_coverage','build-complete-region-geography.py')
     catalog=fitter.catalog()
     lookup={k:r['geometry'] for k,r in catalog.items()}
-    regional_masks(lookup)
     graph=read(ROOT/'assets/maps/hierarchy/manifest.json')
     old=read(RELIEF/'atlas.json')['maps']
     registry=read(RELIEF/'atlas-preview.json')
     geography={n['id']:n['members'] for n in read(ROOT/'scripts/atlas-hierarchy-geography.json')['nodes']}
     names=registry['placeNames'];countries=natural_earth('countries.zip')
     country_names={r['ADM0_A3']:name_of(r) for r in countries}
-    overview=[];detail=[];land=[];warnings={};pixels=pixel_transform(WORLD)
-    def add(items, ident, root, geom, visited, name, restricted=False):
+    overview=[];detail=[];land=[];pixels=pixel_transform(WORLD)
+    def add(items, ident, root, geom, visited, name):
         if geom.is_empty:return
         projected=transform(pixels,geom)
         path=land_path(projected,.26 if items is overview else .36)
         if not path:return
         row={'id':ident,'root':root,'path':path,'visited':bool(visited)}
-        if restricted:row['restricted']='closed'
         items.append(row);names[ident]=name
         return row
     def cultural_shape(k):
@@ -151,11 +149,9 @@ def build():
         title=graph['nodes'][root]['title'] if root in ('people:korean','people:japanese','people:mongolic') else names.get(code) or name_of(row)
         # Region cards carry individual visit flags. Only use country-level visits that were explicitly recorded.
         seen=any(r.get('visited') and r['id']==code for meta in old.values() for r in meta['overview']['regions'])
-        result=add(overview,'world-country:'+code,root,geom,seen,title,code in COUNTRIES)
-        if code in COUNTRIES:warnings[code]=result['path']
+        add(overview,'world-country:'+code,root,geom,seen,title)
     for ident,key in [('gaza',GAZA),('west-bank',WEST_BANK)]:
-        item=add(overview,ident,'world:'+ident,lookup[key],False,LABELS[ident],ident=='gaza')
-        if ident=='gaza':warnings[ident]=item['path']
+        add(overview,ident,'world:'+ident,lookup[key],False,LABELS[ident])
     for r in old['china']['cultural']['regions']:
         root=graph['entryPoints']['china:cultural:'+r['id']]['start'][0]
         geom=unary_union([lookup[k] for k in r.get('members',[]) if k in lookup])
@@ -181,10 +177,10 @@ def build():
         name=label(en,SIMPLIFIED.convert(cn) if cn else en)
         if not cn and code in country_names:
             c=country_names[code];name=label(c['en']+' (unassigned area)',c['zh-CN']+'（未分区）',c['zh-TW']+'（未分區）')
-        add(detail,ident,root,lookup[key],key in visited_ids,name,code in COUNTRIES)
+        add(detail,ident,root,lookup[key],key in visited_ids,name)
     for f in read(ROOT/'tools/relief-atlas/regions/palestine-governorates.json')['features']:
         p=f['properties'];code=p['part']
-        add(detail,'world-unit:'+p['id'],'world:'+code+'/'+p['id'],make_valid(shape(f['geometry'])),False,p['title'],code=='gaza')
+        add(detail,'world-unit:'+p['id'],'world:'+code+'/'+p['id'],make_valid(shape(f['geometry'])),False,p['title'])
     for r in old['china']['regions']:
         key=r['id'];geo=lookup.get(key)
         if geo is None:geo=unproject(old['china'],r.get('boundary_path') or r['path'],fitter)
@@ -193,13 +189,12 @@ def build():
     routes=[{**{k:v for k,v in route.items() if k in ('id','corridor_width_km')},'corridor_path':land_path(transform(pixels,unproject(old['china'],route['corridor_path'],fitter)),.12)} for route in old['china'].get('routes',[]) if route.get('corridor_path')]
     view_meta={'image':'world-terrain.webp','color_image':'world-visited.webp','preview':{'image':'world-terrain-preview.webp'},'regions':detail,'routes':routes,'overview':{'color_image':'world-visited.webp','regions':overview}}
     runtime={'id':'world','width':WIDTH,'height':HEIGHT,'display_background':'#ccdadb',**view_meta}
-    runtime['travel_mask']=mask_file(RELIEF,'world',WIDTH,HEIGHT,warnings)
     runtime['gaza_point']=[round(float(x),2) for x in pixels(34.36,31.43)]
     # The smaller card initially fetches only the cultural layer. Provinces arrive on demand.
     def small(items):return [{**r,'path':land_path(fitter.coverage.shape_of(r['path']),1.0) or r['path']} for r in items]
     write(RELIEF/'world-hits.json',{'views':{'overview':small(overview)},'view_files':{'detail':'world-detail-hits.json'}})
     write(RELIEF/'world-detail-hits.json',small(detail))
-    registry['maps']['world']={k:runtime[k] for k in ('width','height','display_background','travel_mask','gaza_point')}
+    registry['maps']['world']={k:runtime[k] for k in ('width','height','display_background','gaza_point')}
     registry['maps']['world'].update(data_file='world-runtime.json',hit_file='world-hits.json',views={
         v:{'image':f'world-card-{v}.webp','width':1100,'height':round(HEIGHT*1100/WIDTH)} for v in ('overview','detail')})
     write(RELIEF/'world-preview.json',registry['maps']['world'])
@@ -218,7 +213,50 @@ def build():
         if key.startswith(('world-country:','world-culture:','world-unit:')):del names[key]
     write(RELIEF/'atlas-preview.json',registry)
     raster_world(land,overview,detail,routes)
-    print('Global cultural targets',len(overview),'administrative targets',len(detail),'personal travel masks',list(warnings),flush=True)
+    print('Global cultural targets',len(overview),'administrative targets',len(detail),flush=True)
+
+
+def update_travel():
+    """Apply the dated policy to the existing geographic paths, at both resolutions."""
+    runtime=read(RELIEF/'world-runtime.json')
+    preview=read(RELIEF/'world-preview.json')
+    hits=read(RELIEF/preview['hit_file'])
+    def mark(rows):
+        for r in rows:
+            ident=r['id']
+            if ident.startswith('world-unit:'):
+                code=r['root'][6:].split('/')[0] if r['root'].startswith('world:') else 'CHN'
+            else:code=ident.removeprefix('world-country:')
+            if code in POLICY:r['restricted']=code
+            else:r.pop('restricted',None)
+    overview=runtime['overview']['regions']
+    mark(overview);mark(hits['views']['overview'])
+    write(RELIEF/preview['hit_file'],hits)
+    for filename in (runtime['regions_file'],hits['view_files']['detail']):
+        rows=read(RELIEF/filename);mark(rows);write(RELIEF/filename,rows)
+    paths={r['restricted']:r['path'] for r in overview if r.get('restricted')}
+    if set(paths)!=set(POLICY):raise ValueError(f'Travel destinations without world geometry: {set(POLICY)-set(paths)}')
+    geography={r['ADM0_A3']:r['geometry'] for r in natural_earth('countries.zip')}
+    points={};pixels=pixel_transform(WORLD)
+    for code in paths:
+        if code not in geography:continue
+        projected=transform(pixels,make_valid(geography[code]))
+        if projected.area<32:
+            anchor=max(getattr(projected,'geoms',[projected]),key=lambda p:p.area).representative_point()
+            points[code]=[round(anchor.x,2),round(anchor.y,2)]
+    mask=mask_file(RELIEF,'world',WIDTH,HEIGHT,paths)
+    for file,data in [('world-runtime.json',runtime),('world-preview.json',preview)]:
+        data.update(travel_mask=mask,travel_points=points);write(RELIEF/file,data)
+    for f in divisions():
+        key=f['properties']['adm1_code']
+        if key in (GAZA,WEST_BANK):geography[key]=make_valid(shape(f['geometry']))
+    regional_masks(geography)
+    for path in (OUT/'countries').glob('*.json'):
+        book=read(path)
+        if book.get('restricted')!=(path.stem in POLICY):
+            book['restricted']=path.stem in POLICY
+            write(path,book)
+    print(len(paths),'travel masks and',len(points),'small-territory locators',flush=True)
 
 
 def unproject(meta,path,fitter):
@@ -230,4 +268,7 @@ def unproject(meta,path,fitter):
 
 
 if __name__=='__main__':
-    build()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--travel-only',action='store_true',help='Keep the existing shaded relief photographs')
+    if not parser.parse_args().travel_only:build()
+    update_travel()

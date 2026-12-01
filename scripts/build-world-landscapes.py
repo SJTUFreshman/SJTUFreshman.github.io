@@ -25,7 +25,7 @@ from shapely.ops import transform, unary_union
 from shapely.strtree import STRtree
 
 from atlas_places import label, SIMPLIFIED, TRADITIONAL
-from atlas_travel import COUNTRIES, LABELS, path_of, polygons
+from atlas_travel import POLICY, LABELS, path_of, polygons
 from world_atlas_sources import BUILT, CACHE, OUT, ROOT, world_divisions, natural_earth, read, source, write
 from world_regions import group_for, SOURCES
 
@@ -189,7 +189,7 @@ def article(record,bank):
 def country_book(code,country,units,places,tree,grid):
     geo=make_valid(country['geometry']); pack=bytearray()
     doc={'code':code,'title':country['title'],'qid':country.get('qid'),'source':HDX if code in LABELS else NE,
-         'restricted':code in COUNTRIES or code=='gaza','regions':{},'units':{},'places':{}}
+         'restricted':code in POLICY,'regions':{},'units':{},'places':{}}
     groups=defaultdict(list);group_names={};all_shapes={}
     if not units:
         units=[{'id':code,'title':country['title'],'qid':country.get('qid'),'geo':geo,'group':None}]

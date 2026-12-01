@@ -11,7 +11,8 @@ from shapely.ops import transform, unary_union
 from footprint_web_geometry import compact_path
 from world_atlas_sources import ROOT, read, write
 
-COUNTRIES = ('PRK', 'RUS', 'LAO', 'PHL', 'SYR', 'UKR', 'MEX')
+POLICY = read(ROOT/'assets/maps/relief/travel-policy.json')['entries']
+COUNTRIES = frozenset(code for code in POLICY if len(code)==3)
 GAZA = 'GAZ+00?'
 WEST_BANK = 'WEB+00?'
 LABELS = {
@@ -78,7 +79,7 @@ def split_palestine(meta, source, geography):
         if geom.is_empty: continue
         hit={'id':ident,'root':'world:'+ident,'replaces':['PSX'] if not result else [],
              'boundary_path':path_of(geom),'visited':False}
-        if ident=='gaza':hit['restricted']='closed'
+        if ident in POLICY:hit['restricted']=ident
         result.append(hit)
     for view in ('overview','detail'):
         meta.setdefault('territories',{})[view]=[r for r in meta['territories'].get(view,[]) if r['id'] not in LABELS]+result
@@ -91,31 +92,43 @@ def regional_masks(geography, directory=ROOT/'assets/maps/relief'):
     combined=read(directory/'atlas-runtime.json')
     sources=read(directory/'atlas.json')['maps']
     preview['placeNames'].update(LABELS)
-    for key in ('east_asia','europe_usa'):
-        source=sources[key]
+    for key,source in sources.items():
         meta=read(directory/f'{key}-runtime.json')
         hits=read(directory/f'{key}-hits.json')
-        paths={r['id']:compact_path(r.get('boundary_path') or r['path'],2.5,1)
-               for r in source['overview']['regions'] if r['id'] in COUNTRIES}
+        # Some maps draw a country as several cultural or provincial shapes.
+        paths={}
+        for item in source['overview']['regions']:
+            code=item.get('country') or item['id']
+            if code in COUNTRIES:
+                paths[code]=paths.get(code,'')+compact_path(item.get('boundary_path') or item['path'],2.5,1)
         if key=='europe_usa':
             replacements=split_palestine(meta,source,geography)
             for r in replacements:
-                if r['id']=='gaza':paths['gaza']=r['boundary_path']
+                if r['id'] in POLICY:paths[r['id']]=r['boundary_path']
+            # Vatican City is smaller than the legacy country's outline tolerance.
+            if 'VAT' in POLICY and 'VAT' in geography and 'VAT' not in paths:
+                paths['VAT']=path_of(transform(pixel_transform(source),geography['VAT']))
             for view in ('overview','detail'):
                 hits['views'][view]=[r for r in hits['views'][view] if r['id'] not in ('PSX',*LABELS)]+[
                     {**{k:v for k,v in r.items() if k not in ('replaces','boundary_path')},
                      'path':compact_path(r['boundary_path'],HIT_TOLERANCE,0)} for r in replacements]
+        def mark(item,originals):
+            ident=item['id']
+            code='PRK' if ident=='peninsula:korea-north' else originals.get(ident,{}).get('country',ident)
+            if code in POLICY:item['restricted']=code
+            else:item.pop('restricted',None)
         for view,items in hits['views'].items():
-            originals={r['id']:r for r in (source if view=='detail' else source[view])['regions']}
-            for item in items:
-                if item['id'] in COUNTRIES or item['id']=='peninsula:korea-north' or originals.get(item['id'],{}).get('country') in COUNTRIES:
-                    item['restricted']='closed'
-        for layer in (meta['overview'],meta):
-            for item in layer['regions']:
-                if item.get('country') in COUNTRIES or item['id'] in COUNTRIES:
-                    item['restricted']='closed'
-        file=mask_file(directory,key,source['width'],source['height'],paths,source.get('insets',[]))
-        meta['travel_mask']=preview['maps'][key]['travel_mask']=file
+            layer=source if view=='detail' else source[view]
+            originals={r['id']:r for r in layer['regions']}
+            for item in [*items,*meta.get('territories',{}).get(view,[])]:
+                mark(item,originals)
+            for item in (meta if view=='detail' else meta[view])['regions']:mark(item,originals)
+        if paths:
+            file=mask_file(directory,key,source['width'],source['height'],paths,source.get('insets',[]))
+            meta['travel_mask']=preview['maps'][key]['travel_mask']=file
+        else:
+            meta.pop('travel_mask',None)
+            preview['maps'][key].pop('travel_mask',None)
         if key=='europe_usa':
             anchor=pixel_transform(source)(34.36,31.43)
             meta['gaza_point']=preview['maps'][key]['gaza_point']=list(map(lambda x:round(float(x),2),anchor))

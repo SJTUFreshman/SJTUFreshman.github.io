@@ -65,14 +65,27 @@ def main():
     xy=pixel_transform(frame)
     paths={p.get('id'):p.get('d') for p in ET.parse(rel/world['travel_mask']).getroot().iter() if p.tag.endswith('path') and p.get('id')}
     probes={'RUS':(37.62,55.75),'PRK':(125.75,39.03),'LAO':(102.62,17.96),'PHL':(121,14.6),'SYR':(36.3,33.51),'UKR':(30.52,50.45),'MEX':(-99.13,19.43),'gaza':(34.43,31.50)}
-    assert set(paths)==set(probes)
+    policy=read(rel/'travel-policy.json')['entries']
+    assert set(paths)==set(policy)=={code for code,b in docs.items() if b['restricted']}
+    assert all(d['reasons'] and all(d['name'].get(lang) for lang in ('en','zh-CN','zh-TW')) for d in policy.values())
+    assert {k for k,d in policy.items() if 'esta' in d['reasons']}==set('CUB PRK IRN IRQ LBY SOM SDN SYR YEM'.split())
+    assert {k for k,d in policy.items() if 'diplomacy' in d['reasons']}==set('BLZ BTN GTM HTI KNA LCA MHL PLW PRY SWZ TUV VAT VCT'.split())
+    for item in detail+small:
+        if item['root'].startswith('world:'):
+            code=item['root'][6:].partition('/')[0]
+            assert item.get('restricted')==(code if code in policy else None),item['id']
+    probes.update({'west-bank':(35.2,31.90),'ISR':(34.81,32.08),'BTN':(89.64,27.47),'CUB':(-82.38,23.11),
+                   'HTI':(-72.34,18.54),'SDN':(32.55,15.6),'BRA':(-47.9,-15.78),'CYP':(33.37,34.94)})
     for code,point in probes.items():assert contains(paths[code],xy(*point)),code
-    for point in [(126.98,37.57),(35.2,31.90),(34.78,32.08),(-100.35,25.74+5.9),(105.85,21.03)]:
+    for point in [(126.98,37.57),(139.69,35.69),(121.55,25.04),(116.40,39.91),(-97.74,30.27),(105.85,21.03)]:
         assert not any(contains(p,xy(*point)) for p in paths.values()),point
     masks=read(rel/'travel-details.json')
     assert masks['regions'].get('people:korean') and masks['regions']['people:korean'] is not True
     assert masks['regions'].get('people:mongolic') and masks['regions']['people:mongolic'] is not True
-    print(f'{len(overview)} cultural/geographic hits, {len(detail)} administrative hits, {len(docs)} complete country/territory books, {all_units} units, {models} DEM models, {images} local photo references. Eight positive and five negative geographic travel controls passed.')
+    assert set(masks['regionCodes']['people:tibetan'])=={'BTN','IND'}
+    assert masks['administrative']['IND:Sikkim'] is True
+    assert 'europe_usa:detail:ESP:Ceuta' not in masks['regions']
+    print(f'{len(overview)} cultural/geographic hits, {len(detail)} administrative hits, {len(docs)} country/territory books, {all_units} units, {models} DEM models, {images} local photo references and {len(paths)} sourced travel masks verified.')
 
 
 if __name__=='__main__':main()

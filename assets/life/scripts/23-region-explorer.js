@@ -1,7 +1,7 @@
 (function () {
     'use strict';
     const BASE = 'assets/maps/regions/';
-    const VERSION = '20261201-world-footprints';
+    const VERSION = '20261202-travel-marks';
     const cache = new Map();
     let active = null;
     let language = 'en';
@@ -186,8 +186,10 @@
         detail.subregions = [...units.values()];
         detail.places = (detail.places || []).map(enrich);
         detail.credits = detail.credits || index.credits || [];
-        const marked = (await travelData()).regions[detail.id];
+        const travel = await travelData();
+        const marked = travel.regions[detail.id];
         if (marked) detail.restrictedPath = marked === true ? detail.outline : marked;
+        detail.travelCodes = travel.regionCodes[detail.id];
         detail.settlements = await settlements('regions', detail.id);
         await new Promise((resolve, reject) => {
             const image = new Image();
@@ -348,6 +350,14 @@
         const entry = graph.entryPoints[`${map}:${options.view}:${options.region?.id}`];
         if (!entry?.start?.length) return resolveDetail(options);
         return hierarchyRecord(entry.start[0]);
+    }
+    function travelSourceButton(container, codes) {
+        if (!codes?.length) return;
+        const label = local({en:'Why this land is marked','zh-CN':'查看斜线标记依据','zh-TW':'查看斜線標記依據'});
+        const button = node('button', 'footprints-travel-key region-travel-key', label);
+        button.type = 'button'; button.setAttribute('aria-haspopup', 'dialog');
+        button.addEventListener('click', () => window.footprintsAtlas.showTravelPolicy(codes, button));
+        container.append(button);
     }
     function renderDetail(record) {
         if (!active) return;
@@ -567,6 +577,7 @@
         settlementKey(main, record.settlements, visible => { builtUp.style.display = visible ? '' : 'none'; },
             visits.childNodes.length ? visible => { visits.style.display = visible ? '' : 'none'; } : null);
         main.append(footer);
+        travelSourceButton(aside, record.travelCodes);
         aside.append(notes, node('h4', 'region-places-title', copy().places), tabs);
         layout.append(main, aside);
         content.append(layout);
@@ -644,7 +655,9 @@
             const fields = await fieldnotes();
             await Promise.all(Object.values(result.views).map(v => fields.neighbours(v, fetchJSON)));
             result.settlements = await settlements('administrative', detail.id);
-            const marked = (await travelData()).administrative[unit.id];
+            const travel = await travelData();
+            const marked = travel.administrative[unit.id];
+            result.travelCodes = travel.administrativeCodes[unit.id];
             for (const [key,view] of Object.entries(result.views)) {
                 const mask=marked === true ? true : marked?.[key];
                 if(mask){ view.restrictedPath = mask === true ? view.outline : mask; view.fullyRestricted = mask === true; }
@@ -724,6 +737,7 @@
         const allPlaces = [...new Map(Object.values(record.views).flatMap(view => view.places || []).map(place => [place.id, place])).values()];
         const reset = node('button', 'admin-overview-button', adminCopy().overview);
         reset.type = 'button'; reset.addEventListener('click', () => choose(null));
+        travelSourceButton(aside, record.travelCodes);
         aside.append(reset, notes);
         let selected;
         function choose(place) {

@@ -43,17 +43,31 @@ async function run(browser,url,mobile){
         await east.screenshot({path:path.join(out,mode+'-east-idle.png')});
         await world.scrollIntoViewIfNeeded();await world.locator('[data-hit-view="overview"]').waitFor();
         assert(!requested.has('world-detail-hits.json'),'world province boundaries must load on demand');
-        for(const code of ['RUS','PRK','LAO','PHL','SYR','UKR','MEX']){
+        for(const code of ['RUS','PRK','LAO','PHL','SYR','UKR','MEX','BTN','VAT','CUB','HTI','SDN','BRA']){
             const hit=world.locator('[data-region-id="world-country:'+code+'"]');
             assert((await hit.getAttribute('class')).includes('is-restricted'));
             assert((await hit.getAttribute('aria-label')).includes('个人旅行地图'));
         }
-        assert(!(await world.locator('[data-region-id="west-bank"]').getAttribute('class')).includes('is-restricted'));
+        assert((await world.locator('[data-region-id="west-bank"]').getAttribute('class')).includes('is-restricted'));
         assert(!(await world.locator('[data-region-id="world-country:KOR"]').getAttribute('class')).includes('is-restricted'));
+        assert(await world.locator('.footprints-travel-locator').count()>4);
+        const sheet=page.locator('.atlas-travel-policy[open]'), select=sheet.locator('select');
+        await world.locator('.footprints-travel-key').click();
+        await select.selectOption('CUB');
+        assert((await sheet.locator('[data-reason="esta"]').innerText()).includes('2021-01-12'));
+        assert((await sheet.locator('[data-reason="esta"] a').getAttribute('href')).includes('cbp.gov'));
+        await select.selectOption('BTN');
+        assert.equal(await sheet.locator('[data-reason="diplomacy"] a').count(),2);
+        for(const [lang,fragment] of [['zh-TW','尚未建立正式外交關係'],['en','formal diplomatic relations'],['zh-CN','尚未建立正式外交关系']]){
+            await page.evaluate(l=>window.footprintsAtlas.updateLanguage(l),lang);
+            assert.equal(await select.inputValue(),'BTN');
+            assert((await sheet.locator('[data-reason="diplomacy"]').innerText()).includes(fragment));
+        }
+        await sheet.locator('button').first().click();
         await page.mouse.move(0,0);await world.screenshot({path:path.join(out,mode+'-world-idle.png')});
         for(const [lang,name] of [['en','Brazil'],['zh-TW','巴西'],['zh-CN','巴西']]){
             await page.evaluate(l=>window.footprintsAtlas.updateLanguage(l),lang);
-            assert.equal(await world.locator('[data-region-id="world-country:BRA"]').getAttribute('aria-label'),name);
+            assert((await world.locator('[data-region-id="world-country:BRA"]').getAttribute('aria-label')).startsWith(name+' · '));
         }
         await world.locator('.footprints-travel-pin').click();
         let dialog=await ready('world:gaza');
@@ -67,6 +81,10 @@ async function run(browser,url,mobile){
         await world.locator('[data-region-id="world-country:BRA"]').press('Enter');
         dialog=await ready('world:BRA');
         assert.equal(await dialog.locator('.region-district').count(),5);
+        await dialog.locator('.region-travel-key').click();await select.waitFor();
+        assert.equal(await select.inputValue(),'BRA');assert.equal(await sheet.locator('[data-reason="markets"] a').count(),2);
+        await sheet.screenshot({path:path.join(out,mode+'-travel-sources.png')});
+        await sheet.locator('button').first().click();
         await dialog.locator('.region-district-tabs [data-unit="@north"]').click();
         dialog=await ready('world:BRA/@north');
         assert.equal(await dialog.locator('.region-district').count(),7);
@@ -74,6 +92,7 @@ async function run(browser,url,mobile){
         await dialog.locator('.region-district-tabs [data-unit]:not([data-unit=""])').first().click();
         await dialog.locator('[data-admin-view="urban"]').waitFor();
         assert.equal(await dialog.locator('[data-admin-view]').count(),2);
+        assert.equal(await dialog.locator('.region-travel-restriction').count(),2);
         await dialog.locator('.admin-model-toggle').first().click();
         await dialog.locator('.admin-terrain-canvas[data-vertices]').first().waitFor();
         assert(Number(await dialog.locator('.admin-terrain-canvas').first().getAttribute('data-vertices'))>10);

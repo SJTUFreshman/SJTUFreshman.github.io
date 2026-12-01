@@ -174,7 +174,7 @@ export async function worldRegion(key,version) {
         hierarchyId:'world:'+code+(id==='@'?'':'/'+id),hierarchyLevel:'area',mode:'world',visited:false,
         wikiKey:'world:'+code+'/'+id, context:frame.context?[[0,0,W,H,W,H,frame.context]]:[],
         settlements:grid.built,subregions:members,places,photo:places[0]?.photo||article.photo,credits:sources,
-        restrictedPath:book.restricted?frame.outline:null};
+        restrictedPath:book.restricted?frame.outline:null,travelCodes:book.restricted?[code]:[]};
     if(book.units[requested])record.initialUnit={...articleFor(data,requested,book.units[requested]),id:requested,worldKey:code+'/'+requested,administrative:true};
     return record;
 }
@@ -189,10 +189,10 @@ export async function worldAdministrative(key,version) {
         const frame=unit[type],grid=await relief(data,frame),places=listed(data,frame.points);
         views[type]={width:W,height:H,title:type==='whole'?entry.title:focusLabel,image:grid.image,outline:frame.outline,places,
             context:frame.context?[[0,0,W,H,W,H,frame.context]]:[],
-            restrictedPath:data.book.restricted?frame.outline:null,mesh:meshFor(grid,frame,places,'world:'+key+'/'+type)};
+            restrictedPath:data.book.restricted?frame.outline:null,fullyRestricted:data.book.restricted,mesh:meshFor(grid,frame,places,'world:'+key+'/'+type)};
         settlements.views[type]=grid.built;
     }
-    return {...entry,id,views,settlements,credits:sources,photo:entry.photo||views.whole.places[0]?.photo,
+    return {...entry,id,views,settlements,travelCodes:data.book.restricted?[code]:[],credits:sources,photo:entry.photo||views.whole.places[0]?.photo,
         urbanFocus:{kind:center?'principal-settlement':'island-detail',label:focusLabel,
             definition:center?labels('The close-up is centred on '+center.title.en+'.','局部图以'+center.title['zh-CN']+'为中心。','局部圖以'+center.title['zh-TW']+'為中心。'):
               labels('No principal town is recorded here; this view shows local terrain.','此地没有已收录的主城区，局部图展示当地地形。','此地沒有已收錄的主城區，局部圖展示當地地形。')}};
