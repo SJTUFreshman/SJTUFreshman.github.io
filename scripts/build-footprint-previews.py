@@ -4,6 +4,8 @@ import argparse
 import json
 from pathlib import Path
 import re
+import subprocess
+import sys
 
 from PIL import Image, ImageChops, ImageDraw
 from footprint_web_geometry import hit_manifest
@@ -78,6 +80,25 @@ def paint_insets(image, metadata, directory, scale):
         image.paste(terrain, (round(left * scale), round(top * scale)))
 
 
+def draw_territory_card(metadata, view, directory, output):
+    width=min(CARD_WIDTH,metadata['width'])
+    height=round(width*metadata['height']/metadata['width'])
+    size=(width*SUPERSAMPLE,height*SUPERSAMPLE)
+    scale=size[0]/metadata['width']
+    image=resized_image(directory,metadata['image'],size)
+    layer=metadata[view]
+    paint_visits(image,directory,layer.get('color_image'),layer['regions'],scale,cultural=view=='cultural')
+    replacements=metadata['territories'][view]
+    replaced={key for r in replacements for key in r['replaces']}
+    current=[r for r in layer['regions'] if r['id'] not in replaced]+replacements
+    drawing=ImageDraw.Draw(image,'RGBA')
+    for region in current:
+        for points in path_rings(region.get('boundary_path',''),scale):
+            drawing.line(points,fill=(57,76,74,56),width=1,joint='curve')
+    paint_insets(image,metadata,directory,scale)
+    image.resize((width,height),Image.Resampling.LANCZOS).save(output,quality=78,method=6)
+
+
 def package(runtime, destination):
     destination = Path(destination)
     manifest = {"version": runtime["version"], "maps": {}}
@@ -128,6 +149,9 @@ def main():
     arguments = parser.parse_args()
     runtime = json.loads((arguments.directory / "atlas-runtime.json").read_text(encoding="utf-8"))
     manifest = package(runtime, arguments.directory)
+    if (arguments.directory / 'atlas.json').exists():
+        subprocess.run([sys.executable, str(ROOT/'scripts/build-atlas-interactions.py'),
+                        '--directory', str(arguments.directory)], check=True)
     print("Packaged lightweight map cards: " + ", ".join(manifest["maps"]))
 
 

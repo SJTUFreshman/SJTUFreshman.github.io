@@ -1,0 +1,785 @@
+{
+ "source": "https://www.geonames.org/",
+ "license": "https://creativecommons.org/licenses/by/4.0/",
+ "places": [
+  {
+   "id": "1876373",
+   "name": "Kaesŏng",
+   "zh": "开城",
+   "lngLat": [
+    126.55444,
+    37.97083
+   ],
+   "population": 338155,
+   "parent": "cod:KP-KAESONG",
+   "extentKm": 36
+  },
+  {
+   "id": "2042645",
+   "name": "Rajin",
+   "zh": "罗津",
+   "lngLat": [
+    130.28308,
+    42.25559
+   ],
+   "population": 66224,
+   "parent": "cod:KP-RASON",
+   "extentKm": 22
+  },
+  {
+   "id": "2043837",
+   "name": "Hyesan",
+   "zh": "惠山",
+   "lngLat": [
+    128.17778,
+    41.40167
+   ],
+   "population": 192680,
+   "parent": "cod:KP01",
+   "extentKm": 22
+  },
+  {
+   "id": "2044757",
+   "name": "Chongjin",
+   "zh": "清津",
+   "lngLat": [
+    129.77583,
+    41.79556
+   ],
+   "population": 327000,
+   "parent": "cod:KP02",
+   "extentKm": 36
+  },
+  {
+   "id": "1877449",
+   "name": "Hamhŭng",
+   "zh": "咸兴",
+   "lngLat": [
+    127.53639,
+    39.91833
+   ],
+   "population": 559056,
+   "parent": "cod:KP03",
+   "extentKm": 36
+  },
+  {
+   "id": "1866923",
+   "name": "Wŏnsan",
+   "zh": "元山",
+   "lngLat": [
+    127.44361,
+    39.15278
+   ],
+   "population": 329207,
+   "parent": "cod:KP04",
+   "extentKm": 36
+  },
+  {
+   "id": "2043572",
+   "name": "Kanggye",
+   "zh": "江界",
+   "lngLat": [
+    126.58523,
+    40.96946
+   ],
+   "population": 209530,
+   "parent": "cod:KP05",
+   "extentKm": 36
+  },
+  {
+   "id": "2040893",
+   "name": "Sinŭiju",
+   "zh": "新义州",
+   "lngLat": [
+    124.39806,
+    40.10056
+   ],
+   "population": 288112,
+   "parent": "cod:KP06",
+   "extentKm": 36
+  },
+  {
+   "id": "1871871",
+   "name": "P’yŏngsŏng",
+   "lngLat": [
+    125.87194,
+    39.24639
+   ],
+   "population": 100000,
+   "parent": "cod:KP07",
+   "zh": "平城",
+   "extentKm": 22
+  },
+  {
+   "id": "1870883",
+   "name": "Sariwŏn-si",
+   "zh": "沙里院",
+   "lngLat": [
+    125.75583,
+    38.50722
+   ],
+   "population": 310100,
+   "parent": "cod:KP08",
+   "extentKm": 36
+  },
+  {
+   "id": "1877615",
+   "name": "Haeju",
+   "zh": "海州",
+   "lngLat": [
+    125.71472,
+    38.04056
+   ],
+   "population": 222396,
+   "parent": "cod:KP09",
+   "extentKm": 36
+  },
+  {
+   "id": "1871859",
+   "name": "Pyongyang",
+   "zh": "平壤",
+   "lngLat": [
+    125.75432,
+    39.03385
+   ],
+   "population": 3222000,
+   "parent": "cod:KP10",
+   "extentKm": 52
+  },
+  {
+   "id": "1873757",
+   "name": "Namp’o",
+   "zh": "南浦",
+   "lngLat": [
+    125.40778,
+    38.7375
+   ],
+   "population": 455000,
+   "parent": "cod:KP11",
+   "extentKm": 36
+  },
+  {
+   "id": "1651944",
+   "name": "Vientiane",
+   "zh": "万象",
+   "lngLat": [
+    102.6,
+    17.96667
+   ],
+   "population": 840940,
+   "parent": "cod:LA01",
+   "extentKm": 36
+  },
+  {
+   "id": "1653894",
+   "name": "Phôngsali",
+   "zh": "丰沙里",
+   "lngLat": [
+    102.1003,
+    21.6808
+   ],
+   "population": 13500,
+   "parent": "cod:LA02",
+   "extentKm": 22
+  },
+  {
+   "id": "1655562",
+   "name": "Luang Namtha",
+   "lngLat": [
+    101.40188,
+    20.9486
+   ],
+   "population": 3225,
+   "parent": "cod:LA03",
+   "zh": "琅南塔",
+   "extentKm": 22
+  },
+  {
+   "id": "1655078",
+   "name": "Muang Xay",
+   "zh": "芒赛",
+   "lngLat": [
+    101.98368,
+    20.69229
+   ],
+   "population": 25000,
+   "parent": "cod:LA04",
+   "extentKm": 22
+  },
+  {
+   "id": "1663526",
+   "name": "Ban Houayxay",
+   "lngLat": [
+    100.4178,
+    20.27
+   ],
+   "population": 12500,
+   "parent": "cod:LA05",
+   "zh": "会晒",
+   "extentKm": 22
+  },
+  {
+   "id": "1655559",
+   "name": "Luang Prabang",
+   "zh": "琅勃拉邦",
+   "lngLat": [
+    102.1525,
+    19.8933
+   ],
+   "population": 55027,
+   "parent": "cod:LA06",
+   "extentKm": 22
+  },
+  {
+   "id": "1652203",
+   "name": "Xam Nua",
+   "zh": "桑怒",
+   "lngLat": [
+    104.045,
+    20.4164
+   ],
+   "population": 56900,
+   "parent": "cod:LA07",
+   "extentKm": 22
+  },
+  {
+   "id": "1655084",
+   "name": "Sainyabuli",
+   "zh": "沙耶武里",
+   "lngLat": [
+    101.71032,
+    19.25756
+   ],
+   "population": 13500,
+   "parent": "cod:LA08",
+   "extentKm": 22
+  },
+  {
+   "id": "1655123",
+   "name": "Muang Phônsavan",
+   "zh": "丰沙湾",
+   "lngLat": [
+    103.1917,
+    19.4494
+   ],
+   "population": 37507,
+   "parent": "cod:LA09",
+   "extentKm": 22
+  },
+  {
+   "id": "1655124",
+   "name": "Muang Phôn-Hông",
+   "lngLat": [
+    102.4153,
+    18.4953
+   ],
+   "population": 10112,
+   "parent": "cod:LA10",
+   "zh": "蓬洪",
+   "extentKm": 22
+  },
+  {
+   "id": "1655140",
+   "name": "Pakxan",
+   "zh": "北汕",
+   "lngLat": [
+    103.6611,
+    18.3942
+   ],
+   "population": 21967,
+   "parent": "cod:LA11",
+   "extentKm": 22
+  },
+  {
+   "id": "1655199",
+   "name": "Thakhèk",
+   "zh": "他曲",
+   "lngLat": [
+    104.83068,
+    17.41027
+   ],
+   "population": 90800,
+   "parent": "cod:LA12",
+   "extentKm": 22
+  },
+  {
+   "id": "1653316",
+   "name": "Savannakhet",
+   "zh": "沙湾拿吉",
+   "lngLat": [
+    104.7622,
+    16.5703
+   ],
+   "population": 125760,
+   "parent": "cod:LA13",
+   "extentKm": 22
+  },
+  {
+   "id": "1653334",
+   "name": "Salavan",
+   "lngLat": [
+    106.41744,
+    15.71652
+   ],
+   "population": 5521,
+   "parent": "cod:LA14",
+   "zh": "沙拉湾",
+   "extentKm": 22
+  },
+  {
+   "id": "9948272",
+   "name": "Sekong",
+   "zh": "塞公",
+   "lngLat": [
+    106.72368,
+    15.34582
+   ],
+   "population": 20116,
+   "parent": "cod:LA15",
+   "extentKm": 22
+  },
+  {
+   "id": "1654379",
+   "name": "Pakse",
+   "zh": "巴色",
+   "lngLat": [
+    105.79898,
+    15.12022
+   ],
+   "population": 77900,
+   "parent": "cod:LA16",
+   "extentKm": 22
+  },
+  {
+   "id": "1665046",
+   "name": "Attapeu",
+   "zh": "阿速坡",
+   "lngLat": [
+    106.83184,
+    14.81071
+   ],
+   "population": 4297,
+   "parent": "cod:LA17",
+   "extentKm": 22
+  },
+  {
+   "id": "1905326",
+   "name": "Anouvong (Muang Cha)",
+   "zh": "阿努冯",
+   "lngLat": [
+    103.08611,
+    18.9
+   ],
+   "parent": "cod:LA18",
+   "extentKm": 22
+  },
+  {
+   "id": "1581130",
+   "name": "Hanoi",
+   "zh": "河内",
+   "lngLat": [
+    105.84117,
+    21.0245
+   ],
+   "population": 8053663,
+   "parent": "cod:VN01",
+   "extentKm": 52
+  },
+  {
+   "id": "1586185",
+   "name": "Cao Bằng",
+   "zh": "高平",
+   "lngLat": [
+    106.25786,
+    22.66568
+   ],
+   "population": 73549,
+   "parent": "cod:VN04",
+   "extentKm": 22
+  },
+  {
+   "id": "1563287",
+   "name": "Tuyên Quang",
+   "lngLat": [
+    105.21424,
+    21.82356
+   ],
+   "population": 104645,
+   "parent": "cod:VN08",
+   "zh": "宣光",
+   "extentKm": 22
+  },
+  {
+   "id": "1583477",
+   "name": "Dien Bien Phu",
+   "zh": "奠边府",
+   "lngLat": [
+    103.02301,
+    21.38602
+   ],
+   "population": 84672,
+   "parent": "cod:VN11",
+   "extentKm": 22
+  },
+  {
+   "id": "8456741",
+   "name": "Lai Châu",
+   "zh": "莱州",
+   "lngLat": [
+    103.45824,
+    22.39644
+   ],
+   "population": 42973,
+   "parent": "cod:VN12",
+   "extentKm": 22
+  },
+  {
+   "id": "1567681",
+   "name": "Sơn La",
+   "lngLat": [
+    103.91882,
+    21.3256
+   ],
+   "population": 106052,
+   "parent": "cod:VN14",
+   "zh": "山罗",
+   "extentKm": 22
+  },
+  {
+   "id": "1576303",
+   "name": "Lào Cai",
+   "zh": "老街",
+   "lngLat": [
+    103.97066,
+    22.48556
+   ],
+   "population": 130671,
+   "parent": "cod:VN15",
+   "extentKm": 22
+  },
+  {
+   "id": "1566319",
+   "name": "Thái Nguyên",
+   "zh": "太原",
+   "lngLat": [
+    105.84817,
+    21.59422
+   ],
+   "population": 420000,
+   "parent": "cod:VN19",
+   "extentKm": 36
+  },
+  {
+   "id": "1576633",
+   "name": "Lạng Sơn",
+   "zh": "谅山",
+   "lngLat": [
+    106.76101,
+    21.85264
+   ],
+   "population": 200108,
+   "parent": "cod:VN20",
+   "extentKm": 36
+  },
+  {
+   "id": "1580410",
+   "name": "Hạ Long",
+   "zh": "下龙",
+   "lngLat": [
+    107.07336,
+    20.95045
+   ],
+   "population": 270054,
+   "parent": "cod:VN22",
+   "extentKm": 36
+  },
+  {
+   "id": "1591527",
+   "name": "Bắc Giang",
+   "zh": "北江",
+   "lngLat": [
+    106.1946,
+    21.27307
+   ],
+   "population": 450000,
+   "parent": "cod:VN24",
+   "extentKm": 36
+  },
+  {
+   "id": "1562820",
+   "name": "Việt Trì",
+   "zh": "越池",
+   "lngLat": [
+    105.40198,
+    21.32274
+   ],
+   "population": 415280,
+   "parent": "cod:VN25",
+   "extentKm": 36
+  },
+  {
+   "id": "1581298",
+   "name": "Haiphong",
+   "zh": "海防",
+   "lngLat": [
+    106.68345,
+    20.86481
+   ],
+   "population": 2625200,
+   "parent": "cod:VN31",
+   "extentKm": 52
+  },
+  {
+   "id": "1580142",
+   "name": "Hưng Yên",
+   "zh": "兴安",
+   "lngLat": [
+    106.05112,
+    20.64637
+   ],
+   "population": 118646,
+   "parent": "cod:VN33",
+   "extentKm": 22
+  },
+  {
+   "id": "1573517",
+   "name": "Nam Định",
+   "zh": "南定",
+   "lngLat": [
+    106.17729,
+    20.43389
+   ],
+   "population": 448225,
+   "parent": "cod:VN37",
+   "extentKm": 36
+  },
+  {
+   "id": "1566166",
+   "name": "Thanh Hóa",
+   "zh": "清化",
+   "lngLat": [
+    105.76667,
+    19.8
+   ],
+   "population": 850000,
+   "parent": "cod:VN38",
+   "extentKm": 36
+  },
+  {
+   "id": "1562798",
+   "name": "Vinh",
+   "zh": "荣市",
+   "lngLat": [
+    105.69232,
+    18.67337
+   ],
+   "population": 790000,
+   "parent": "cod:VN40",
+   "extentKm": 36
+  },
+  {
+   "id": "1581047",
+   "name": "Hà Tĩnh",
+   "zh": "河静",
+   "lngLat": [
+    105.90569,
+    18.34282
+   ],
+   "population": 266321,
+   "parent": "cod:VN42",
+   "extentKm": 36
+  },
+  {
+   "id": "1582886",
+   "name": "Đồng Hới",
+   "lngLat": [
+    106.62226,
+    17.46885
+   ],
+   "population": 133672,
+   "parent": "cod:VN44",
+   "zh": "洞海",
+   "extentKm": 22
+  },
+  {
+   "id": "1580240",
+   "name": "Huế",
+   "zh": "顺化",
+   "lngLat": [
+    107.59546,
+    16.4619
+   ],
+   "population": 1380000,
+   "parent": "cod:VN46",
+   "extentKm": 52
+  },
+  {
+   "id": "1583992",
+   "name": "Da Nang",
+   "zh": "岘港",
+   "lngLat": [
+    108.22083,
+    16.06778
+   ],
+   "population": 1276000,
+   "parent": "cod:VN48",
+   "extentKm": 52
+  },
+  {
+   "id": "1568770",
+   "name": "Quảng Ngãi",
+   "zh": "广义",
+   "lngLat": [
+    108.79232,
+    15.12047
+   ],
+   "population": 278496,
+   "parent": "cod:VN51",
+   "extentKm": 36
+  },
+  {
+   "id": "1568574",
+   "name": "Qui Nhon",
+   "zh": "归仁",
+   "lngLat": [
+    109.22367,
+    13.77648
+   ],
+   "population": 519208,
+   "parent": "cod:VN52",
+   "extentKm": 36
+  },
+  {
+   "id": "1572151",
+   "name": "Nha Trang",
+   "zh": "芽庄",
+   "lngLat": [
+    109.19432,
+    12.24507
+   ],
+   "population": 579000,
+   "parent": "cod:VN56",
+   "extentKm": 36
+  },
+  {
+   "id": "1586896",
+   "name": "Buôn Ma Thuột",
+   "zh": "邦美蜀",
+   "lngLat": [
+    108.03775,
+    12.66747
+   ],
+   "population": 434256,
+   "parent": "cod:VN66",
+   "extentKm": 36
+  },
+  {
+   "id": "1584071",
+   "name": "Ðà Lạt",
+   "zh": "大叻",
+   "lngLat": [
+    108.44193,
+    11.94646
+   ],
+   "population": 258014,
+   "parent": "cod:VN68",
+   "extentKm": 36
+  },
+  {
+   "id": "1587923",
+   "name": "Biên Hòa",
+   "zh": "边和",
+   "lngLat": [
+    106.82432,
+    10.94469
+   ],
+   "population": 1272235,
+   "parent": "cod:VN75",
+   "extentKm": 52
+  },
+  {
+   "id": "1566083",
+   "name": "Ho Chi Minh City",
+   "zh": "胡志明市",
+   "lngLat": [
+    106.62965,
+    10.82302
+   ],
+   "population": 14002598,
+   "parent": "cod:VN79",
+   "extentKm": 52
+  },
+  {
+   "id": "1567069",
+   "name": "Tân An",
+   "zh": "新安",
+   "lngLat": [
+    106.41366,
+    10.53589
+   ],
+   "population": 215250,
+   "parent": "cod:VN80",
+   "extentKm": 36
+  },
+  {
+   "id": "1574023",
+   "name": "Mỹ Tho",
+   "zh": "美湫",
+   "lngLat": [
+    106.35996,
+    10.36004
+   ],
+   "population": 270700,
+   "parent": "cod:VN82",
+   "extentKm": 36
+  },
+  {
+   "id": "1562693",
+   "name": "Vĩnh Long",
+   "lngLat": [
+    105.9722,
+    10.25369
+   ],
+   "population": 137870,
+   "parent": "cod:VN86",
+   "zh": "永隆",
+   "extentKm": 22
+  },
+  {
+   "id": "1568510",
+   "name": "Rạch Giá",
+   "zh": "迪石",
+   "lngLat": [
+    105.08091,
+    10.01245
+   ],
+   "population": 459860,
+   "parent": "cod:VN91",
+   "extentKm": 36
+  },
+  {
+   "id": "1586203",
+   "name": "Cần Thơ",
+   "zh": "芹苴",
+   "lngLat": [
+    105.78825,
+    10.03711
+   ],
+   "population": 1507187,
+   "parent": "cod:VN92",
+   "extentKm": 52
+  },
+  {
+   "id": "1586443",
+   "name": "Cà Mau",
+   "zh": "金瓯",
+   "lngLat": [
+    105.15242,
+    9.17682
+   ],
+   "population": 226372,
+   "parent": "cod:VN96",
+   "extentKm": 36
+  }
+ ]
+}

@@ -27,6 +27,66 @@ async function branch(dialog, id) {
     await nodeReady(dialog, id);
 }
 
+async function easternGeography(page, mode) {
+    const card = page.locator('[data-atlas-card="east-asia"]');
+    const layer = card.locator('[data-hit-view="overview"]');
+    const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/maps/relief/atlas.json'))).maps.east_asia;
+    const points = [[139.69,35.69,'archipelago:japan'], [127.68,26.21,'archipelago:ryukyu'],
+        [126.98,37.57,'peninsula:korea'], [125.75,39.03,'peninsula:korea-north'], [105.84,21.03,'VNM']];
+    for (const [lon,lat,id] of points) {
+        const [west,south,east,north]=data.extent_km, radians=Math.PI/180, radius=6378.137;
+        const xy=[(radius*(lon-125)*radians*Math.cos(34*radians)-west)*data.width/(east-west),
+            (north-radius*lat*radians)*data.height/(north-south)];
+        const hit=await layer.locator('path').evaluateAll((paths,xy) =>
+            paths.filter(p=>p.isPointInFill(new DOMPoint(...xy))).at(-1)?.dataset.regionId,xy);
+        check(hit===id, mode+' geographic pointer at '+lon+', '+lat+' hits '+id+' (got '+hit+')');
+    }
+    const vietnam=layer.locator('[data-region-id="VNM"]');
+    const languages=[['zh-CN','越南'],['zh-TW','越南'],['en','Vietnam']];
+    for (const [language,expected] of languages) {
+        await page.evaluate(lang=>window.footprintsAtlas.updateLanguage(lang),language);
+        await vietnam.focus();
+        check(await vietnam.getAttribute('aria-label')===expected &&
+            await card.locator('.footprints-region-tip').textContent()===expected,mode+' thumbnail hover and accessible name in '+language);
+        const korean=language==='en'?'Korea':language==='zh-TW'?'韓國':'韩国';
+        check(await layer.locator('[data-region-id="peninsula:korea"]').getAttribute('aria-label')===korean,
+            mode+' Korea uses the selected writing system');
+    }
+    await card.locator('.footprints-map-open').click();
+    const viewer=page.locator('.footprints-map-viewer[open]');
+    const large=viewer.locator('.footprints-city[data-region-id="VNM"]').last();
+    await large.waitFor({state:'visible'}); await large.focus();
+    for (const [language,expected] of languages) {
+        await page.evaluate(lang=>window.footprintsAtlas.updateLanguage(lang),language);
+        const aria=await large.getAttribute('aria-label'),tip=await viewer.locator('.footprints-region-tip').textContent();
+        check(aria===expected && tip===expected,mode+' enlarged map updates the active hover in '+language+' ('+aria+' / '+tip+')');
+    }
+    await page.evaluate(()=>window.footprintsAtlas.updateLanguage('zh-CN'));
+    const northern=viewer.locator('.footprints-city[data-region-id="peninsula:korea-north"]:visible').last();
+    await northern.focus(); await northern.press('Enter');
+    const dialog=page.locator('.region-explorer[open]');
+    await nodeReady(dialog,'people:korean');
+    check(await dialog.locator('.region-explorer-title').textContent()==='韩国' &&
+          await dialog.locator('.region-travel-restriction').count()===1,mode+' North Korea opens Korea with a separate geographic travel mask');
+    await dialog.screenshot({path:path.join(OUT,mode+'-korea.png')});
+    await branch(dialog,'culture:korea-pyongan');
+    check(await dialog.locator('.region-district[data-unit="admin:cod:KP10"]').count()===1,mode+' Pyongyang opens from Pyeongan');
+    await branch(dialog,'admin:cod:KP10');
+    check(await dialog.locator('[data-admin-view="whole"], [data-admin-view="urban"]').count()===2,mode+' Pyongyang has both geographic and urban models');
+    await dialog.locator('.region-explorer-close').click(); await nodeReady(dialog,'culture:korea-pyongan');
+    await dialog.locator('.region-explorer-close').click(); await nodeReady(dialog,'people:korean');
+    await dialog.locator('.region-explorer-close').click();
+    await viewer.locator('.footprints-viewer-close').click();
+    const islands=layer.locator('[data-region-id="archipelago:ryukyu"]');
+    await islands.focus(); await islands.press('Enter'); await nodeReady(dialog,'people:ryukyuan');
+    for (const suffix of ['amami','okinawa','miyako','yaeyama'])
+        check(await dialog.locator('.region-district[data-unit="culture:ryukyu-'+suffix+'"]').count()===1,mode+' Ryukyu includes '+suffix);
+    await branch(dialog,'culture:ryukyu-amami');
+    check(await dialog.locator('.region-district[data-unit="admin:JPN-3501"]').count()===1,mode+' Amami opens Kagoshima, its current prefecture');
+    await dialog.locator('.region-explorer-close').click(); await nodeReady(dialog,'people:ryukyuan');
+    await dialog.locator('.region-explorer-close').click();
+}
+
 async function smallMapEntries(page, mode) {
     await page.locator('.lang-btn[data-lang="zh-CN"]').click();
     if (await page.locator('#sectionDrawerToggle').count()) {
@@ -35,7 +95,7 @@ async function smallMapEntries(page, mode) {
     } else await page.evaluate(() => openPortalPanel(portalDefinitions.find(portal => portal.id === 'footprints')));
     for (const [cardId, mapId, view, regionId] of [
         ['china', 'china', 'cultural', 'CHN:qingzang'],
-        ['east-asia', 'east_asia', 'overview', 'MNG'],
+        ['east-asia', 'east_asia', 'overview', 'peninsula:korea'],
         ['euro-usa', 'europe_usa', 'overview', 'MEX']
     ]) {
         const card = page.locator(`[data-atlas-card="${cardId}"]`);
@@ -55,14 +115,7 @@ async function smallMapEntries(page, mode) {
             mode + ' ' + cardId + ' actual small-map activation opens its hierarchy');
         await dialog.locator('.region-explorer-close').click();
         await dialog.waitFor({ state: 'detached' });
-        await card.locator('.footprints-hierarchy-open').click();
-        dialog = page.locator('.region-explorer[open]');
-        await dialog.waitFor();
-        await dialog.locator('.region-load-status').waitFor({ state: 'detached' });
-        const targets = await dialog.locator('[data-hierarchy-target]').evaluateAll(items => items.map(item => item.dataset.hierarchyTarget));
-        check(graph.mapRoots[mapId].every(id => targets.includes(id)), mode + ' ' + cardId + ' browse button exposes all map-level cultural roots');
-        await dialog.locator('.region-explorer-close').click();
-        await dialog.waitFor({ state: 'detached' });
+        check(await card.locator('.footprints-hierarchy-open').count() === 0, mode + ' direct map navigation without a guide button');
     }
 }
 
@@ -77,6 +130,7 @@ async function test(browser, url, mobile) {
         await page.goto(url, { waitUntil: 'domcontentloaded' });
         await page.waitForFunction(() => window.footprintsRegions);
         await smallMapEntries(page, mode);
+        await easternGeography(page, mode);
         let dialog = await open(page, { map: 'china', view: 'cultural', region: { id: 'CHN:qingzang', visited: false } });
         const tibetEntry = graph.entryPoints['china:cultural:CHN:qingzang'];
         check(tibetEntry.start.includes('people:tibetan'), mode + ' Tibetan entry is rooted in its people level');
@@ -117,14 +171,12 @@ async function test(browser, url, mobile) {
         const wuyue = graph.entryPoints['china:cultural:CHN:wuyue'].start[0];
         check(!graph.nodes['people:han'], mode + ' Han regions have no people-level gate');
         dialog = await open(page, { map: 'china', view: 'cultural', region: { id: 'CHN:qilu', visited: false } });
-        await nodeReady(dialog, 'area:china:CHN:qilu');
-        for (const id of ['culture:qilu-qi', 'culture:qilu-lu', 'culture:qilu-canal'])
-            check(await dialog.locator(`[data-hierarchy-target="${id}"]`).count() > 0, mode + ' Qilu has real internal culture: ' + id);
-        await branch(dialog, 'culture:qilu-lu');
+        await nodeReady(dialog, 'culture:CHN:qilu');
         check(await dialog.locator('.region-district[data-unit="admin:370800"]').count() === 1,
-            mode + ' Lu culture reaches present-day Jining');
+            mode + ' Qilu goes directly to the present-day city of Jining');
+        await branch(dialog, 'admin:370800');
         await dialog.locator('.region-explorer-close').click();
-        await nodeReady(dialog, 'area:china:CHN:qilu');
+        await nodeReady(dialog, 'culture:CHN:qilu');
         const shanghai = Object.keys(graph.nodes).find(id => graph.nodes[id].administrativeId === '310000');
         dialog = await open(page, { map: 'china', view: 'cultural', region: { id: 'CHN:wuyue', visited: true } });
         await nodeReady(dialog, wuyue);

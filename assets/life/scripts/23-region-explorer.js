@@ -1,15 +1,15 @@
 (function () {
     'use strict';
     const BASE = 'assets/maps/regions/';
-    const VERSION = '20261130-regional-cultures-v1';
+    const VERSION = '20261201-atlas-places';
     const cache = new Map();
     let active = null;
     let language = 'en';
     let terrainModule;
     const words = {
-        en: { atlas: 'THE LIVING ATLAS', close: 'Return to map', loading: 'Unfolding the landscape…', failed: 'This landscape could not be loaded.', retry: 'Try again', places: 'Places to explore', about: 'LAND & CULTURE', source: 'Read more', hint: 'Explore a district or a photograph', borders: 'International boundary', division: 'Cultural groupings are an editorial guide; boundaries are approximate.', photo: 'Landscape reference', visited: 'On my route', discover: 'Beyond my route', reset: 'Whole region', noPhoto: 'Landscape photograph unavailable', credit: 'Image credit' },
-        'zh-CN': { atlas: '山河之间 · 地域图志', close: '返回地图', loading: '正在展开这片山河…', failed: '暂时未能加载这片地形。', retry: '重试', places: '循迹而行', about: '山川与人文', source: '阅读百科', hint: '移至分区或照片，探索当地风景', borders: '国界', division: '文化分区为导览编排，边界采用近似范围。', photo: '当地景观', visited: '足迹所至', discover: '延伸探索', reset: '整个地区', noPhoto: '景观照片暂不可用', credit: '照片署名' },
-        'zh-TW': { atlas: '山河之間 · 地域圖志', close: '返回地圖', loading: '正在展開這片山河…', failed: '暫時未能載入這片地形。', retry: '重試', places: '循跡而行', about: '山川與人文', source: '閱讀百科', hint: '移至分區或照片，探索當地風景', borders: '國界', division: '文化分區為導覽編排，邊界採用近似範圍。', photo: '當地景觀', visited: '足跡所至', discover: '延伸探索', reset: '整個地區', noPhoto: '景觀照片暫不可用', credit: '照片署名' }
+        en: { atlas: 'THE LIVING ATLAS', close: 'Return to map', loading: 'Unfolding the landscape…', failed: 'This landscape could not be loaded.', retry: 'Try again', places: 'Places to explore', about: 'LAND & CULTURE', source: 'Read more', hint: 'Explore a district or a photograph', borders: 'International boundary', division: 'Cultural boundaries are approximate.', photo: 'Landscape reference', visited: 'On my route', discover: 'Beyond my route', reset: 'Whole region', noPhoto: 'Landscape photograph unavailable', credit: 'Image credit' },
+        'zh-CN': { atlas: '山河之间 · 地域图志', close: '返回地图', loading: '正在展开这片山河…', failed: '暂时未能加载这片地形。', retry: '重试', places: '循迹而行', about: '山川与人文', source: '阅读百科', hint: '移至分区或照片，探索当地风景', borders: '国界', division: '图上文化区的边界为近似范围。', photo: '当地景观', visited: '足迹所至', discover: '延伸探索', reset: '整个地区', noPhoto: '景观照片暂不可用', credit: '照片署名' },
+        'zh-TW': { atlas: '山河之間 · 地域圖志', close: '返回地圖', loading: '正在展開這片山河…', failed: '暫時未能載入這片地形。', retry: '重試', places: '循跡而行', about: '山川與人文', source: '閱讀百科', hint: '移至分區或照片，探索當地風景', borders: '國界', division: '圖上文化區的邊界為近似範圍。', photo: '當地景觀', visited: '足跡所至', discover: '延伸探索', reset: '整個地區', noPhoto: '景觀照片暫不可用', credit: '照片署名' }
     };
     const copy = () => words[language] || words.en;
     const adminCopy = () => ({
@@ -126,7 +126,7 @@
         const entries = content.entries || {};
         const enrich = item => {
             const article = entries[item.content_id || item.id] || {};
-            return { ...item, ...article, title: article.label || item.title || item.label };
+            return { ...item, ...article, title: window.footprintsAtlas?.labelFor(item.content_id || item.id) || article.label || item.title || item.label };
         };
         Object.assign(detail, enrich(detail));
         // Offshore frames can contain another piece of the same unit. Keep
@@ -148,6 +148,12 @@
             image.src = terrainURL(detail);
         });
         return detail;
+    }
+    function photoCredit(photo) {
+        const credit = local(photo.credit || photo.author || copy().photo);
+        const unknown = local({ en: 'Unknown author', 'zh-CN': '作者不详', 'zh-TW': '作者不詳' });
+        const publicDomain = local({ en: 'Public domain', 'zh-CN': '公有领域', 'zh-TW': '公有領域' });
+        return credit.replace(/(?:unknown author\s*)+(?=\s*[·,|]|$)/ig, unknown + ' ').trim().replace(/public domain/ig, publicDomain);
     }
     function photoOf(item) {
         const photo = item?.photo || item?.photos?.[0];
@@ -172,9 +178,9 @@
         if (session) session.models = [];
     }
     const hierarchyWords = () => ({
-        en: { area: 'REGIONAL LANDSCAPE', people: 'PEOPLES & TRADITIONS', culture: 'REGIONAL CULTURES', administrative: 'PRESENT-DAY ADMINISTRATIVE AREAS', statistical: 'GEOGRAPHIC / STATISTICAL REFERENCE', browse: 'Explore the atlas', related: 'Related traditions', next: 'Continue exploring', selection: 'Choose a regional culture', route: 'Your route through the atlas' },
-        'zh-CN': { area: '地域全貌', people: '民族与族群', culture: '内部文化区', administrative: '现行行政单元', statistical: '地理／统计地域参照', browse: '文化区导览', related: '相关文化', next: '继续探索', selection: '选择内部文化区', route: '当前导览路径' },
-        'zh-TW': { area: '地域全貌', people: '民族與族群', culture: '內部文化區', administrative: '現行行政單元', statistical: '地理／統計地域參照', browse: '文化區導覽', related: '相關文化', next: '繼續探索', selection: '選擇內部文化區', route: '目前導覽路徑' }
+        en: { area: 'REGIONAL LANDSCAPE', people: 'PEOPLES & TRADITIONS', culture: 'REGIONAL CULTURES', administrative: 'PRESENT-DAY ADMINISTRATIVE AREAS', statistical: 'GEOGRAPHIC / STATISTICAL REFERENCE', related: 'Related traditions', route: 'Your route through the atlas' },
+        'zh-CN': { area: '地域全貌', people: '民族与族群', culture: '内部文化区', administrative: '现行行政单元', statistical: '地理／统计地域参照', related: '相关文化', route: '浏览路径' },
+        'zh-TW': { area: '地域全貌', people: '民族與族群', culture: '內部文化區', administrative: '現行行政單元', statistical: '地理／統計地域參照', related: '相關文化', route: '瀏覽路徑' }
     })[language] || {};
     let hierarchy;
     const hierarchyIndex = async () => hierarchy ||= await fetchJSON('assets/maps/hierarchy/manifest.json');
@@ -184,7 +190,7 @@
         const frames = [...(session.regionStack || [])];
         if (session.view === 'administrative' && session.parent) frames.push({ record: session.parent, options: session.options });
         const trail = [...frames.map(frame => frame.record), record];
-        if (!trail.some(item => item.hierarchyId || item.hierarchyHub)) return;
+        if (!trail.some(item => item.hierarchyId)) return;
         const nav = node('nav', 'atlas-breadcrumbs'); nav.setAttribute('aria-label', hierarchyWords().route);
         trail.forEach((item, index) => {
             if (index) nav.append(node('span', 'atlas-breadcrumb-divider', '›'));
@@ -204,7 +210,7 @@
         const graph = await hierarchyIndex(), item = graph.nodes[id];
         if (!item) throw new Error('Unknown atlas hierarchy node: ' + id);
         const children = (item.children || []).map(key => graph.nodes[typeof key === 'string' ? key : key.id]).filter(Boolean);
-        if (!item.record) return { ...item, id, hierarchyId: id, hierarchyHub: true, children, credits: [] };
+        if (!item.record) throw new Error('Missing landscape for ' + id);
         const base = await resolveDetail(item.record);
         const descendants = (child, seen = new Set()) => {
             if (seen.has(child.id)) return [];
@@ -214,7 +220,7 @@
         const members = children.map(child => {
             const geometry = (base.subregions || []).find(unit => unit.hierarchyNode === child.id || unit.id === child.id || unit.id === child.administrativeId || unit.id === child.record?.region?.id);
             const parts = geometry ? [geometry] : descendants(child).map(leaf => (base.subregions || []).find(unit => unit.id === leaf.administrativeId || unit.id === leaf.id.replace(/^admin:/, ''))).filter(Boolean);
-            return { ...geometry, ...child, path: parts.map(part => part.path).filter(Boolean).join(' '), hierarchyNode: child.id, title: child.title,
+            return { ...geometry, ...child, path: parts.map(part => part.path).filter(Boolean).join(' ') || (children.length === 1 ? base.outline : ''), hierarchyNode: child.id, title: child.title,
                 content: child.level === 'administrative' ? geometry?.content : null,
                 visited: geometry?.visited ?? child.visited, source: sourceURL(child.sources?.[0]) || geometry?.source };
         });
@@ -224,7 +230,6 @@
             mode: 'hierarchy', subregions: members };
     }
     function renderRecord(record) {
-        if (record.hierarchyHub) return renderHierarchyHub(record);
         renderDetail(record);
     }
     function hierarchyRelated(record) {
@@ -238,47 +243,6 @@
             button.addEventListener('click', () => openHierarchy(id, record)); section.append(button);
         });
         active.content.append(section);
-    }
-    function renderHierarchyHub(record) {
-        const session = active; if (!session) return;
-        disposeModels(session); session.record = record; session.view = 'region';
-        session.dialog.classList.remove('is-administrative'); session.dialog.classList.add('is-ready');
-        session.dialog.dataset.hierarchyId = record.hierarchyId || record.id;
-        session.dialog.dataset.hierarchyLevel = record.level || 'routes';
-        session.title.textContent = titleOf(record);
-        session.kicker.textContent = hierarchyWords()[record.unitType === 'statistical-reference' ? 'statistical' : record.level] || hierarchyWords().browse;
-        session.close.textContent = `← ${session.regionStack?.length ? titleOf(session.regionStack.at(-1).record) : copy().close}`;
-        const body = node('section', 'atlas-hierarchy-hub');
-        body.append(node('p', 'atlas-hierarchy-intro', local(record.description) || hierarchyWords().selection));
-        if (record.geographicOverview) {
-            const overview = node('button', 'region-enter-area', local({ en: 'Geographic overview', 'zh-CN': '地理全览', 'zh-TW': '地理全覽' }) + ' ↗');
-            overview.type = 'button'; overview.dataset.geographicOverview = '';
-            overview.addEventListener('click', () => openRelated(record.geographicOverview, record, null));
-            body.append(overview);
-        }
-        const grid = node('div', 'atlas-hierarchy-grid');
-        (record.children || []).forEach(child => {
-            const card = node('button', 'atlas-hierarchy-card'); card.type = 'button'; card.dataset.hierarchyNode = child.id;
-            card.dataset.hierarchyTarget = child.id;
-            if (child.preview) {
-                const img = node('img', child.previewKind === 'photo' ? 'atlas-hierarchy-photo' : '');
-                img.src = url(child.preview); img.alt = local(child.previewCaption); img.loading = 'lazy'; card.append(img);
-            }
-            const text = node('span', 'atlas-hierarchy-card-copy');
-            text.append(node('span', 'region-note-eyebrow', hierarchyWords()[child.unitType === 'statistical-reference' ? 'statistical' : child.level]), node('strong', '', titleOf(child)), node('span', 'atlas-hierarchy-card-description', local(child.description)), node('span', 'atlas-hierarchy-next', hierarchyWords().next + ' ↗'));
-            card.append(text); card.addEventListener('click', () => openHierarchy(child.id, record));
-            const tile = node('div', 'atlas-hierarchy-tile'); tile.append(card);
-            if (child.previewKind === 'photo' && child.previewCredit) {
-                const credit = node(child.previewSource ? 'a' : 'span', 'atlas-hierarchy-photo-credit', local(child.previewCredit));
-                if (child.previewSource) { credit.href = child.previewSource; credit.target = '_blank'; credit.rel = 'noopener noreferrer'; }
-                tile.append(credit);
-            }
-            grid.append(tile);
-        });
-        body.append(grid);
-        const sources = node('div', 'atlas-hierarchy-sources');
-        (record.sources || []).forEach((source, i) => { const link = node('a', '', `${copy().source} ${i + 1} ↗`); link.href = sourceURL(source); link.target = '_blank'; link.rel = 'noopener noreferrer'; sources.append(link); });
-        body.append(sources); session.content.replaceChildren(body); hierarchyBreadcrumbs(record); hierarchyRelated(record);
     }
     async function openHierarchy(id, parent) {
         const session = active; if (!session) return;
@@ -310,12 +274,8 @@
         if (options.hierarchyId) return hierarchyRecord(options.hierarchyId);
         const map = options.map.replace('east-asia', 'east_asia').replace('euro-usa', 'europe_usa');
         const entry = graph.entryPoints[`${map}:${options.view}:${options.region?.id}`];
-        const ids = options.browse ? graph.mapRoots[map] : entry?.start;
-        if (!ids?.length) throw new Error('Missing hierarchy entry for the displayed region');
-        if (ids.length === 1) return hierarchyRecord(ids[0]);
-        return { id: `routes:${map}`, title: options.region ? options.region.title || options.region.label || options.region.name || hierarchyWords().browse : hierarchyWords().browse,
-            geographicOverview: entry?.skipPeople && options.region ? { map: options.map, view: options.view, region: options.region } : null,
-            hierarchyHub: true, children: ids.map(id => graph.nodes[id]).filter(Boolean) };
+        if (!entry?.start?.length) return resolveDetail(options);
+        return hierarchyRecord(entry.start[0]);
     }
     function renderDetail(record) {
         if (!active) return;
@@ -343,7 +303,13 @@
         // Only reserve side margins when there are actual anchored photographs.
         // Empty margins made newly complete countries needlessly hard to read.
         const hasPhotoCards = Boolean(record.places?.length);
-        const fit = Math.min((hasPhotoCards ? 780 : 1120) / width, (hasPhotoCards ? 700 : 820) / height);
+        const bounds = record.geographic_bounds;
+        const projectedAspect = bounds && (bounds[2] - bounds[0]) * Math.cos((bounds[1] + bounds[3]) * Math.PI / 360) / (bounds[3] - bounds[1]);
+        // Portrait coastlines have generous transparent side margins in a landscape bake.
+        // Let those margins extend under the photo cards while keeping all of the land visible.
+        const narrow = !record.inset_frames?.length && projectedAspect > 0 && projectedAspect < 0.9;
+        const fitWidth = narrow ? Math.min(width, height * projectedAspect + 110) : width;
+        const fit = Math.min((hasPhotoCards ? 780 : 1120) / fitWidth, (hasPhotoCards ? 780 : 820) / height);
         const mapWidth = width * fit, mapHeight = height * fit;
         const left = (1200 - mapWidth) / 2, top = (900 - mapHeight) / 2;
         const project = point => [left + Number(point?.[0] || 0) * fit, top + Number(point?.[1] || 0) * fit];
@@ -388,7 +354,7 @@
             if (photograph) {
                 notes.append(photoNode({ ...entry, photo: photograph }, 'region-note-photo'));
                 const credit = node('p', 'region-photo-credit');
-                credit.textContent = local(photograph.credit || photograph.author || copy().photo);
+                credit.textContent = photoCredit(photograph);
                 if (photograph.source) {
                     const link = node('a', '', copy().credit);
                     link.href = photograph.source; link.target = '_blank'; link.rel = 'noopener noreferrer';
@@ -457,6 +423,14 @@
         });
         (record.borders || []).forEach(border => terrain.append(svg('path', { d: typeof border === 'string' ? border : border.path,
             class: `region-country-border${border.kind === 'disputed' ? ' is-disputed' : ''}`, 'vector-effect': 'non-scaling-stroke' })));
+        if (record.restrictedPath) {
+            const defs = svg('defs'), hatch = svg('pattern', { id: 'region-travel-hatch', width: 9, height: 9,
+                patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(35)' });
+            hatch.append(svg('line', { x1: 0, y1: 0, x2: 0, y2: 9, stroke: '#a24e47', 'stroke-width': 2 }));
+            defs.append(hatch); map.prepend(defs);
+            terrain.append(svg('path', { d: record.restrictedPath, fill: 'url(#region-travel-hatch)', opacity: .55,
+                'pointer-events': 'none', 'fill-rule': 'evenodd', class: 'region-travel-restriction' }));
+        }
         const visits = svg('g', { class: 'region-visited-cities' });
         (record.settlements?.visitedCities || []).forEach(city => {
             const [cx, cy] = project(city.point);
@@ -676,7 +650,7 @@
             if (photoOf(item)) {
                 notes.append(photoNode(item, 'region-note-photo'));
                 const photo = photoOf(item);
-                const credit = node('p', 'region-photo-credit', local(photo.credit || photo.author));
+                const credit = node('p', 'region-photo-credit', photoCredit(photo));
                 if (photo.source) {
                     const link = node('a', '', copy().credit); link.href = photo.source; link.target = '_blank'; link.rel = 'noopener noreferrer';
                     credit.append(' · ', link);
@@ -765,7 +739,7 @@
             if (view.mesh?.file) {
                 const labels = {
                     show: local({ en: 'Rotate terrain', 'zh-CN': '旋转地形', 'zh-TW': '旋轉地形' }),
-                    flat: local({ en: 'Map view', 'zh-CN': '平面导览', 'zh-TW': '平面導覽' }),
+                    flat: local({ en: 'Map view', 'zh-CN': '平面地图', 'zh-TW': '平面地圖' }),
                     help: local({ en: 'Drag or use arrow keys to rotate · + / − to zoom', 'zh-CN': '拖动或用方向键旋转 · ＋ / − 缩放', 'zh-TW': '拖動或用方向鍵旋轉 · ＋ / − 縮放' }),
                     failed: local({ en: '3D is unavailable here; the relief map remains available.', 'zh-CN': '暂时无法显示立体模型，可继续浏览浮雕地图。', 'zh-TW': '暫時無法顯示立體模型，可繼續瀏覽浮雕地圖。' }),
                     reset: local({ en: 'Reset angle', 'zh-CN': '复位', 'zh-TW': '復位' })

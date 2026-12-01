@@ -60,6 +60,10 @@ LANMI_SOURCE = REPO_ROOT / ".render-work" / "LANMI_yujian2_jianfan.ttf"
 LANMI_OUTPUT = REPO_ROOT / "fonts" / "lanmi-site-subset.woff2"
 LANMI_URL = "https://down-99.zhaozi.org/download/9/9/994564c835872e6704691738983a393a?filename=LANMI_yujian2_jianfan.ttf"
 LANMI_SHA256 = "9d179a554aa3604dd8064c36b4dd40ebecec1109e9cd4eb5862c4932b74410dc"
+NOM_SOURCE = REPO_ROOT / ".render-work" / "NomNaTong-Regular.ttf"
+NOM_OUTPUT = REPO_ROOT / "fonts" / "nom-atlas-subset.woff2"
+NOM_URL = "https://github.com/nomfoundation/font/releases/download/v5.20/NomNaTong-Regular.ttf"
+NOM_SHA256 = "67a1a68a85566275bbbf72b3501714bbe24628e74f1762ea812a5bd3a8d606e1"
 DEFAULT_PAGES = (REPO_ROOT / "index.html", REPO_ROOT / "life.html", REPO_ROOT / "observatory.html")
 
 LIFE_PAGE = REPO_ROOT / 'life.html'
@@ -461,6 +465,11 @@ def main() -> int:
         if sha256(LANMI_SOURCE) != LANMI_SHA256:
             raise SystemExit("Lanmi source checksum mismatch; supply the documented LANMI_yujian2_jianfan.ttf version.")
         build_subset(LANMI_SOURCE, LANMI_OUTPUT, pages, args.brotli_quality, cjk_only=True, codepoints=requested)
+        if not NOM_SOURCE.is_file():
+            subprocess.run(["curl.exe" if os.name == "nt" else "curl", "--fail", "--location", "--retry", "2", "--output", str(NOM_SOURCE), NOM_URL], check=True)
+        if sha256(NOM_SOURCE) != NOM_SHA256:
+            raise SystemExit("The Nôm source checksum does not match release v5.20.")
+        build_subset(NOM_SOURCE, NOM_OUTPUT, pages, args.brotli_quality, cjk_only=True, codepoints={0x23DF7,0x24176})
         update_site_font_versions()
         validate_coverage(pages, requested)
         if not args.pages:
@@ -587,6 +596,8 @@ def validate_coverage(pages: list[Path], codepoints: set[int] | None = None) -> 
         if blank:
             raise SystemExit(f"WenKai contains {len(blank)} blank CJK mappings; rebuild the font subsets.")
         fallback = set(font.getBestCmap())
+    with TTFont(NOM_OUTPUT) as font:
+        fallback.update(set(font.getBestCmap()) - blank_cjk_codepoints(font, requested))
     for label, path in (("Body", DEFAULT_OUTPUT), ("UI", LANMI_OUTPUT)):
         with TTFont(path) as font:
             blank = blank_cjk_codepoints(font, requested)

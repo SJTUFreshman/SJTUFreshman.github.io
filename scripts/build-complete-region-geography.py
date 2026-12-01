@@ -16,6 +16,7 @@ from shapely.ops import transform, unary_union
 from rasterio.transform import from_bounds
 from rasterio.warp import reproject, Resampling
 from scipy.ndimage import map_coordinates
+from atlas_islands import add_island_groups
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'assets/maps/regions'
@@ -54,6 +55,21 @@ def catalog():
         p=f['properties'];ident=str(p.get('id') or p.get('adcode'));result[ident]={**p,'id':ident,'geometry':regional.polygonal(make_valid(shape(f['geometry'])))}
     result['RU-TY']=dict(result['RUS:Tuva']) if 'RUS:Tuva' in result else result['RU-TY']
     result['RUS:Tuva']=result['RU-TY']
+    add_island_groups(result)
+    from atlas_places import label
+    archive=ROOT/'tools/relief-atlas/regions/east-asia-admin1.geojson.gz'
+    for feature in json.loads(gzip.decompress(archive.read_bytes()))['features']:
+        p=feature['properties']
+        result[p['id']]={**p,'label':label(p['name'],p['zh']),'geometry':regional.polygonal(make_valid(shape(feature['geometry'])))}
+    city_file=archive.with_name('korean-special-cities.geojson')
+    for feature in read(city_file)['features']:
+        p=feature['properties']; parent=result[p['within']]
+        footprint=parent['geometry'].intersection(make_valid(shape(feature['geometry'])))
+        result[p['id']]={**p,'label':label(p['name'],p['zh']),'geometry':regional.polygonal(footprint)}
+        parent['geometry']=regional.polygonal(parent['geometry'].difference(footprint))
+    for feature in json.loads(gzip.decompress(archive.with_name('european-local-boundaries.geojson.gz').read_bytes()))['features']:
+        key=feature['properties']['id']
+        result[key]={'id':key,'geometry':regional.polygonal(make_valid(shape(feature['geometry'])))}
     atlas=read(ROOT/'assets/maps/relief/atlas.json')['maps']
     for meta in atlas.values():
         for r in meta.get('overview',{}).get('regions',[])+meta.get('cultural',{}).get('regions',[])+meta.get('regions',[]):
@@ -163,9 +179,13 @@ def render_record(record,geometry,members):
         source_members=[]
         for member in members:
             member_g=transform(lambda x,y,z=None:(np.where(np.asarray(x)<0,np.asarray(x)+360,np.asarray(x)),y),member['geometry']) if geometry.bounds[2]-geometry.bounds[0]>300 else member['geometry']
-            part=member_g.intersection(g)
-            if not part.is_empty:source_members.append(dict(member,geometry=regional.polygonal(part)))
+            part=regional.polygonal(member_g.intersection(g))
+            if not part.is_empty:source_members.append(dict(member,geometry=part))
         if not source_members:source_members=[{'id':record['id'],'name':record['title'].get('en',record['id']),'label':record['title'],'geometry':g}]
+        elif record.get('includeUnassignedLand'):
+            remaining=regional.polygonal(g.difference(unary_union([m['geometry'] for m in source_members])))
+            if not remaining.is_empty and remaining.area>1e-7:
+                source_members.append({'id':record['id'],'name':record['title']['en'],'label':record['title'],'geometry':remaining})
         # Small inset frames need proportionate margins; the default 110px
         # margin would consume most of a 175px frame.
         plate,data,pixels=regional.plate(source_members,width,height,padding=30 if i else 110)
@@ -219,16 +239,38 @@ def source_for(record,lookup):
     ident=record.get('source_id',record['id'])
     return lookup.get(ident)
 
-def build_hierarchy():
+
+def project_overlay(geometry, record):
+    """Draw a geographic mask in the same main and inset frames as the DEM."""
+    pieces = []
+    frames = [dict(record, x=0, y=0, outline=record['main_outline']), *record.get('inset_frames', [])]
+    for frame in frames:
+        projection = Transformer.from_crs('EPSG:4326', frame['projection'], always_xy=True)
+        x0, y0, x1, y1 = frame['extent_m']
+        def pixels(x, y):
+            mx, my = projection.transform(x, y)
+            return ((np.asarray(mx)-x0)*frame['width']/(x1-x0),
+                    (y1-np.asarray(my))*frame['height']/(y1-y0))
+        area = make_valid(transform(pixels, geometry)).intersection(make_valid(coverage.shape_of(frame['outline'])))
+        if not area.is_empty:
+            pieces.append(coverage.transform_path(regional.path(area.simplify(.5)), -frame['x'], -frame['y'], 1))
+    return ''.join(pieces)
+
+def build_hierarchy(only=None, force=False):
     lookup=catalog();nodes=read(ROOT/'scripts/atlas-hierarchy-geography.json')['nodes'];by={n['id']:n for n in nodes}
     index=read(OUT/'manifest.json');articles=read(OUT/'content.json')['entries']
     admin=read(ROOT/'assets/maps/administrative/manifest.json')['units']
     for n in nodes:
+        if only and n['id'] not in only:continue
         missing=[i for i in n['members'] if i not in lookup]
         if missing:raise ValueError(f'{n["id"]}: missing geometry {missing}')
         geometry=unary_union([lookup[i]['geometry'] for i in n['members']])
         members=[]
-        for child_id in n.get('children',[]):
+        for division in n.get('divisions', []):
+            parts = [lookup[key] for key in division['members']]
+            members.append({**division, 'name':division['label']['en'], 'geometry':unary_union([part['geometry'] for part in parts]),
+                            'visited':any(part.get('visited') for part in parts)})
+        for child_id in ([] if members else n.get('children',[])):
             child=by.get(child_id)
             if not child:continue
             members.append({'id':child_id,'hierarchyNode':('admin:'+child_id if child['level']=='administrative' else child_id),'label':child['title'],'name':child['title']['en'],'visited':any(lookup[i].get('visited',False) for i in child['members']),
@@ -239,18 +281,28 @@ def build_hierarchy():
                 if ident in articles:member['label']=articles[ident].get('label') or member.get('label')
                 members.append(member)
         name='hierarchy-'+n['id'].replace(':','-')
-        record={'id':n['id'],'mode':n['level'],'title':n['title'],'width':1280,'height':1000,'image':f'assets/maps/regions/{name}.webp','visited':any(bool(lookup[i].get('visited')) for i in n['members']),'material':regional.MATERIAL,'note':n.get('geometryNote',{}),'source_members':n['members'],'hierarchy_source_children':n.get('children',[])}
+        record={'id':n['id'],'mode':n['level'],'title':n['title'],'width':1280,'height':1000,'image':f'assets/maps/regions/{name}.webp','visited':any(bool(lookup[i].get('visited')) for i in n['members']),'material':regional.MATERIAL,'note':n.get('geometryNote',{}),'source_members':n['members'],'hierarchy_source_children':n.get('children',[]),'includeUnassignedLand':bool(n.get('divisions'))}
         print('Hierarchy plate',n['id'],flush=True)
         previous=read(OUT/(name+'.json')) if (OUT/(name+'.json')).exists() else {}
         stable_layout=not previous.get('inset_frames') or previous.get('geographic_layout_version')=='nearby-islands-20261130'
-        if previous.get('complete_geometry_version')=='20261130-v2' and stable_layout and previous.get('hierarchy_source_children')==n.get('children',[]) and previous.get('source_geometry_sha256')==hashlib.sha256(geometry.wkb).hexdigest():record=previous
+        division_key = hashlib.sha256(b''.join(m['id'].encode() + m['geometry'].wkb for m in members)).hexdigest() if n.get('divisions') else None
+        if not force and previous.get('complete_geometry_version')=='20261130-v2' and stable_layout and previous.get('division_hash')==division_key and previous.get('hierarchy_source_children')==n.get('children',[]) and previous.get('source_geometry_sha256')==hashlib.sha256(geometry.wkb).hexdigest():record=previous
         else:render_record(record,geometry,members)
+        record['title']=n['title']
+        if division_key:record['division_hash']=division_key
+        current_labels={m['id']:m.get('label') for m in members if m.get('label')}
+        for sub in record['subregions']:
+            if sub['id'] in current_labels:sub['label']=current_labels[sub['id']]
+        if n.get('restrictedMembers'):
+            footprint=unary_union([lookup[i]['geometry'] for i in n['restrictedMembers']])
+            record['restrictedPath']=project_overlay(footprint,record)
         if n['level']=='administrative':record['subregions']=[]
         write(OUT/(name+'.json'),record)
         article={k:v for k,v in n.items() if k in ('description','title','sources','geometryNote')}
         article['label']=n['title'];article['textKind']='editorial-cultural';article['textSources']=n.get('sources',[])
         article['source']=next(iter(n.get('sources',[])),None)
-        source=next((articles[i] for i in n['members'] if articles.get(i,{}).get('photo')), {})
+        photo_keys=[n['photoMember']] if n.get('photoMember') else n['members']
+        source=next((articles[i] for i in photo_keys if articles.get(i,{}).get('photo')), {})
         if source.get('photo'):article['photo']=source['photo']
         else:
             photo_builder=load('complete_photos','build-region-content.py')
@@ -261,7 +313,8 @@ def build_hierarchy():
             entry=articles.get(sub['id'])
             if sub['id'] in by:
                 node=by[sub['id']];entry={'label':node['title'],'description':node.get('description',{}),'textKind':'editorial-cultural','textSources':node.get('sources',[]),'source':next(iter(node.get('sources',[])),None)}
-                child_source=next((articles[i] for i in node['members'] if articles.get(i,{}).get('photo')), {})
+                photo_keys=[node['photoMember']] if node.get('photoMember') else node['members']
+                child_source=next((articles[i] for i in photo_keys if articles.get(i,{}).get('photo')), {})
                 if child_source.get('photo'):entry['photo']=child_source['photo']
                 else:
                     photo_builder=load('complete_photos','build-region-content.py');point=unary_union([lookup[i]['geometry'] for i in node['members']]).representative_point()
@@ -379,7 +432,7 @@ def compact_scenes():
     print(f'Scene archive: {before/1024/1024:.1f} MiB -> {after/1024/1024:.1f} MiB; {len(retained)} shared scenes.',flush=True)
 
 if __name__=='__main__':
-    ap=argparse.ArgumentParser();ap.add_argument('--build',action='store_true');ap.add_argument('--only');ap.add_argument('--hierarchy',action='store_true');ap.add_argument('--compact-scenes',action='store_true');args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--build',action='store_true');ap.add_argument('--only');ap.add_argument('--hierarchy',action='store_true');ap.add_argument('--force',action='store_true');ap.add_argument('--compact-scenes',action='store_true');args=ap.parse_args()
     if args.compact_scenes:compact_scenes()
-    elif args.hierarchy:build_hierarchy()
+    elif args.hierarchy:build_hierarchy(set(args.only.split(',')) if args.only else None,args.force)
     else:audit_and_build(args.build,args.only)

@@ -161,6 +161,7 @@ def read_gzip(p):return json.loads(gzip.decompress(p.read_bytes()))
 def slug(r):return r['mode']+'-'+r['id'].lower().replace(':','-')
 def path(geometry):
     if geometry.is_empty:return ''
+    if geometry.geom_type in ('Point','MultiPoint'):return ''
     if geometry.geom_type=='Polygon':
         return ''.join('M'+'L'.join(f'{x:.1f},{y:.1f}' for x,y in ring.coords)+'Z' for ring in [geometry.exterior,*geometry.interiors])
     if geometry.geom_type in ('LineString','LinearRing'):return 'M'+'L'.join(f'{x:.1f},{y:.1f}' for x,y in geometry.coords)
@@ -207,6 +208,16 @@ def plate(members, width=1280, height=1000, padding=110):
         return (np.asarray(x)-extent[0])/scale,(extent[3]-np.asarray(y))/scale
     pixel_outline=transform(pixels,outline)
     mask=rasterize([(pixel_outline,1)],out_shape=(height,width),fill=0,dtype='uint8').astype(bool)
+    # A long, narrow island can pass between every pixel centre. Retain those
+    # detached components without dilating the coastline of the main landmass.
+    components=pixel_outline.geoms if pixel_outline.geom_type=='MultiPolygon' else [pixel_outline]
+    missing=[]
+    for part in components:
+        x0p,y0p,x1p,y1p=part.bounds
+        if not mask[max(0,math.floor(y0p)):min(height,math.ceil(y1p)),max(0,math.floor(x0p)):min(width,math.ceil(x1p))].any():
+            missing.append((part,1))
+    if missing:
+        mask |= rasterize(missing,out_shape=(height,width),fill=0,dtype='uint8',all_touched=True).astype(bool)
     elevation,zoom=dem((west-.01,south-.01,east+.01,north+.01),crs,extent,width,height)
     elevation=np.maximum(elevation,0)
     exaggeration=2.8

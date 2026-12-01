@@ -41,7 +41,7 @@ NOTE=L('Cultural affiliations overlap. These administrative envelopes locate com
 
 def geography_catalog():
     definitions=[
-     ('people:tibetan','Tibetan cultural world','藏族文化世界','藏族文化世界',[],
+     ('people:tibetan','Tibet','西藏','西藏',[],
       'Tibetan communities share literary, religious and historical connections while maintaining distinct regional cultures. Bhutan, Sikkim, Ladakh and Himalayan Nepal are linked contexts with their own peoples and identities, not a claim that their entire populations are Tibetan.',
       '藏族社区共享文字、宗教与历史联系，内部仍有前藏、后藏、康、安多等文化差异。不丹、锡金、拉达克与尼泊尔喜马拉雅地区作为相关文化入口保留自身族群与身份，不将其全部人口统称为藏族。', ['tibet','tibetMaps','bhutan']),
      ('culture:tibet-u','Ü · Central Tibetan valleys','前藏','前藏',['540100','540500'],
@@ -177,7 +177,7 @@ def build():
         if a:n['administrativeId']=ident
         return nid
     peopleRows=[
-      ('han','Han communities and connected regional traditions','汉族及相关地域传统'),('mongolic','Mongolic peoples','蒙古语族诸族群'),('tibetan','Tibetan cultural world','藏族文化世界'),('turkic','Turkic-speaking peoples','突厥语族诸族群'),
+      ('han','Han','汉地'),('mongolic','Mongolia','蒙古'),('tibetan','Tibet','西藏'),('turkic','Turkic regions','突厥语地区'),
       ('hmong-mien','Hmong–Mien communities','苗瑶诸族群'),('tai-kadai','Tai–Kadai communities','壮侗语族诸族群'),('yi','Yi and related highland communities','彝族及相关高地社区'),('tungusic','Manchu and other Tungusic communities','满族及其他通古斯族群'),('hui','Hui communities','回族社区'),('taiwan-indigenous','Indigenous peoples of Taiwan','台湾原住民族'),
       ('japanese','Japanese communities','日本族群与地方传统'),('ainu','Ainu people','阿伊努族'),('ryukyuan','Ryukyuan communities','琉球诸社区'),('korean','Korean communities','朝鲜民族'),('vietnamese','Vietnamese and neighbouring communities','越南诸族群'),('lao','Lao and neighbouring communities','老挝诸族群'),('philippine','Peoples of the Philippine islands','菲律宾群岛诸族群'),('singapore','Singapore’s plural communities','新加坡多元族群'),
       ('german','German-speaking communities','德语族群'),('french','French-speaking and regional communities','法语及相关地域族群'),('dutch','Dutch and Frisian communities','荷兰与弗里斯兰族群'),('english','English communities','英格兰族群'),('scots','Scots and Scottish Gaelic communities','苏格兰与盖尔社区'),('welsh','Welsh communities','威尔士族群'),('irish','Irish communities','爱尔兰族群'),('scandinavian','Scandinavian communities','斯堪的纳维亚诸族群'),('sami','Sámi communities','萨米族群'),('finnic','Finnic communities','芬兰语支诸族群'),('baltic','Baltic communities','波罗的诸族群'),('east-slavic','East Slavic communities','东斯拉夫诸族群'),('west-slavic','West Slavic communities','西斯拉夫诸族群'),('south-slavic','South Slavic communities','南斯拉夫诸族群'),('albanian','Albanian communities','阿尔巴尼亚族群'),('greek','Greek communities','希腊族群'),('hungarian','Hungarian communities','匈牙利族群'),('italian','Italian and regional communities','意大利及地方族群'),('iberian','Iberian peoples','伊比利亚诸族群'),('romanian','Romanian-speaking communities','罗马尼亚语族群'),('inuit','Inuit and other northern communities','因纽特及北方诸社区'),('canadian','Canada’s Indigenous and settler communities','加拿大原住民与移民社区'),
@@ -228,6 +228,7 @@ def build():
         elif ident=='CHN:taiwan':parents=['han','taiwan-indigenous']
         for p in parents:connect('people:'+p,cid)
         for u in d['subregions']:connect(cid,admin(u['id']))
+        if ident=='CHN:qilu':connect(cid,admin('370800'))
         culturalForSource[ident].append(cid)
     # Actual named traditional regions, not prefectures relabelled as cultures.
     for mapid,m in atlas.items():

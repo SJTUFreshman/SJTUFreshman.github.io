@@ -51,7 +51,7 @@ def load_scene(path):
     return elevation,mask,metadata
 
 
-def build_geometry(elevation,mask,metadata,grid_x=80,tolerance=1.8,protected_points=()):
+def build_geometry(elevation,mask,metadata,grid_x=80,tolerance=1.8,protected_points=(),share_rim=False):
     height,width=mask.shape
     grid_y=round(grid_x*height/width)
     xs=np.linspace(0,width,grid_x+1);ys=np.linspace(0,height,grid_y+1)
@@ -125,6 +125,7 @@ def build_geometry(elevation,mask,metadata,grid_x=80,tolerance=1.8,protected_poi
         return 0<=x<width and 0<=y<height and mask[int(y),int(x)]
 
     def wall_vertex(index,bottom):
+        if share_rim and not bottom:return index
         key=(index,bottom)
         if key not in wall_vertices:
             wall_vertices[key]=len(positions)
@@ -182,10 +183,12 @@ def surface_points(places,pixels,triangles,positions):
 def mesh_view(view):
     source=ROOT/view['source_archive']
     elevation,mask,metadata=load_scene(source)
-    for attempt in range(4):
+    # Archipelagos with hundreds of islands need more coastline simplification.
+    # Keep all disconnected components and preserve the scene's full extent.
+    for attempt in range(8):
         payload,info,pixels,triangles,positions=build_geometry(elevation,mask,metadata,
-            grid_x=80-attempt*12,tolerance=1.8+attempt*.8,
-            protected_points=[place['point'] for place in view.get('places',[])])
+            grid_x=max(16,80-attempt*12),tolerance=1.8+attempt*.8+max(0,attempt-3)**2,
+            protected_points=[place['point'] for place in view.get('places',[])],share_rim=attempt>=4)
         if len(payload)<=BUDGET:break
     if len(payload)>BUDGET:raise ValueError(f'Mesh budget exceeded: {source.name}: {len(payload)}')
     target=MESH/(source.stem+'.atm')

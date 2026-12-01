@@ -1,4 +1,4 @@
-# 足迹地图的分层导览与验收
+# 足迹地图的地域层级与验收
 
 三张地图共用 `assets/maps/hierarchy/manifest.json`。地图中的一个区域是导览入口；民族／族群、文化地域和现行行政单元是不同层次，不能仅通过更改标题把同一行政区域重复展示三次。
 
@@ -8,7 +8,7 @@
 - `culture`：具有自身介绍的文化地域。文化关系可能交错，同一行政单元允许有多个文化上级。
 - `administrative`：继续进入现行行政单元。已有城市模型保留整个行政单元和主城区两个视图。
 - 美国、墨西哥使用文化地域 → 行政单元，不插入族群层。
-- `entryPoints` 决定地图实际点击入口，`mapRoots` 决定整张地图的浏览入口。三张地图的同一族群应指向同一个节点。
+- 每块可点击的地图区域由 `entryPoints` 指向一张实际地形图。汉地直接进入齐鲁、吴越等文化区，再进入城市。西藏、蒙古、日本、琉球和韩国等地域先展示内部文化区。三张地图共用这些节点和三语地名。
 
 行政轮廓只能作为定位文化地域的参考。使用完整行政单元来定位部分文化分布时，节点需要 `membershipKind: "administrative-envelope"` 和三语 `geometryNote`，界面也必须展示这个说明。该范围不意味着全体居民具有同一种族群身份，不意味着排他的文化领土，也不是精确的文化分界线。
 
@@ -22,7 +22,7 @@
 
 ## 验收
 
-在仓库根目录运行：
+在仓库根目录运行以下检查。
 
 ```sh
 python scripts/validate-cultural-hierarchy.py
@@ -42,6 +42,26 @@ UI 验收需要 Playwright 和 Chromium；Playwright 不在默认模块搜索路
 
 行政浏览、交互式 3D 和建成区 UI 脚本分别验证双模型／图片与回退、真实网格及资源释放、图层开关及标记行为。仅调整文化文字或入口时不必重复未受影响的 3D 检查；修改投影、插图或叠加层时则必须运行对应的几何与 UI 验收。
 
-UI 验收先操作三个实际小图的区域及浏览按钮，再检查共享节点、族群 → 康区 → 昌都双模型、面包屑和返回栈、已访城市标记，以及美国与墨西哥直接进入文化层。美国、墨西哥文化选择页的“地理全览”须能显示已修复的完整国家地形，关闭后返回原选择页，再继续文化分支。萨米分支检查同一行政区域在主体与插图中的路径均被保留；诺曼分支检查跨境文化继续进入泽西行政入口。已有行政单元和地形资源的专用验收仍需运行；本脚本不以入口可点击替代几何完整性检查。
+浏览器验收从三张小图直接进入地域详情，检查经纬度命中、三语悬停、键盘和触屏操作，以及文化区到行政单元的前进与返回。
 
 欧洲补充文化资料单独存放在 `scripts/atlas-europe-cultures.json`，由图生成器导入。每个条目保留实质文化介绍、三语文字、可追溯的官方或学术来源、上级社区、行政参照成员与范围说明。编辑者应直接维护这份资料，避免把省、州或国家的行政百科替换标题后当作文化介绍。
+
+## 地域数据更新
+
+在 `scripts/atlas_places.py` 维护共用地名。在 `scripts/atlas_regional_routes.py` 和 `scripts/atlas_european_regions.py` 维护地域成员与文化分区。琉球的奄美、宫古、八重山等岛群按完整岛屿轮廓分组。北韩的旅行标记是一层独立地理遮罩。
+
+境外省级轮廓及来源记录在 `tools/relief-atlas/regions`。越南、老挝、北韩的基础数据来自 UN OCHA Common Operational Datasets。开城和罗先采用 OpenStreetMap 市界，并从原省级轮廓中扣除。省级城区中心使用归档的 GeoNames 坐标。每项来源和许可随数据保存。
+
+```sh
+python scripts/build-cultural-hierarchy.py
+python scripts/build-complete-region-geography.py --hierarchy
+python scripts/build-east-asian-admin.py
+python scripts/build-cultural-hierarchy.py
+python scripts/build-atlas-interactions.py
+python scripts/build-atlas-landscape-photos.py
+python scripts/build-settlement-overlays.py --regions-only --only hierarchy-
+python scripts/build-settlement-overlays.py --only cod-
+python scripts/build-edukai-subset.py
+```
+
+东亚及欧洲的新增小图命中区域使用与底图相同的坐标投影。地域详情单独拟合完整地理范围。行政单元和主城区各自使用高程数据，建成区数据来自 GHSL。

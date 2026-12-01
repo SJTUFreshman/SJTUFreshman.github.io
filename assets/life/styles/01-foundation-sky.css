@@ -1,6 +1,6 @@
 @font-face {
     font-family: 'Lanmi Kai';
-    src: url('../../../fonts/lanmi-site-subset.woff2?v=251119628ff5') format('woff2');
+    src: url('../../../fonts/lanmi-site-subset.woff2?v=d8c896650ec4') format('woff2');
     size-adjust: 120%;
     font-weight: 400;
     font-style: normal;
@@ -10,7 +10,7 @@
 
 @font-face {
     font-family: 'EduKai';
-    src: url('../../../fonts/edukai-site-subset.woff2?v=71903360407e') format('woff2');
+    src: url('../../../fonts/edukai-site-subset.woff2?v=0b593d06d51f') format('woff2');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -27,8 +27,17 @@
 }
 
 @font-face {
+    font-family: 'Atlas Nom';
+    src: url('../../../fonts/nom-atlas-subset.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+23DF7, U+24176;
+}
+
+@font-face {
     font-family: 'Site WenKai';
-    src: url('../../../fonts/wenkai-site-subset.woff2?v=260989b69355') format('woff2');
+    src: url('../../../fonts/wenkai-site-subset.woff2?v=7199098aeb01') format('woff2');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -78,10 +87,10 @@
     --ink-soft: #67696d;
     --ink-faint: #96989c;
     --rule: rgba(38,40,44,0.13);
-    --ui: 'IBM Plex Sans', 'Lanmi Kai', 'Site WenKai', 'Aptos', 'Segoe UI', 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Microsoft JhengHei UI', sans-serif;
-    --editorial: 'Newsreader', 'EduKai', 'DFKai-SB', 'KaiTi', 'Site KaiTi', 'Site WenKai', 'Iowan Old Style', 'Baskerville', 'Georgia', serif;
-    --kai: 'Newsreader', 'EduKai', 'DFKai-SB', 'KaiTi', 'Site KaiTi', 'Site WenKai', serif;
-    --mono: 'IBM Plex Mono', 'Lanmi Kai', 'Site WenKai', 'SFMono-Regular', 'Cascadia Mono', 'Consolas', monospace;
+    --ui: 'IBM Plex Sans', 'Lanmi Kai', 'Site WenKai', 'Atlas Nom', 'Aptos', 'Segoe UI', 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Microsoft JhengHei UI', sans-serif;
+    --editorial: 'Newsreader', 'EduKai', 'DFKai-SB', 'KaiTi', 'Site KaiTi', 'Site WenKai', 'Atlas Nom', 'Iowan Old Style', 'Baskerville', 'Georgia', serif;
+    --kai: 'Newsreader', 'EduKai', 'DFKai-SB', 'KaiTi', 'Site KaiTi', 'Site WenKai', 'Atlas Nom', serif;
+    --mono: 'IBM Plex Mono', 'Lanmi Kai', 'Site WenKai', 'Atlas Nom', 'SFMono-Regular', 'Cascadia Mono', 'Consolas', monospace;
 }
 
 *, *::before, *::after {

@@ -4,7 +4,7 @@
     // 维护指南：tools/relief-atlas/ADDING-FOOTPRINTS.md；这里是显示层，不是到访/行程数据的编辑入口。
     // 新城市改 site_content.json 的 visited_china；新路线改 scripts/prepare-footprint-routes.py 再生成、打包。
     // 城市或路线重新打包后，同步修改此版本、life.html 中脚本的 atlas= 及全部 Life 资源的共享 v=。
-    const ATLAS_VERSION = '20261130-regional-cultures-v1';
+    const ATLAS_VERSION = '20261201-atlas-places';
     const ATLAS_URL = `assets/maps/relief/atlas-preview.json?v=${ATLAS_VERSION}`;
     const MAP_DEFINITIONS = [
         {
@@ -112,7 +112,7 @@
 
     function openRegion(definition, item, view, trigger) {
         if (!canExplore(item)) return;
-        window.footprintsRegions?.open({ map: definition.id, region: item, view, language: currentLanguage, trigger });
+        window.footprintsRegions?.open({ map: definition.id, region: { ...item, label: placeLabel(item) }, hierarchyId: item.root, view, language: currentLanguage, trigger });
     }
 
     function restrictionLabel() {
@@ -155,11 +155,20 @@
         tip.className = 'footprints-region-tip';
         tip.setAttribute('role', 'status');
         box.append(tip);
-        return (item) => {
+        let current = null;
+        function show(item = current) {
+            current = item;
             tip.hidden = !item;
             tip.textContent = item ? `${nameOf(item)}${isRestricted(item) ? ' · ' + restrictionLabel() : ''}` : '';
             tip.classList.toggle('is-restricted', Boolean(item && isRestricted(item)));
-        };
+        }
+        return show;
+    }
+
+    function interactionRegions(regions, replacements = []) {
+        if (!replacements.length) return regions;
+        const replaced = new Set(replacements.flatMap(region => region.replaces));
+        return [...regions.filter(region => !replaced.has(region.id)), ...replacements];
     }
 
     function attachPreviewHits(instance) {
@@ -182,6 +191,7 @@
                     const hit = svgElement('path', { d: item.boundary_path || item.path, class: 'footprints-preview-hit', tabindex: 0,
                         role: 'button', 'data-region-id': item.id, 'vector-effect': 'non-scaling-stroke', 'fill-rule': 'evenodd' });
                     hit._region = item;
+                    if (item.root) hit.dataset.territory = item.root;
                     hit.setAttribute('aria-disabled', String(!canExplore(item)));
                     if (canExplore(item)) hit.setAttribute('aria-haspopup', 'dialog');
                     if (isRestricted(item)) {
@@ -203,8 +213,8 @@
             Object.entries(data.views).forEach(([view, items]) => {
                 const layer = svgElement('g', { 'data-hit-view': view });
                 if (mainlandClip) layer.setAttribute('clip-path', mainlandClip);
-                if (view === 'detail') appendHits(layer, (data.views.overview || []).filter(region => !items.some(item => item.id === region.id)), view);
-                appendHits(layer, items, view);
+                if (view === 'detail') appendHits(layer, interactionRegions(data.views.overview || [], data.territories?.overview).filter(region => !items.some(item => item.id === region.id)), 'overview');
+                appendHits(layer, interactionRegions(items, data.territories?.[view]), view);
                 svg.append(layer);
             });
             (data.insets || []).forEach(inset => {
@@ -226,7 +236,10 @@
                 tip(null);
                 svg.querySelectorAll('[data-hit-view]').forEach(layer => { layer.style.display = layer.dataset.hitView === instance.view ? '' : 'none'; });
             };
-            instance.updateHitLanguage = () => svg.querySelectorAll('[data-region-id]').forEach(hit => hit.setAttribute('aria-label', `${nameOf(hit._region)}${isRestricted(hit._region) ? ' · ' + restrictionLabel() : ''}`));
+            instance.updateHitLanguage = () => {
+                svg.querySelectorAll('[data-region-id]').forEach(hit => hit.setAttribute('aria-label', `${nameOf(hit._region)}${isRestricted(hit._region) ? ' · ' + restrictionLabel() : ''}`));
+                tip();
+            };
             instance.stage.append(svg);
             instance.updateHitView();
             instance.updateHitLanguage();
@@ -272,9 +285,11 @@
         return value == null ? '' : String(value);
     }
 
-    function nameOf(item) {
-        return localized(item?.label || item?.name || item?.title || item?.id);
+    function placeLabel(item) {
+        return atlas?.placeNames?.[item?.id] || item?.label || item?.title || item?.name || item?.id;
     }
+
+    function nameOf(item) { return localized(placeLabel(item)); }
 
     function normaliseId(value) {
         return String(value ?? '').trim().toLowerCase().replace(/[\s_]+/g, '-');
@@ -539,10 +554,6 @@
         openButton.type = 'button';
         openButton.className = 'footprints-map-open';
         openButton.setAttribute('aria-haspopup', 'dialog');
-        const browseButton = document.createElement('button');
-        browseButton.type = 'button'; browseButton.className = 'footprints-map-open footprints-hierarchy-open';
-        browseButton.setAttribute('aria-haspopup', 'dialog');
-        browseButton.addEventListener('click', () => window.footprintsRegions?.open({ map: definition.id, browse: true, language: currentLanguage, trigger: browseButton }));
         const instance = {
             definition, map, box, viewport, stage,
             view: map.views[definition.defaultView] ? definition.defaultView : Object.keys(map.views)[0],
@@ -645,7 +656,9 @@
                         this.detailed = createMapInstance(definition, data, fullBox, viewer, this.view, poster);
                         header.insertBefore(viewToggleFor(this.detailed), close);
                         this.detailed.updateTransform();
-                        this.detailed.viewport.focus({ preventScroll: true });
+                        if (document.activeElement === close || document.activeElement === viewer) {
+                            this.detailed.viewport.focus({ preventScroll: true });
+                        }
                     } catch {
                         if (!viewer.open) return;
                         setStatus(fullBox, loading, false, true, true);
@@ -663,7 +676,6 @@
                 this.updateViewButtons();
                 openButton.textContent = `↗ ${currentCopy().expand}`;
                 openButton.setAttribute('aria-label', currentCopy().expand);
-                browseButton.textContent = localized({ en: 'Peoples & cultures', 'zh-CN': '民族与文化', 'zh-TW': '民族與文化' });
                 retry.textContent = currentCopy().retry;
                 insetTitles.forEach(({ inset, title }) => { title.textContent = localized(inset.title); });
                 this.updateHitLanguage?.();
@@ -675,7 +687,7 @@
         openButton.addEventListener('click', () => instance.openViewer());
         const actions = document.createElement('div');
         actions.className = 'footprints-map-title-actions';
-        actions.append(viewToggleFor(instance), browseButton, openButton);
+        actions.append(viewToggleFor(instance), openButton);
         box.closest('.footprints-map-card').querySelector('.map-card-title').append(actions);
         instance.setView(instance.view);
         instance.updateLanguage();
@@ -760,10 +772,7 @@
             return value;
         }).filter(Boolean).map(normaliseId));
         const culturalIsVisited = region => region?.visited === true;
-        const culturalLabel = region => {
-            const title = localized(region?.title || region?.label || region?.name || region?.id);
-            return title;
-        };
+        const culturalLabel = nameOf;
         const regionById = new Map(regions.flatMap(region => [
             [normaliseId(region.id), region], [normaliseId(region.name), region]
         ]));
@@ -941,7 +950,7 @@
                 this.activeCity = city || null;
                 svg.querySelectorAll('.footprints-city.is-active').forEach(element => element.classList.remove('is-active'));
                 if (city) city.element?.classList.add('is-active');
-                this.showRegionTip?.(city?.data);
+                this.showRegionTip?.(city?.data || null);
             },
             updateLanguage() {
                 const labels = currentCopy();
@@ -971,6 +980,8 @@
                     const text = element.querySelector?.('.footprints-city-label-text');
                     if (text) text.textContent = label;
                 });
+                const focused = document.activeElement?._footprintsCity;
+                this.showRegionTip?.((focused && matchMedia('(hover: none)').matches ? focused : this.activeCity || focused)?.data || null);
             }
         };
 
@@ -1084,7 +1095,7 @@
         instance.loadInsets = level => insetRecords.forEach(record => record.load(level));
         instance.updateInsetsLanguage = () => insetRecords.forEach(record => record.updateLanguage());
 
-        function appendRegionHit(target, item, path, center, attribute, index) {
+        function appendRegionHit(target, item, path, center, attribute, index, sourceView) {
             const group = svgElement('g', {
                 class: item.boundary_path ? 'footprints-city has-region-boundary' : 'footprints-city', tabindex: 0, role: 'button',
                 [attribute]: item.id || nameOf(item) || `region-${index}`
@@ -1092,6 +1103,7 @@
             group._footprintsCity = { data: item, element: group };
             group.setAttribute('aria-disabled', String(!canExplore(item)));
             if (canExplore(item)) group.setAttribute('aria-haspopup', 'dialog');
+            if (item.root) group.dataset.territory = item.root;
             if (isRestricted(item)) {
                 group.classList.add('is-restricted');
                 group.style.setProperty('--restricted-fill', `url(#${hatchId})`);
@@ -1108,13 +1120,21 @@
             const title = svgElement('title');
             title.textContent = displayName;
             group.prepend(title);
-            group.addEventListener('pointerenter', () => instance.setActive(group._footprintsCity));
-            group.addEventListener('pointerleave', () => { if (document.activeElement !== group) instance.setActive(null); });
+            group.addEventListener('pointerenter', event => {
+                if (event.pointerType !== 'touch' && !(matchMedia('(hover: none)').matches && document.activeElement?._footprintsCity)) {
+                    instance.setActive(group._footprintsCity);
+                }
+            });
+            group.addEventListener('pointerleave', () => {
+                if (instance.activeCity === group._footprintsCity) instance.setActive(document.activeElement?._footprintsCity || null);
+            });
             group.addEventListener('focus', () => instance.setActive(group._footprintsCity));
-            group.addEventListener('blur', () => instance.setActive(null));
-            group.addEventListener('click', event => { event.stopPropagation(); instance.setActive(group._footprintsCity, true); openRegion(definition, item, instance.view, group); });
+            group.addEventListener('blur', () => {
+                if (instance.activeCity === group._footprintsCity) instance.setActive(null);
+            });
+            group.addEventListener('click', event => { event.stopPropagation(); instance.setActive(group._footprintsCity, true); openRegion(definition, item, sourceView || instance.view, group); });
             group.addEventListener('keydown', event => {
-                if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); instance.setActive(group._footprintsCity, true); openRegion(definition, item, instance.view, group); }
+                if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); instance.setActive(group._footprintsCity, true); openRegion(definition, item, sourceView || instance.view, group); }
             });
             target.append(group);
         }
@@ -1126,10 +1146,10 @@
 
         // Sparse city layers still leave every country/province discoverable.
         // Put those broad hit areas underneath the finer administrative shapes.
-        overviewRegions.forEach((region, index) => {
+        interactionRegions(overviewRegions, map.territories?.overview).forEach((region, index) => {
             if (cities.some(city => city.id === region.id)) return;
             const path = geometryPath(region.boundary_path || region.path);
-            if (path) appendRegionHit(cityGroup, region, path, centerOf(region, path), 'data-region-id', index);
+            if (path) appendRegionHit(cityGroup, region, path, centerOf(region, path), 'data-region-id', index, 'overview');
         });
         cities.forEach((city, index) => {
             const region = regionFor(city, regions) || regionById.get(normaliseId(city?.id)) || regionById.get(normaliseId(city?.name));
@@ -1164,7 +1184,10 @@
             if (region.visited === true) {
                 overviewClip.append(svgElement('path', { d: path, 'fill-rule': 'evenodd', 'data-clip-region': region.id }));
             }
-            appendRegionHit(overviewRegionGroup, region, path, centerOf(region, path), 'data-region-id', index);
+        });
+        interactionRegions(overviewRegions, map.territories?.overview).forEach((region, index) => {
+            const path = geometryPath(region.boundary_path || region.path);
+            if (path) appendRegionHit(overviewRegionGroup, region, path, centerOf(region, path), 'data-region-id', index);
         });
         if (overviewClip.childElementCount && overviewColorSource) {
             assetElements.overview = svgElement('image', { x: 0, y: 0, width, height, preserveAspectRatio: 'none', class: 'footprints-map-visited-image', mask: `url(#${overviewClipId})` });
@@ -1179,7 +1202,10 @@
             if (culturalIsVisited(region)) {
                 culturalClip.append(svgElement('path', { d: path, 'fill-rule': 'evenodd', 'data-clip-cultural': region.id }));
             }
-            appendRegionHit(culturalRegionGroup, region, path, centerOf(region, path), 'data-cultural-id', index);
+        });
+        interactionRegions(culturalRegions, map.territories?.cultural).forEach((region, index) => {
+            const path = geometryPath(region.geometry || region.boundary_path || region.path || region.d);
+            if (path) appendRegionHit(culturalRegionGroup, region, path, centerOf(region, path), 'data-cultural-id', index);
         });
         if (culturalClip.childElementCount && culturalColorSource) {
             assetElements.cultural = svgElement('image', { x: 0, y: 0, width, height, preserveAspectRatio: 'none',
@@ -1369,5 +1395,5 @@
         });
     }
 
-    window.footprintsAtlas = { init, updateLanguage, resize, fail };
+    window.footprintsAtlas = { init, updateLanguage, resize, fail, labelFor: id => atlas?.placeNames?.[id] };
 })();

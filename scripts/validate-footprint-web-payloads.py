@@ -38,8 +38,8 @@ def compare_paths(original, compact, bound):
     assert len(before) == len(after), "An island or hole was lost"
     worst = 0
     for source, target in zip(before, after):
-        if Polygon(source).is_valid:
-            assert Polygon(target).is_valid, "Quantisation introduced a self-intersecting ring"
+        if Polygon(source.coords).is_valid:
+            assert Polygon(target.coords).is_valid, "Quantisation introduced a self-intersecting ring"
         error = source.hausdorff_distance(target)
         assert error <= bound, (error, bound)
         worst = max(worst, error)
@@ -93,13 +93,20 @@ def main():
                             compare_paths(old[name], region[name], 0.43))
                 if old.get("boundary_path") and old.get("unit") == "cultural-region":
                     assert "path" not in region, "Duplicate cultural geometry"
-            assert {region["id"] for region in hits["views"][view]} == expected_ids
+            replacements=metadata.get('territories',{}).get(view,[])
+            replaced={k for item in replacements for k in item['replaces']}
+            current={k:r for k,r in originals.items() if k not in replaced}
+            current.update({r['id']:r for r in replacements})
+            assert {region["id"] for region in hits["views"][view]} == set(current)
             for region in hits["views"][view]:
-                old = originals[region["id"]]
+                old = current[region["id"]]
                 assert region.get("visited") == old.get("visited")
-                maximum_hit_error = max(maximum_hit_error,
-                    compare_paths(old.get("boundary_path") or old["path"], region["path"], 5.95))
-                if region["id"] == "PRK":
+                try:
+                    error = compare_paths(old.get("boundary_path") or old["path"], region["path"], 5.95)
+                except AssertionError as issue:
+                    raise AssertionError((key, view, region['id'], str(issue))) from issue
+                maximum_hit_error = max(maximum_hit_error, error)
+                if region["id"] in ("PRK","peninsula:korea-north"):
                     assert region["restricted"] == "closed"
         for before, after in zip(full["routes"], metadata["routes"]):
             maximum_runtime_error = max(maximum_runtime_error,

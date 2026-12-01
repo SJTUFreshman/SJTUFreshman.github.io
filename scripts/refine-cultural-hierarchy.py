@@ -38,32 +38,7 @@ def main():
         cultures=children_for(entry)
         title=base['title']
         description=title
-        if ident=='CHN:qilu':
-            cultures=['culture:qilu-qi','culture:qilu-lu','culture:qilu-canal']
-            definitions=[
-                ('culture:qilu-qi',{'en':'Qi cultural heartland','zh-CN':'齐文化','zh-TW':'齊文化'},['370100','370300'],
-                 {'en':'The historical Qi centre around Linzi and the northern valleys, with Jinan and Zibo as present-day geographic entrances.','zh-CN':'以临淄及山东北部河谷为核心的齐文化；济南、淄博是进入这一地域的现行行政入口。','zh-TW':'以臨淄及山東北部河谷為核心的齊文化；濟南、淄博是進入這一地域的現行行政入口。'}),
-                ('culture:qilu-lu',{'en':'Lu and Mount Tai traditions','zh-CN':'鲁文化与泰山','zh-TW':'魯文化與泰山'},['370900','370800'],
-                 {'en':'Lu traditions connect Qufu, ritual learning and Mount Tai. Jining and Tai’an locate these centres without claiming their complete current boundaries were historical Lu.','zh-CN':'鲁文化联系曲阜的礼学传统与泰山。济宁、泰安用于定位这些中心，并不把现行市界当作古鲁国边界。','zh-TW':'魯文化聯繫曲阜的禮學傳統與泰山。濟寧、泰安用於定位這些中心，並不把現行市界當作古魯國邊界。'}),
-                ('culture:qilu-canal',{'en':'Liaocheng canal traditions','zh-CN':'聊城运河文化','zh-TW':'聊城運河文化'},['371500'],
-                 {'en':'Liaocheng’s canal-side towns formed a distinct exchange corridor within the broader Qilu landscape.','zh-CN':'聊城沿运河的城镇与商路在齐鲁地域形成有自身特色的交流走廊。','zh-TW':'聊城沿運河的城鎮與商路在齊魯地域形成有自身特色的交流走廊。'})]
-            source='https://www.sdxc.gov.cn/whql/whqlsy/202607/t20260728_17970567.htm'
-            for cid,ct,units,description in definitions:
-                geo={'id':cid,'level':'culture','title':ct,'description':description,'sources':[source],'members':units,'children':[],
-                     'geometryNote':graph['policy']['note'],'membershipKind':'administrative-envelope'}
-                geography['nodes'].append(geo)
-                nodes[cid]={'id':cid,'level':'culture','title':ct,'description':description,'sources':[source],
-                            'children':['admin:'+u for u in units],'parents':[],'record':{'map':'hierarchy','view':'culture','region':{'id':cid}},
-                            'geometryNote':graph['policy']['note'],'membershipKind':'administrative-envelope','visited':False}
-            units=['370100','370300','370900','370800','371500']
-            area_geometry='area:china:CHN:qilu'
-            geography['nodes'].append({'id':area_geometry,'level':'area','title':title,'description':description,
-                'sources':[source],'members':units,'children':cultures,'geometryNote':graph['policy']['note'],'membershipKind':'administrative-envelope'})
-            record={'map':'hierarchy','view':'area','region':{'id':area_geometry}}
-            # The new plate includes Qufu/Jining, missing from the old Qilu
-            # region and wrongly available only through Huaihai.
-            base={**base,'title':title,'image':'assets/maps/regions/hierarchy-area-china-CHN-qilu.webp'}
-        elif ident=='CHN:qingzang':
+        if ident=='CHN:qingzang':
             # The whole Tibetan cultural world is the people tier itself.
             # Its existing relief and local traditions already cross borders.
             area_for_source[key]='people:tibetan'
@@ -196,8 +171,10 @@ def main():
         if node.get('previewCaption'):
             node['previewCaption']={lang:value.replace('·文化资料索引','').replace('·文化資料索引','').replace(' · Cultural index','')
                 for lang,value in node['previewCaption'].items()}
+    from atlas_regional_routes import configure_places
+    configure_places(graph, geography, atlas, context, country_by_entry)
     write(geography_path,geography)
-    graph['version']='20261130-regional-cultures-v1'
+    graph['version']='20261201-atlas-places'
     write(GRAPH,graph)
     print('Regional hierarchy:',len(area_for_source),'whole areas,',len(nodes),'nodes,',len(entries),'map entries')
 if __name__=='__main__':main()

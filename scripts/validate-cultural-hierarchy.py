@@ -152,16 +152,31 @@ def main():
     for key in ('china:cultural:CHN:mongolian-steppe', 'east_asia:overview:CHN:mongolian-steppe', 'east_asia:overview:MNG'):
         check(entries[key]['start'] == ['people:mongolic'], f'{key}: Mongolic peoples are the top-level entrance')
     qilu = entries['china:cultural:CHN:qilu']
-    check(qilu['start'] == ['area:china:CHN:qilu'] and not qilu['people'], 'Qilu must not insert a Han people tier')
-    check({'culture:qilu-qi', 'culture:qilu-lu', 'culture:qilu-canal'} <= set(nodes[qilu['start'][0]]['children']),
-          'Qilu must lead to its actual local cultures before current cities')
+    check(qilu['start'] == ['culture:CHN:qilu'] and not qilu['people'], 'Qilu is itself the cultural entrance')
+    check(set(nodes[qilu['start'][0]]['children']) == {'admin:'+i for i in ('370100','370300','370800','370900','371500')},
+          'Qilu opens its five cities directly, including Jining')
+    for key, cn in [('people:tibetan','西藏'),('people:mongolic','蒙古'),('people:japanese','日本'),('people:ryukyuan','琉球'),('people:korean','韩国')]:
+        check(nodes[key]['title']['zh-CN']==cn,f'{key}: ordinary place title')
+    for id in ('PRK','KOR:gwandong','peninsula:korea','peninsula:korea-north'):
+        check(entries['east_asia:overview:'+id]['start']==['people:korean'],'Both halves open Korea')
+    for root, count, prefix in [('people:vietnamese',34,'admin:cod:VN'),('people:lao',18,'admin:cod:LA'),('people:korean',13,'admin:cod:KP')]:
+        check(len([key for key in descendants(root) if key.startswith(prefix)])==count, f'{root}: complete provincial-level membership')
+    check('culture:japan-kyushu' not in descendants('people:ryukyuan'), 'Ryukyu excludes mainland Kyushu')
+    for mp in atlas:
+        hits=read('assets/maps/relief/'+mp+'-hits.json')
+        labels=read('assets/maps/relief/atlas-preview.json')['placeNames']
+        for item in [*sum(hits['views'].values(),[]),*(r for inset in hits['insets'] for r in inset['regions'])]:
+            name=labels[item['id']]
+            check(all(any('\u3400'<=c<='\u9fff' for c in name[lang]) for lang in ('zh-CN','zh-TW')), f'{mp}: Chinese hover name for '+item['id'])
+            check(bool(name['en']),f'{mp}: English hover name for '+item['id'])
+    check(all(len(entry['start'])==1 for entry in entries.values()), 'Every map hit opens one geographic landscape')
     check('culture:buryatia' in descendants(entries['east_asia:overview:MNG']['start'][0]),
           'The East Asia Mongolia whole area reaches the cross-border Buryat region')
     kham_admin = {nodes[n].get('administrativeId') for n in descendants('culture:tibet-kham')}
     check({'540300', '513300', '533400'} <= kham_admin, 'Kham must include Chamdo, Garze and Diqing current administrative guides')
     for node_id in ('culture:buryatia', 'culture:kalmykia'):
         check(node_id in descendants('people:mongolic'), f'{node_id}: Mongolic family includes cross-border branches')
-    check('culture:tuva' not in descendants('people:mongolic'), 'Tuvan cultural contact must not turn a Turkic people into a Mongolic ethnic subgroup')
+    check('culture:tuva' in descendants('people:mongolic'), 'Tuva is geographically included in the Mongolian landscape')
     check('culture:tuva' in descendants('people:turkic'), 'Tuva retains its Turkic identity')
     mexico_cultures = ['culture:mexico-' + name for name in ('north', 'central', 'gulf', 'oaxaca', 'west', 'southeast')]
     mexico_states = {node_id for node_id in nodes if node_id.startswith('admin:MX-')}
