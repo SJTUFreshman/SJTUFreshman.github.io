@@ -31,6 +31,8 @@ class PreparePagesTests(unittest.TestCase):
         self.write('assets/music/shell.html', b'music shell')
         self.write('assets/life/scripts/24-terrain-model.mjs', b'export const terrain = true;')
         self.write('assets/maps/administrative/meshes/320500-whole.atm', b'ATM1 terrain geometry')
+        self.write('assets/maps/world-atlas/countries/BRA.wgd', b'packed global elevation grids')
+        self.write('assets/maps/world-atlas/images/BRA.wph', b'RIFF packed WebP photographs')
         self.write('tools/relief-atlas/administrative/320500-whole.npz', b'offline DEM source')
         self.write('assets/mochi/build.py', b'private build source')
         self.write('assets/.env', b'PRIVATE=value')
@@ -60,7 +62,8 @@ class PreparePagesTests(unittest.TestCase):
                          'assets/mochi/frames/idle/idle-00.png', 'assets/music/zhang-qiran/song.m4a',
                          'assets/music/zhang-qiran/song.vtt',
                          'assets/music/shell.html', 'assets/life/scripts/24-terrain-model.mjs',
-                         'assets/maps/administrative/meshes/320500-whole.atm', '404.html', '_headers']:
+                         'assets/maps/administrative/meshes/320500-whole.atm','assets/maps/world-atlas/countries/BRA.wgd',
+                         'assets/maps/world-atlas/images/BRA.wph', '404.html', '_headers']:
             self.assertTrue((self.output / relative).is_file(), relative)
         for relative in ['assets/.env', 'assets/mochi/build.py', 'assets/untracked.png',
                          'assets/celestial', 'assets/mochi/package.json',
