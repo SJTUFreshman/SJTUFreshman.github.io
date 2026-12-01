@@ -2,19 +2,30 @@
 const W = 800, H = 640;
 const pending = new Map();
 const photoURLs = new Map();
+const photoRangeProbe = new Map();
+async function readPhotoRange(url,offset,size) {
+    const response=await fetch(url,{headers:{Range:`bytes=${offset}-${offset+size-1}`}});
+    if (!response.ok) throw new Error('Photograph HTTP '+response.status);
+    const content=await response.arrayBuffer();
+    if (response.status===206) return content;
+    pending.set(url,Promise.resolve(content));
+    return content.slice(offset,offset+size);
+}
 export async function worldPhoto([code,offset,size],version) {
     const key=[code,offset,size,version].join(':');
     if (photoURLs.has(key))return photoURLs.get(key);
     const url=`assets/maps/world-atlas/images/${code}.wph?v=${version}`;
     const promise=(async()=>{
         let bytes;
+        // Other photographs on the opening spread share the first range probe.
+        // A static host can legitimately return the entire country pack with 200.
+        const probe = photoRangeProbe.get(url);
+        if (probe) await probe;
         if(pending.has(url))bytes=(await pending.get(url)).slice(offset,offset+size);
         else {
-            const response=await fetch(url,{headers:{Range:`bytes=${offset}-${offset+size-1}`}});
-            if(!response.ok)throw new Error('Photograph HTTP '+response.status);
-            const content=await response.arrayBuffer();
-            if(response.status===206)bytes=content;
-            else {pending.set(url,Promise.resolve(content));bytes=content.slice(offset,offset+size);}
+            const request = readPhotoRange(url,offset,size);
+            if (!probe) photoRangeProbe.set(url,request.then(()=>true,()=>photoRangeProbe.delete(url)));
+            bytes=await request;
         }
         if(bytes.byteLength!==size)throw new Error('Incomplete atlas photograph');
         return URL.createObjectURL(new Blob([bytes],{type:'image/webp'}));
