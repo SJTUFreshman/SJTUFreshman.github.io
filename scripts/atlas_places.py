@@ -28,7 +28,7 @@ REGIONAL_NAMES = {
     'people:catalan': ('Catalan lands', '加泰罗尼亚语区'), 'people:breton': ('Brittany', '布列塔尼'),
     'people:norman': ('Normandy', '诺曼底'), 'people:occitan': ('Occitania', '奥克西塔尼亚'),
     'people:castilian': ('Castile', '卡斯蒂利亚'), 'people:andalusian': ('Andalusia', '安达卢西亚'),
-    'people:galician': ('Galicia', '加利西亚'), 'people:turkic': ('Turkic regions', '突厥语地区'),
+    'people:galician': ('Galicia', '加利西亚'), 'people:turkic': ('Xinjiang', '新疆'),
     'people:hmong-mien': ('Hmong–Mien regions', '苗瑶地区'), 'people:tai-kadai': ('Kra–Dai regions', '壮侗地区'),
     'people:yi': ('Yi highlands', '彝地'), 'people:tungusic': ('Manchuria', '满洲'),
     'people:hui': ('Hui regions', '回族地区'), 'people:taiwan-indigenous': ('Indigenous Taiwan', '台湾原住民族地区'),

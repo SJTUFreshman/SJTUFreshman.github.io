@@ -103,7 +103,7 @@ def taiwan_units():
         if ident=='TW-KHH':
             for name,cn,tw,bbox in [('Dongsha','东沙','東沙',(116,20,117,21.5)),('Taiping','太平岛','太平島',(114,10,115,11))]:
                 part=g.intersection(box(*bbox));g=g.difference(box(*bbox))
-                result.append({'id':'TWN:'+name,'name':name,'label':label(name,cn,tw),'geometry':part,'country':'TWN','inset':True})
+                result.append({'id':'TWN:'+name,'name':name,'label':label(name,cn,tw),'geometry':part,'country':'TWN'})
         result.append({'id':ident,'name':r['COUNTYENG'],'label':label(r['COUNTYENG'],r['COUNTYNAME'],r['COUNTYNAME']),'geometry':g,'country':'TWN'})
     return result
 
@@ -272,6 +272,17 @@ def build(region):
     image.save(OUT/f'{name}.webp','WEBP',quality=87,method=6)
     document={'id':region['id'],'mode':region['mode'],'title':region['title'],'visited':region['visited'],'description':region.get('description',{}),'image':f'assets/maps/regions/{name}.webp','width':1280,'height':1000,'inset_frames':frames,**data}
     document['places']=places_for(document,region)
+    if region['id'] in ('CHN:taiwan','710000'):
+        # All territories share one geographic scale. A separate selectable
+        # Strait view retains the former, closer scale for the nearby islands.
+        local=[m for m in normal if m['id'] not in ('TWN:Dongsha','TWN:Taiping')]
+        close,view,_=plate(local)
+        variant=f'assets/maps/regions/{name}-strait.webp'
+        close.save(ROOT/variant,quality=88,method=6)
+        view.update(id=region['id'],width=1280,height=1000,image=variant,inset_frames=[])
+        view['places']=places_for(view,dict(region,members=local))
+        document['strait']=view
+        document['geographic_bounds']=list(unary_union([m['geometry'] for m in normal]).bounds)
     write(OUT/f'{name}.json',document)
     print(name,len(data['subregions']),'subregions',len(document['places']),'places',flush=True)
     return document

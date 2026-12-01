@@ -58,7 +58,8 @@ def catalog():
     add_island_groups(result)
     from atlas_places import label
     archive=ROOT/'tools/relief-atlas/regions/east-asia-admin1.geojson.gz'
-    for feature in json.loads(gzip.decompress(archive.read_bytes()))['features']:
+    from atlas_administered_land import provincial_features
+    for feature in provincial_features(json.loads(gzip.decompress(archive.read_bytes()))['features']):
         p=feature['properties']
         result[p['id']]={**p,'label':label(p['name'],p['zh']),'geometry':regional.polygonal(make_valid(shape(feature['geometry'])))}
     city_file=archive.with_name('korean-special-cities.geojson')
@@ -157,7 +158,7 @@ def clusters(g):
 def render_record(record,geometry,members):
     global CURRENT,WRAP_BOUNDARIES
     name=Path(record['image']).stem
-    groups=clusters(geometry)
+    groups=[geometry] if record['id'] in ('people:vietnamese','culture:vietnam-central','cod:VN48','cod:VN56') else clusters(geometry)
     # A few near-by islands can be covered in one enlarged frame rather than
     # dozens of unreadable specks; grouping preserves every source polygon.
     if len(groups)>9:

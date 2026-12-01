@@ -153,7 +153,8 @@ async function test(browser, url, mobile) {
         check((await dialog.locator('.region-note-title').textContent()).includes(graph.nodes[chamdo].title['zh-CN']),
             mode + ' entering an administrative unit displays its local notes');
         await chamdoPath.dispatchEvent('pointerleave', { pointerType: 'mouse' });
-        check((await dialog.locator('.region-note-description').textContent()) === graph.nodes['culture:tibet-kham'].description['zh-CN'],
+        check(/康区|康（/.test(await dialog.locator('.region-note-description').textContent()) &&
+            (await dialog.locator('.region-note-source').getAttribute('href')).startsWith('https://zh.wikipedia.org/wiki/'),
             mode + ' leaving administrative units restores the cultural introduction');
         await branch(dialog, chamdo);
         check(await dialog.getAttribute('data-hierarchy-level') === 'administrative', mode + ' Kham opens the current administrative leaf');
@@ -227,7 +228,8 @@ async function test(browser, url, mobile) {
         dialog = await open(page, { hierarchyId: 'people:norman' });
         await nodeReady(dialog, 'people:norman');
         await branch(dialog, 'culture:norman');
-        check((await dialog.locator('.region-note-description').textContent()) === graph.nodes['culture:norman'].description['zh-CN'],
+        check((await dialog.locator('.region-note-description').textContent()).includes('诺曼底') &&
+            (await dialog.locator('.region-note-source').getAttribute('href')).startsWith('https://zh.wikipedia.org/wiki/'),
             mode + ' European cultural branch shows its distinct sourced introduction');
         const jersey = dialog.locator('.region-district[data-unit="admin:JEY"]');
         check(await jersey.count() === 1, mode + ' Norman cultural plate includes its Channel Island administrative geometry');

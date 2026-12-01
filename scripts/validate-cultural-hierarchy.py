@@ -177,7 +177,8 @@ def main():
     for node_id in ('culture:buryatia', 'culture:kalmykia'):
         check(node_id in descendants('people:mongolic'), f'{node_id}: Mongolic family includes cross-border branches')
     check('culture:tuva' in descendants('people:mongolic'), 'Tuva is geographically included in the Mongolian landscape')
-    check('culture:tuva' in descendants('people:turkic'), 'Tuva retains its Turkic identity')
+    check(nodes['people:turkic']['title']['zh-CN']=='新疆' and 'culture:tuva' not in descendants('people:turkic'),
+          'Xinjiang contains its own subdivisions, with Tuva accessible through Mongolia')
     mexico_cultures = ['culture:mexico-' + name for name in ('north', 'central', 'gulf', 'oaxaca', 'west', 'southeast')]
     mexico_states = {node_id for node_id in nodes if node_id.startswith('admin:MX-')}
     check(len(mexico_states) == 32, 'Mexico has all 32 federal administrative units, not one reused national leaf')

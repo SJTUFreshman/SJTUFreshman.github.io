@@ -87,6 +87,7 @@ function checkAssets() {
     const { parents, units } = cultureInventory();
     const registry = read('assets/maps/administrative/manifest.json').units;
     const imageFiles = new Set(), meshFiles = new Set();
+    let offshoreViews = 0;
     let bytes = 0, anchors = 0;
     check(parents.size === 47, 'administrative inventory is derived from all 47 cultural parents');
     check([...units.keys()].every(id => registry[id]), `all ${units.size} unique cultural members have an administrative entry`);
@@ -123,6 +124,7 @@ function checkAssets() {
                 anchors++;
             }
             for (const inset of view.insets || []) {
+                offshoreViews++;
                 meshFiles.add(terrainMesh(inset.mesh, `${id}/${viewName}/${inset.id}`));
                 const insetIds = new Set((inset.places || []).map(place => place.id));
                 check(Object.keys(inset.mesh.points || {}).every(placeId => insetIds.has(placeId)), `${id}/${inset.id} 3D anchors belong to this island's current photo guide`, true);
@@ -143,6 +145,12 @@ function checkAssets() {
     // administrative whole must still include its actual island dependencies.
     for (const [id, dependencies] of [['TW-KIN', ['TWN:Wuqiu']], ['TW-KHH', ['TWN:Dongsha', 'TWN:Taiping']]]) {
         const document = read(registry[id].file || registry[id]), whole = document.views.whole;
+        if (id==='TW-KHH') {
+            const [west,south,east,north]=whole.geographic_bounds;
+            check(!whole.inset_frames?.length && west<114.38 && south<10.39 && east>120 && north>22,
+                'Kaohsiung includes Pratas and Taiping on the same geographic scale');
+            continue;
+        }
         check(dependencies.every(child => whole.included_units?.includes(child)), id + ' whole territory includes its offshore dependencies');
         for (const child of dependencies) {
             const inset = whole.insets?.find(item => item.id === child), frame = whole.inset_frames?.find(item => item.id === child);
@@ -158,11 +166,11 @@ function checkAssets() {
         }
     }
     check(imageFiles.size === units.size * 2, 'every administrative unit has two independently addressed images');
-    check(meshFiles.size === units.size * 2 + 11, 'every administrative view and offshore inset has its own real 3D mesh');
+    check(meshFiles.size === units.size * 2 + offshoreViews, 'every administrative view and offshore inset has its own real 3D mesh');
     console.log(`Asset coverage: ${parents.size} cultural regions, ${units.size} administrative units, ${imageFiles.size} terrain images, ${meshFiles.size} real meshes, ${bytes.toLocaleString()} image bytes, ${anchors} anchors.`);
 }
 async function serve() {
-    const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2' };
+    const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2' };
     const server = http.createServer(async (request, response) => {
         try {
             const file = path.resolve(ROOT, '.' + decodeURIComponent(new URL(request.url, 'http://localhost').pathname));
@@ -249,7 +257,7 @@ async function returnParent(page, dialog, parentTitle, unitId, device, method = 
     check(await dialog.locator('.region-note-title').textContent() === wholeTitle, `${device} leaving hover still restores cultural information`);
 }
 async function testInsets(page, device) {
-    for (const [parent, id, count] of [['CHN:qiong', '460300', 8], ['CHN:taiwan', 'TW-KHH', 2]]) {
+    for (const [parent, id, count] of [['CHN:qiong', '460300', 8], ['CHN:taiwan', 'TW-KHH', 0]]) {
         const dialog = await culture(page, parent);
         await dialog.locator(`.region-district-tabs button[data-unit="${id}"]`).click();
         await dialog.locator('.admin-explorer-layout').waitFor();

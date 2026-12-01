@@ -185,10 +185,14 @@ def build_region(path,cities):
     frame_version='-fitted-frames-v1' if doc.get('inset_frames') else ''
     key=hashlib.sha256((VERSION+frame_version+json.dumps(geometry,sort_keys=True)).encode()).hexdigest()
     existing=read(output) if output.exists() else {}
-    if existing.get('geometryKey')==key:data=existing
+    if existing.get('geometryKey')==key and (not doc.get('strait') or existing.get('strait')):data=existing
     else:
         views=region_views(doc)
         data={'id':doc['id'],'version':VERSION,'geometryKey':key,**project_view(doc,views[0][1])}
+        if doc.get('strait'):
+            strait=doc['strait']
+            data['strait']=project_view(strait,region_views(strait)[0][1])
+            data['strait']['visitedCities']=region_markers(strait,cities)
         for local,clip,frame in views[1:]:
             # Frame extents describe an independently projected inset. Source
             # cell selection is exact; normal page-layout coordinates are not

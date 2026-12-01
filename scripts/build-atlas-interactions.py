@@ -124,7 +124,10 @@ def install(directory):
     cards=relief.load('regional_cards','build-footprint-previews.py')
     for mp,m in combined['maps'].items():
         for view in m.get('territories',{}):
+            if view not in m:continue
             cards.draw_territory_card(m,view,directory,directory/manifest['maps'][mp]['views'][view]['image'])
+    from atlas_travel import regional_masks
+    regional_masks({k:v['geometry'] for k,v in lookup.items()},directory)
 
 
 if __name__=='__main__':

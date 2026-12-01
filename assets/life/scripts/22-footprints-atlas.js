@@ -4,7 +4,7 @@
     // 维护指南：tools/relief-atlas/ADDING-FOOTPRINTS.md；这里是显示层，不是到访/行程数据的编辑入口。
     // 新城市改 site_content.json 的 visited_china；新路线改 scripts/prepare-footprint-routes.py 再生成、打包。
     // 城市或路线重新打包后，同步修改此版本、life.html 中脚本的 atlas= 及全部 Life 资源的共享 v=。
-    const ATLAS_VERSION = '20261201-atlas-places';
+    const ATLAS_VERSION = '20261201-world-footprints';
     const ATLAS_URL = `assets/maps/relief/atlas-preview.json?v=${ATLAS_VERSION}`;
     const MAP_DEFINITIONS = [
         {
@@ -53,6 +53,15 @@
                 'zh-CN': '欧美到访地点',
                 'zh-TW': '歐美到訪地點'
             }
+        },
+        {
+            id: 'world', keys: ['world'], maxScale: 16,
+            title: { en: 'World', 'zh-CN': '世界', 'zh-TW': '世界' },
+            views: {
+                overview: { en: 'Cultural regions', 'zh-CN': '文化地区', 'zh-TW': '文化地區' },
+                detail: { en: 'Administrative areas', 'zh-CN': '行政区', 'zh-TW': '行政區' }
+            },
+            label: { en: 'Worldwide footprints', 'zh-CN': '世界足迹', 'zh-TW': '世界足跡' }
         }
     ];
 
@@ -105,7 +114,7 @@
     const detailLoads = new Map();
     const hitLoads = new Map();
 
-    function isRestricted(item) { return item.restricted || item.id === 'PRK'; }
+    function isRestricted(item) { return Boolean(item?.restricted); }
     // A travel status controls the map's ink, never access to its geography.
     // Restricted destinations retain their warning while remaining readable.
     function canExplore(item) { return Boolean(item?.id); }
@@ -119,12 +128,28 @@
         return { en: 'No entry · personal travel map', 'zh-CN': '禁止进入 · 个人旅行地图', 'zh-TW': '禁止進入 · 個人旅行地圖' }[currentLanguage] || 'No entry';
     }
 
-    function hatchPattern(svg, id) {
-        const defs = svgElement('defs');
-        const pattern = svgElement('pattern', { id, width: 9, height: 9, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(35)' });
-        pattern.append(svgElement('rect', { width: 9, height: 9, fill: '#a93c3625' }), svgElement('line', { x1: 0, y1: 0, x2: 0, y2: 9, stroke: '#b14b46', 'stroke-width': 3 }));
-        defs.append(pattern);
-        svg.append(defs);
+    function addTravelOverlay(stage, map, definition) {
+        if (!map.travel_mask) return;
+        const overlay = document.createElement('div');
+        overlay.className = 'footprints-travel-overlay';
+        overlay.setAttribute('aria-hidden', 'true');
+        overlay.style.maskImage = `url("${imageUrl(map.travel_mask)}")`;
+        stage.append(overlay);
+        if (!map.gaza_point) return;
+        // At world scale the coastal strip is smaller than a tap. Its offshore
+        // symbol points to the true location and leaves the West Bank selectable.
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'footprints-travel-pin';
+        button.dataset.travelPin = 'gaza';
+        button.style.left = `${map.gaza_point[0] / map.width * 100}%`;
+        button.style.top = `${map.gaza_point[1] / map.height * 100}%`;
+        button.setAttribute('aria-haspopup','dialog');
+        const item = { id: 'gaza', root: 'world:gaza', restricted: 'closed' };
+        button.title = button.ariaLabel = `${nameOf(item)} · ${restrictionLabel()}`;
+        button.addEventListener('click', event => {
+            event.stopPropagation(); openRegion(definition, item, 'overview', button);
+        });
+        stage.append(button);
     }
 
     function mainMapClip(defs, map, id) {
@@ -171,19 +196,21 @@
         return [...regions.filter(region => !replaced.has(region.id)), ...replacements];
     }
 
-    function attachPreviewHits(instance) {
-        if (!instance.map.hit_file || instance.hitPending || instance.hitSvg) return;
-        const url = imageUrl(instance.map.hit_file);
+    function loadHits(file) {
+        const url = imageUrl(file);
         if (!hitLoads.has(url)) hitLoads.set(url, fetch(url).then(response => {
             if (!response.ok) throw new Error('Map boundaries unavailable');
             return response.json();
         }).catch(error => { hitLoads.delete(url); throw error; }));
+        return hitLoads.get(url);
+    }
+    function attachPreviewHits(instance) {
+        if (!instance.map.hit_file || instance.hitPending || instance.hitSvg) return;
         instance.hitPending = true;
-        hitLoads.get(url).then(data => {
+        loadHits(instance.map.hit_file).then(data => {
             if (!instance.box.isConnected) return;
             const svg = svgElement('svg', { class: 'footprints-map-svg footprints-preview-hits', viewBox: `0 0 ${instance.map.width} ${instance.map.height}` });
-            const hatchId = `preview-hatch-${instance.definition.id}`;
-            hatchPattern(svg, hatchId);
+            svg.append(svgElement('defs'));
             const mainlandClip = mainMapClip(svg.querySelector('defs'), instance.map, `preview-${instance.definition.id}`);
             const tip = tooltipFor(instance.box);
             const appendHits = (layer, items, view) => {
@@ -196,8 +223,6 @@
                     if (canExplore(item)) hit.setAttribute('aria-haspopup', 'dialog');
                     if (isRestricted(item)) {
                         hit.classList.add('is-restricted');
-                        // Pattern coordinates follow the map; scale keeps hatching visible at card size.
-                        hit.style.setProperty('--restricted-fill', `url(#${hatchId})`);
                     }
                     hit.addEventListener('pointerenter', () => tip(item));
                     hit.addEventListener('pointerleave', () => { if (document.activeElement !== hit) tip(null); });
@@ -210,13 +235,18 @@
                     layer.append(hit);
                 });
             };
-            Object.entries(data.views).forEach(([view, items]) => {
+            const addView = (view, items) => {
                 const layer = svgElement('g', { 'data-hit-view': view });
                 if (mainlandClip) layer.setAttribute('clip-path', mainlandClip);
-                if (view === 'detail') appendHits(layer, interactionRegions(data.views.overview || [], data.territories?.overview).filter(region => !items.some(item => item.id === region.id)), 'overview');
+                if (view === 'detail') {
+                    const ids = new Set(items.map(item => item.id));
+                    appendHits(layer, interactionRegions(data.views.overview || [], data.territories?.overview).filter(region => !ids.has(region.id)), 'overview');
+                }
                 appendHits(layer, interactionRegions(items, data.territories?.[view]), view);
                 svg.append(layer);
-            });
+            };
+            Object.entries(data.views).forEach(([view,items]) => addView(view,items));
+            const pending = new Set();
             (data.insets || []).forEach(inset => {
                 const frame = inset.frame;
                 if (!frame || !inset.width || !inset.height) return;
@@ -234,6 +264,16 @@
             instance.hitSvg = svg;
             instance.updateHitView = () => {
                 tip(null);
+                const view = instance.view, file = data.view_files?.[view];
+                if (file && !data.views[view] && !pending.has(view)) {
+                    pending.add(view);
+                    loadHits(file).then(items => {
+                        if (!instance.box.isConnected) return;
+                        data.views[view] = items; addView(view,items);
+                        instance.updateHitLanguage(); instance.updateHitView();
+                        delete instance.box.dataset.hitError;
+                    }).catch(() => { instance.box.dataset.hitError = 'true'; }).finally(() => pending.delete(view));
+                }
                 svg.querySelectorAll('[data-hit-view]').forEach(layer => { layer.style.display = layer.dataset.hitView === instance.view ? '' : 'none'; });
             };
             instance.updateHitLanguage = () => {
@@ -385,17 +425,21 @@
             const mapBox = document.createElement('div');
             mapBox.id = `${definition.id}Map`;
             mapBox.className = 'map-box footprints-map-box footprints-map-shell is-map-loading';
-            mapBox.style.aspectRatio = definition.id === 'euro-usa' ? '8000 / 2827' : definition.id === 'china' ? '6000 / 5024' : '6000 / 4770';
+            mapBox.style.aspectRatio = definition.id === 'world' ? '2 / 1' : definition.id === 'euro-usa' ? '8000 / 2827' : definition.id === 'china' ? '6000 / 5024' : '6000 / 4770';
             mapBox.setAttribute('aria-busy', 'true');
             mapBox.append(loadingStatus());
             title.textContent = localized(definition.title);
             card.append(heading, mapBox);
             const attribution = document.createElement('div');
             attribution.className = 'footprints-map-attribution';
+            if (definition.id !== 'china') {
+                const key = document.createElement('span');
+                key.className = 'footprints-travel-key'; key.textContent = restrictionLabel(); attribution.append(key);
+            }
             [
                 ['© OpenStreetMap contributors', 'https://www.openstreetmap.org/copyright'],
                 ['Natural Earth', 'https://www.naturalearthdata.com/'],
-                ['Terrain Tiles', 'https://registry.opendata.aws/terrain-tiles/']
+                definition.id === 'world' ? ['NOAA ETOPO 2022', 'https://www.ncei.noaa.gov/products/etopo-global-relief-model'] : ['Terrain Tiles', 'https://registry.opendata.aws/terrain-tiles/']
             ].forEach(([label, href], index) => {
                 if (index) attribution.append(' · ');
                 const link = document.createElement('a');
@@ -540,6 +584,7 @@
         retry.type = 'button';
         retry.hidden = true;
         stage.append(image);
+        addTravelOverlay(stage, map, definition);
         const insetTitles = (map.insets || []).map(inset => {
             const title = document.createElement('span');
             title.className = 'footprints-preview-inset-title';
@@ -642,7 +687,7 @@
                     }
                     viewer.remove();
                     this.viewer = null;
-                    returnFocus?.focus?.({ preventScroll: true });
+                    if (document.activeElement === document.body) returnFocus?.focus?.({ preventScroll: true });
                 }, { once: true });
                 document.body.append(viewer);
                 this.viewer = viewer;
@@ -733,6 +778,7 @@
         const candidates = [item?.region, item?.regionId, item?.area, item?.province, item?.parent]
             .flatMap(value => value && typeof value === 'object' ? [value.id, value.name] : value)
             .filter(Boolean).map(normaliseId);
+        if (!candidates.length) return null;
         return regions.find(region => candidates.includes(normaliseId(region.id)) || candidates.includes(normaliseId(region.name))) || null;
     }
 
@@ -765,7 +811,7 @@
             : Array.isArray(map.visited)
                 ? map.visited
                 : regions;
-        const cities = citySource.map(item => typeof item === 'string' ? { id: item, name: item } : (item || {}));
+        const cities = interactionRegions(citySource.map(item => typeof item === 'string' ? { id: item, name: item } : (item || {})), map.territories?.detail);
         const visitedSource = Array.isArray(map.visited) ? map.visited : [];
         const visitedIds = new Set(visitedSource.flatMap(item => [item?.id, item?.name, item?.label, item]).flatMap(value => {
             if (value && typeof value === 'object') return Object.values(value);
@@ -818,6 +864,7 @@
         culturalLayer.append(culturalFillGroup, culturalRegionGroup);
         svg.append(defs, detailLayer, overviewLayer, culturalLayer, insetLayer);
         stage.append(terrain, svg);
+        addTravelOverlay(stage, map, definition);
         viewport.append(stage);
         const retry = document.createElement('button');
         retry.className = 'footprints-map-retry';
@@ -877,6 +924,7 @@
             scale: 1, panX: 0, panY: 0, activeCity: null, viewer,
             loadAssets() {
                 if (!this.viewer) return;
+                if (this.view === 'detail') this.loadDetailBoundaries?.();
                 const level = this.scale > 1.15 ? 2 : 1;
                 for (const kind of ['terrain', this.view]) {
                     requestAsset(kind, level);
@@ -986,8 +1034,6 @@
         };
 
         instance.showRegionTip = tooltipFor(box);
-        const hatchId = `hatch-${instanceId}`;
-        hatchPattern(svg, hatchId);
 
         function createInsetRecord(inset, index) {
             const frame = inset?.frame || inset?.placement;
@@ -1106,7 +1152,6 @@
             if (item.root) group.dataset.territory = item.root;
             if (isRestricted(item)) {
                 group.classList.add('is-restricted');
-                group.style.setProperty('--restricted-fill', `url(#${hatchId})`);
             }
             const displayName = attribute === 'data-cultural-id' ? culturalLabel(item) : nameOf(item);
             group.append(svgElement('path', { d: path, class: 'footprints-city-hit', fill: 'transparent', stroke: 'transparent', 'vector-effect': 'non-scaling-stroke' }));
@@ -1146,20 +1191,34 @@
 
         // Sparse city layers still leave every country/province discoverable.
         // Put those broad hit areas underneath the finer administrative shapes.
+        const cityIds = new Set(cities.map(city => city.id));
         interactionRegions(overviewRegions, map.territories?.overview).forEach((region, index) => {
-            if (cities.some(city => city.id === region.id)) return;
+            if (cityIds.has(region.id)) return;
             const path = geometryPath(region.boundary_path || region.path);
             if (path) appendRegionHit(cityGroup, region, path, centerOf(region, path), 'data-region-id', index, 'overview');
         });
-        cities.forEach((city, index) => {
+        const addCity = (city, index) => {
             const region = regionFor(city, regions) || regionById.get(normaliseId(city?.id)) || regionById.get(normaliseId(city?.name));
-            const path = geometryPath(city.geometry || city.path || city.d) || geometryPath(region?.geometry || region?.path || region?.d);
+            const path = geometryPath(city.boundary_path || city.geometry || city.path || city.d) || geometryPath(region?.geometry || region?.path || region?.d);
             const visitedCity = matchVisited(map, city, visitedIds) || Boolean(city.visited);
             if (!path) return;
             const center = centerOf(city, path || geometryPath(region?.geometry));
             if (visitedCity) visitedClip.append(svgElement('path', { d: path, 'fill-rule': 'evenodd', 'data-clip-city': city.id }));
             appendRegionHit(cityGroup, city, path, center, 'data-city-id', index);
-        });
+        };
+        cities.forEach(addCity);
+        if (map.regions_file) {
+            let state = 'idle';
+            instance.loadDetailBoundaries = () => {
+                if (state !== 'idle') return;
+                state='loading';
+                loadHits(map.regions_file).then(items => {
+                    if (!instance.viewer || !box.isConnected) return;
+                    items.forEach(addCity);
+                    state='ready'; instance.updateLanguage(); delete box.dataset.hitError;
+                }).catch(() => { state='idle'; box.dataset.hitError='true'; });
+            };
+        }
 
         (map.routes || []).forEach(route => {
             // corridor_path 由真实路网按公里宽度缓冲并裁到陆地；缺失时应重建数据，不能补一条彩色描边。
@@ -1359,6 +1418,10 @@
         currentLanguage = language || currentLanguage || 'en';
         window.footprintsRegions?.updateLanguage(currentLanguage);
         instances.forEach(instance => instance.updateLanguage());
+        document.querySelectorAll('.footprints-travel-key').forEach(key => { key.textContent = restrictionLabel(); });
+        document.querySelectorAll('[data-travel-pin]').forEach(pin => {
+            pin.title = pin.ariaLabel = `${nameOf({id:pin.dataset.travelPin})} · ${restrictionLabel()}`;
+        });
         document.querySelectorAll('[data-atlas-title]').forEach(title => {
             const definition = mapDefinition(title.dataset.atlasTitle);
             title.textContent = definition.title[currentLanguage] || definition.title.en;

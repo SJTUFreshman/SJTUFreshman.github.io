@@ -1086,7 +1086,7 @@ def render_life_gallery(content: dict[str, Any]) -> str:
 
 
 def render_footprints(content: dict[str, Any]) -> str:
-    # 这里只生成三张浮雕图的挂载容器；新增城市/线路须按 tools/relief-atlas/ADDING-FOOTPRINTS.md 重新打包 atlas。
+    # 这里只生成足迹浮雕图的挂载容器；新增城市/线路须按 tools/relief-atlas/ADDING-FOOTPRINTS.md 重新打包 atlas。
     hip = star_binding(content, "footprints", "footprints-map")
     return f"""            <section id="footprints" class="portal-content" data-portal-content="footprints" hidden>
                 <div class="maps-list" data-portal-entry="footprints-map" data-star-hip="{esc(hip)}">
@@ -1101,6 +1101,10 @@ def render_footprints(content: dict[str, Any]) -> str:
                     <article class="map-card">
                         <div class="map-card-title" data-key="chart_europe_usa">Europe + United States</div>
                         <div id="euroUsaMap" class="map-box" role="img" aria-label="Europe and United States footprints"></div>
+                    </article>
+                    <article class="map-card">
+                        <div class="map-card-title" data-key="chart_world_atlas">World</div>
+                        <div id="worldMap" class="map-box" role="img" aria-label="Worldwide footprints"></div>
                     </article>
                 </div>
             </section>"""

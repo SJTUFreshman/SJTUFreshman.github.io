@@ -1,11 +1,14 @@
 (function () {
     'use strict';
     const BASE = 'assets/maps/regions/';
-    const VERSION = '20261201-atlas-places';
+    const VERSION = '20261201-world-footprints';
     const cache = new Map();
     let active = null;
     let language = 'en';
     let terrainModule;
+    let worldModule;
+    const worldAtlas = () => worldModule ||= import(`./world-landscape.mjs?v=${VERSION}`).catch(error => { worldModule=null; throw error; });
+    const travelData = () => fetchJSON('assets/maps/relief/travel-details.json');
     const words = {
         en: { atlas: 'THE LIVING ATLAS', close: 'Return to map', loading: 'Unfolding the landscape…', failed: 'This landscape could not be loaded.', retry: 'Try again', places: 'Places to explore', about: 'LAND & CULTURE', source: 'Read more', hint: 'Explore a district or a photograph', borders: 'International boundary', division: 'Cultural boundaries are approximate.', photo: 'Landscape reference', visited: 'On my route', discover: 'Beyond my route', reset: 'Whole region', noPhoto: 'Landscape photograph unavailable', credit: 'Image credit' },
         'zh-CN': { atlas: '山河之间 · 地域图志', close: '返回地图', loading: '正在展开这片山河…', failed: '暂时未能加载这片地形。', retry: '重试', places: '循迹而行', about: '山川与人文', source: '阅读百科', hint: '移至分区或照片，探索当地风景', borders: '国界', division: '图上文化区的边界为近似范围。', photo: '当地景观', visited: '足迹所至', discover: '延伸探索', reset: '整个地区', noPhoto: '景观照片暂不可用', credit: '照片署名' },
@@ -47,7 +50,44 @@
         return element;
     }
     function url(path) { return /^(https?:|assets\/)/.test(path || '') ? path : BASE + path; }
-    function terrainURL(record) { return `${url(record.image)}?v=${VERSION}`; }
+    function terrainURL(record) { return record.image.startsWith('data:') ? record.image : `${url(record.image)}?v=${VERSION}`; }
+    const fieldnotes = () => import(`./atlas-fieldnotes.mjs?v=${VERSION}`);
+    function wikipediaNote(notes, entry, parent) {
+        const block = node('div', 'region-wikipedia');
+        notes.append(block);
+        const lang = language;
+        fieldnotes().then(async module => {
+            const page = await module.wikipedia(module.articleKey(entry), module.articleKey(parent), lang, fetchJSON);
+            if (!page || block.parentNode !== notes) return;
+            block.dataset.wikipedia = page.title;
+            const intro = node('p', 'region-note-description', displayText(page.text));
+            intro.lang = page.edition === 'en' ? 'en' : lang;
+            const label = lang === 'en' ? 'Wikipedia' : lang === 'zh-TW' ? '維基百科' : '维基百科';
+            const source = node('a', 'region-note-source', label + ' · ' + displayText(page.title) + ' ↗');
+            source.href = page.url; source.target = '_blank'; source.rel = 'noopener noreferrer';
+            const credit = node('a', 'region-text-credit', 'CC BY-SA 4.0');
+            credit.href = 'https://creativecommons.org/licenses/by-sa/4.0/'; credit.target = '_blank'; credit.rel = 'noopener noreferrer';
+            block.append(intro, source, credit);
+        }).catch(error => console.warn('Atlas article:', error));
+    }
+    let contextIndex = 0;
+    function neighbourLayer(frames, transform) {
+        const group = svg('g', {class:'region-neighbours','aria-hidden':'true','pointer-events':'none'});
+        if (transform) group.setAttribute('transform',transform);
+        for (const [x,y,width,height,w,h,path] of frames || []) {
+            const id = 'atlas-coast-' + ++contextIndex, frame = svg('svg',{x,y,width,height,viewBox:`0 0 ${w} ${h}`,preserveAspectRatio:'none'});
+            const defs = svg('defs');
+            for (const axis of ['x','y']) {
+                const gradual=svg('linearGradient',{id:id+axis+'-ink',x2:axis==='x'?'100%':'0%',y2:axis==='y'?'100%':'0%'});
+                for (const [offset,opacity] of [['0%',0],['12%',1],['88%',1],['100%',0]]) gradual.append(svg('stop',{offset,'stop-color':'white','stop-opacity':opacity}));
+                const mask=svg('mask',{id:id+axis,maskUnits:'userSpaceOnUse',x:0,y:0,width:w,height:h});
+                mask.append(svg('rect',{width:w,height:h,fill:'url(#'+id+axis+'-ink)'}));defs.append(gradual,mask);
+            }
+            const land=svg('path',{d:path,mask:'url(#'+id+'x)',class:'region-neighbour-land','fill-rule':'evenodd','vector-effect':'non-scaling-stroke'});
+            const coast=svg('g',{mask:'url(#'+id+'y)'});coast.append(land);frame.append(defs,coast);group.append(frame);
+        }
+        return group;
+    }
     function fetchJSON(path) {
         const src = url(path) + '?v=' + VERSION;
         if (!cache.has(src)) cache.set(src, fetch(src).then(response => {
@@ -113,6 +153,7 @@
         container.append(key, explanation);
     }
     async function resolveDetail(options) {
+        if (options.worldId) return (await worldAtlas()).worldRegion(options.worldId, VERSION);
         const index = await fetchJSON('manifest.json');
         const map = options.map.replace('east-asia', 'east_asia').replace('euro-usa', 'europe_usa');
         const ids = [`${map}:${options.view}:${options.region.id}`, `${map}:${options.region.id}`, options.region.id];
@@ -129,6 +170,12 @@
             return { ...item, ...article, title: window.footprintsAtlas?.labelFor(item.content_id || item.id) || article.label || item.title || item.label };
         };
         Object.assign(detail, enrich(detail));
+        const fields = await fieldnotes();
+        await Promise.all([detail, ...(detail.strait ? [detail.strait] : [])].map(v => fields.neighbours(v, fetchJSON)));
+        if (detail.strait) {
+            detail.strait.subregions = detail.strait.subregions.map(enrich);
+            detail.strait.places = detail.strait.places.map(enrich);
+        }
         // Offshore frames can contain another piece of the same unit. Keep
         // every path interactive while showing one entry in the region list.
         const units = new Map();
@@ -139,6 +186,8 @@
         detail.subregions = [...units.values()];
         detail.places = (detail.places || []).map(enrich);
         detail.credits = detail.credits || index.credits || [];
+        const marked = (await travelData()).regions[detail.id];
+        if (marked) detail.restrictedPath = marked === true ? detail.outline : marked;
         detail.settlements = await settlements('regions', detail.id);
         await new Promise((resolve, reject) => {
             const image = new Image();
@@ -159,12 +208,26 @@
         const photo = item?.photo || item?.photos?.[0];
         return typeof photo === 'string' ? { src: photo } : photo;
     }
+    function creditLine(photo) {
+        const text=photoCredit(photo), credit=node('p','region-photo-credit',text);
+        if (photo.source) {
+            const source=node('a','',copy().credit);source.href=photo.source;source.target='_blank';source.rel='noopener noreferrer';
+            credit.append(' · ',source);
+        }
+        if (text.length<=150) return credit;
+        const details=node('details','region-photo-attribution');
+        const heading=local({en:'Photograph credit','zh-CN':'照片署名','zh-TW':'照片署名'});
+        details.append(node('summary','',heading+(photo.license?' · '+photo.license:'')),credit);
+        return details;
+    }
     function photoNode(item, className) {
         const frame = node('div', className);
         const photo = photoOf(item);
         if (photo?.src || photo?.image) {
             const image = node('img');
-            image.src = url(photo.src || photo.image);
+            if (photo.packed) worldAtlas().then(module => module.worldPhoto(photo.packed,VERSION)).then(src => { image.src=src; })
+                .catch(() => { image.src=url(photo.src || photo.image); });
+            else image.src = url(photo.src || photo.image);
             image.alt = local(photo.alt) || titleOf(item);
             image.loading = 'lazy';
             image.decoding = 'async';
@@ -269,8 +332,17 @@
         await load();
     }
     async function initialRecord(options) {
+        if (options.hierarchyId?.startsWith('world:')) return (await worldAtlas()).worldRegion(options.hierarchyId,VERSION);
         if (options.raw === true) return resolveDetail(options);
         const graph = await hierarchyIndex();
+        if (options.map === 'world' && graph.nodes[options.hierarchyId]?.administrativeId) {
+            const unit=graph.nodes[options.hierarchyId];
+            const parent=(unit.parents || []).find(id => graph.nodes[id]?.record);
+            if (parent) {
+                const record=await hierarchyRecord(parent);
+                return {...record,initialUnit:{...unit,id:unit.administrativeId}};
+            }
+        }
         if (options.hierarchyId) return hierarchyRecord(options.hierarchyId);
         const map = options.map.replace('east-asia', 'east_asia').replace('euro-usa', 'europe_usa');
         const entry = graph.entryPoints[`${map}:${options.view}:${options.region?.id}`];
@@ -297,6 +369,26 @@
         const mapHeader = node('div', 'region-landscape-header');
         const routeStatus = node('span', 'region-route-status');
         mapHeader.append(routeStatus, node('span', 'region-north', 'N ↑'));
+        if (record.strait) {
+            const control = node('div','region-extent-switch');
+            const whole = record.fullExtent || record;
+            for (const [close, label] of [[false,{en:'All islands','zh-CN':'全域','zh-TW':'全域'}],[true,{en:'Taiwan Strait','zh-CN':'台湾海峡','zh-TW':'臺灣海峽'}]]) {
+                const choice=node('button','',local(label));choice.type='button';
+                choice.setAttribute('aria-pressed',String(Boolean(record.fullExtent)===close));
+                choice.addEventListener('click',()=>{
+                    if (!close) return renderDetail(whole);
+                    const view=whole.strait;
+                    const subregions=whole.subregions.flatMap(unit=>{
+                        const localUnit=view.subregions.find(g=>unitMatchesId(unit,g.id));
+                        return localUnit?[{...unit,path:localUnit.path,center:localUnit.center}]:[];
+                    });
+                    renderDetail({...whole,...view,subregions,places:view.places,fullExtent:whole,geographic_bounds:null,
+                        settlements:whole.settlements?.strait,strait:view});
+                });
+                control.append(choice);
+            }
+            mapHeader.insertBefore(control,mapHeader.lastChild);
+        }
         const canvas = node('div', 'region-landscape-canvas');
         const map = svg('svg', { viewBox: '0 0 1200 900', class: 'region-landscape-svg', role: 'group', 'aria-label': titleOf(record) });
         const width = record.width || 1200, height = record.height || 900;
@@ -314,6 +406,7 @@
         const left = (1200 - mapWidth) / 2, top = (900 - mapHeight) / 2;
         const project = point => [left + Number(point?.[0] || 0) * fit, top + Number(point?.[1] || 0) * fit];
         const terrain = svg('g', { transform: `translate(${left} ${top}) scale(${fit})` });
+        terrain.append(neighbourLayer(record.context));
         terrain.append(svg('image', { href: terrainURL(record), width, height, class: 'region-terrain-image' }));
         const builtUp = settlementLayer(record.settlements);
         terrain.append(builtUp);
@@ -353,43 +446,9 @@
             const photograph = photoOf(contentEntry) || photoOf(record);
             if (photograph) {
                 notes.append(photoNode({ ...entry, photo: photograph }, 'region-note-photo'));
-                const credit = node('p', 'region-photo-credit');
-                credit.textContent = photoCredit(photograph);
-                if (photograph.source) {
-                    const link = node('a', '', copy().credit);
-                    link.href = photograph.source; link.target = '_blank'; link.rel = 'noopener noreferrer';
-                    credit.append(' · ', link);
-                }
-                notes.append(credit);
+                notes.append(creditLine(photograph));
             }
-            const description = local(contentEntry.description || contentEntry.summary || record.description);
-            if (description) notes.append(node('p', 'region-note-description', description));
-            const cultural = contentEntry.textKind === 'editorial-cultural';
-            const sources = cultural ? contentEntry.textSources || [] : [];
-            const source = (language === 'en' && contentEntry.textSources?.find(value => value.includes('en.wikipedia.org'))) || contentEntry.source || contentEntry.wikipedia;
-            if (source) {
-                const sourceLabel = cultural ? language === 'en' ? 'Cultural sources' : language === 'zh-TW' ? '文化資料來源' : '文化资料来源' : copy().source;
-                const link = node('a', 'region-note-source', `${sourceLabel} ↗`);
-                link.href = typeof source === 'object' ? source.url : source;
-                link.target = '_blank'; link.rel = 'noopener noreferrer'; notes.append(link);
-                if (!cultural && contentEntry.textLicenseUrl) {
-                    const attribution = node('p', 'region-text-credit');
-                    const license = node('a', '', 'Wikipedia · CC BY-SA 4.0');
-                    license.href = contentEntry.textLicenseUrl; license.target = '_blank'; license.rel = 'noopener noreferrer';
-                    attribution.append(license, document.createTextNode(language === 'en' ? ' · adapted excerpt' : language === 'zh-TW' ? ' · 節錄與繁簡轉換' : ' · 节录与繁简转换'));
-                    notes.append(attribution);
-                }
-                if (cultural && sources.length > 1) {
-                    const references = node('p', 'region-text-credit');
-                    sources.filter(value => value !== link.href).forEach((value, index) => {
-                        const reference = node('a', '', `${language === 'en' ? 'Reference' : language === 'zh-TW' ? '資料' : '资料'} ${index + 2}`);
-                        reference.href = value; reference.target = '_blank'; reference.rel = 'noopener noreferrer';
-                        if (references.childNodes.length) references.append(' · ');
-                        references.append(reference);
-                    });
-                    notes.append(references);
-                }
-            }
+            wikipediaNote(notes, entry, record);
         }
         function itemAt(target) {
             const element = target instanceof Element ? target.closest('[data-unit], [data-place]') : null;
@@ -408,6 +467,18 @@
             tabs.append(button);
         }
         tab(null);
+        if (record.strait && !record.fullExtent) {
+            for (const unit of units.filter(u=>['TWN:Dongsha','TWN:Taiping'].some(k=>unitMatchesId(u,k)))) {
+                if (!unit.center) continue;
+                const [px,py]=unit.center;
+                const g=svg('g',{class:'region-offshore-label','data-unit':unit.id,role:'button','aria-label':titleOf(unit)});
+                g.append(svg('line',{x1:px,y1:py,x2:px+30,y2:py-14,'vector-effect':'non-scaling-stroke'}));
+                const text=svg('text',{x:px+36,y:py-12});text.textContent=titleOf(unit);g.append(text);
+                g.addEventListener('pointerenter',()=>choose(unit));g.addEventListener('pointerleave',restoreOnLeave);
+                g.addEventListener('click',()=>exploreUnit(unit,record,choose));markerGroup.append(g);
+                g.setAttribute('transform',`translate(${left} ${top}) scale(${fit})`);
+            }
+        }
         units.forEach(unit => {
             if (!unit.path) { tab(unit); return; }
             const path = svg('path', { d: unit.path, class: 'region-district', 'data-unit': unit.id,
@@ -423,14 +494,7 @@
         });
         (record.borders || []).forEach(border => terrain.append(svg('path', { d: typeof border === 'string' ? border : border.path,
             class: `region-country-border${border.kind === 'disputed' ? ' is-disputed' : ''}`, 'vector-effect': 'non-scaling-stroke' })));
-        if (record.restrictedPath) {
-            const defs = svg('defs'), hatch = svg('pattern', { id: 'region-travel-hatch', width: 9, height: 9,
-                patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(35)' });
-            hatch.append(svg('line', { x1: 0, y1: 0, x2: 0, y2: 9, stroke: '#a24e47', 'stroke-width': 2 }));
-            defs.append(hatch); map.prepend(defs);
-            terrain.append(svg('path', { d: record.restrictedPath, fill: 'url(#region-travel-hatch)', opacity: .55,
-                'pointer-events': 'none', 'fill-rule': 'evenodd', class: 'region-travel-restriction' }));
-        }
+        travelInk(map, terrain, record.restrictedPath, 'region-travel-hatch');
         const visits = svg('g', { class: 'region-visited-cities' });
         (record.settlements?.visitedCities || []).forEach(city => {
             const [cx, cy] = project(city.point);
@@ -565,6 +629,33 @@
         const trigger = [...session.content.querySelectorAll('.region-district-tabs button')].find(button => button.dataset.unit === previous.unitId);
         (trigger || session.close).focus({ preventScroll: true });
     }
+    async function administrativeRecord(unit) {
+            const index = await fetchJSON('assets/maps/administrative/manifest.json');
+            const entry = index.units[unit.id];
+            if (unit.worldKey && !entry) return (await worldAtlas()).worldAdministrative(unit.worldKey,VERSION);
+            if (!entry) throw new Error(`Administrative landscape missing: ${unit.id}`);
+            const detail = await fetchJSON(entry.file || entry);
+            const article = await fetchJSON(detail.content_file);
+            const entries = article.entries || Object.fromEntries([article, ...(article.places || [])].map(item => [item.id, item]));
+            const enrich = item => ({ ...item, ...(entries[item.id] || {}), title: entries[item.id]?.label || item.title || item.label });
+            const result = { ...detail, ...enrich(entries[unit.id] || article), id: detail.id, views: detail.views,
+                urbanFocus: article.urbanFocus || entries[unit.id]?.urbanFocus || detail.urbanFocus,
+                credits: detail.credits || index.credits || [] };
+            const fields = await fieldnotes();
+            await Promise.all(Object.values(result.views).map(v => fields.neighbours(v, fetchJSON)));
+            result.settlements = await settlements('administrative', detail.id);
+            const marked = (await travelData()).administrative[unit.id];
+            for (const [key,view] of Object.entries(result.views)) {
+                const mask=marked === true ? true : marked?.[key];
+                if(mask){ view.restrictedPath = mask === true ? view.outline : mask; view.fullyRestricted = mask === true; }
+            }
+            Object.values(result.views).forEach(view => { view.places = (view.places || []).map(enrich); });
+            await Promise.all(Object.values(result.views).map(view => new Promise((resolve, reject) => {
+                const img = new Image(); img.onload = () => img.decode().then(resolve, reject);
+                img.onerror = reject; img.src = terrainURL(view);
+            })));
+            return result;
+    }
     async function openAdministrative(unit, parent) {
         const session = active;
         if (!session) return;
@@ -579,22 +670,7 @@
         session.content.scrollTop = 0;
         session.close.focus({ preventScroll: true });
         try {
-            const index = await fetchJSON('assets/maps/administrative/manifest.json');
-            const entry = index.units[unit.id];
-            if (!entry) throw new Error(`Administrative landscape missing: ${unit.id}`);
-            const detail = await fetchJSON(entry.file || entry);
-            const article = await fetchJSON(detail.content_file);
-            const entries = article.entries || Object.fromEntries([article, ...(article.places || [])].map(item => [item.id, item]));
-            const enrich = item => ({ ...item, ...(entries[item.id] || {}), title: entries[item.id]?.label || item.title || item.label });
-            const result = { ...detail, ...enrich(entries[unit.id] || article), id: detail.id, views: detail.views,
-                urbanFocus: article.urbanFocus || entries[unit.id]?.urbanFocus || detail.urbanFocus,
-                credits: detail.credits || index.credits || [] };
-            result.settlements = await settlements('administrative', detail.id);
-            Object.values(result.views).forEach(view => { view.places = (view.places || []).map(enrich); });
-            await Promise.all(Object.values(result.views).map(view => new Promise((resolve, reject) => {
-                const img = new Image(); img.onload = () => img.decode().then(resolve, reject);
-                img.onerror = reject; img.src = terrainURL(view);
-            })));
+            const result = await administrativeRecord(unit);
             if (active !== session || session.request !== request || !session.dialog.open) return;
             session.administrative = result;
             renderAdministrative(result);
@@ -618,6 +694,14 @@
         session.content.scrollTop = 0;
         const trigger = [...session.content.querySelectorAll('.region-district-tabs button')].find(button => button.dataset.unit === id);
         (trigger || session.close).focus({ preventScroll: true });
+    }
+    function travelInk(map, group, path, id, transform) {
+        if (!path) return;
+        const defs=svg('defs'), pattern=svg('pattern',{id,width:10,height:10,patternUnits:'userSpaceOnUse',patternTransform:'rotate(35)'});
+        pattern.append(svg('rect',{width:10,height:10,fill:'#ae57421c'}),svg('line',{x1:0,y1:0,x2:0,y2:10,stroke:'#a44c40','stroke-width':2.3}));
+        defs.append(pattern); map.prepend(defs);
+        group.append(svg('path',{d:path,fill:`url(#${id})`,opacity:.84,...(transform?{transform}:{}),
+            'pointer-events':'none','fill-rule':'evenodd',class:'region-travel-restriction'}));
     }
     function renderAdministrative(record) {
         const session = active;
@@ -650,24 +734,9 @@
             if (photoOf(item)) {
                 notes.append(photoNode(item, 'region-note-photo'));
                 const photo = photoOf(item);
-                const credit = node('p', 'region-photo-credit', photoCredit(photo));
-                if (photo.source) {
-                    const link = node('a', '', copy().credit); link.href = photo.source; link.target = '_blank'; link.rel = 'noopener noreferrer';
-                    credit.append(' · ', link);
-                }
-                notes.append(credit);
+                notes.append(creditLine(photo));
             }
-            notes.append(node('p', 'region-note-description', local(item.description || item.summary)));
-            const source = (language === 'en' && item.textSources?.find(value => value.includes('en.wikipedia.org'))) || item.source || item.wikipedia;
-            if (source) {
-                const sourceLabel = item.textKind === 'editorial-locality' ? local({ en: 'Image sources', 'zh-CN': '影像资料', 'zh-TW': '影像資料' }) : copy().source;
-                const link = node('a', 'region-note-source', `${sourceLabel} ↗`);
-                link.href = typeof source === 'object' ? source.url : source; link.target = '_blank'; link.rel = 'noopener noreferrer'; notes.append(link);
-            }
-            if (item.textLicenseUrl) {
-                const credit = node('a', 'region-text-credit', 'Wikipedia · CC BY-SA 4.0');
-                credit.href = item.textLicenseUrl; credit.target = '_blank'; credit.rel = 'noopener noreferrer'; notes.append(credit);
-            }
+            wikipediaNote(notes, item, record);
             content.querySelectorAll('[data-admin-place]').forEach(element => {
                 const chosen = element.dataset.adminPlace === place?.id;
                 element.classList.toggle('is-active', chosen);
@@ -697,9 +766,11 @@
             const w = view.width || 1280, h = view.height || 1000;
             const scale = Math.min(900 / w, 650 / h), x = (1000 - w * scale) / 2, y = 24 + (650 - h * scale) / 2;
             const point = p => [x + p[0] * scale, y + p[1] * scale];
+            map.append(neighbourLayer(view.context, `translate(${x} ${y}) scale(${scale})`));
             map.append(svg('image', { href: terrainURL(view), x, y, width: w * scale, height: h * scale, class: 'region-terrain-image' }));
             const builtUp = settlementLayer(settlement, `translate(${x} ${y}) scale(${scale})`);
             map.append(builtUp);
+            travelInk(map,map,view.restrictedPath,'admin-travel-'+key,`translate(${x} ${y}) scale(${scale})`);
             (view.inset_frames || []).forEach((frame, index) => {
                 const [fx, fy] = point([frame.x, frame.y]);
                 map.append(svg('rect', { x: fx, y: fy, width: frame.width * scale, height: frame.height * scale, class: 'region-inset-frame' }));
@@ -790,8 +861,10 @@
                         const module = await terrainModule;
                         if (retired || token !== generation || !target.isConnected) return;
                         showCards(allPlaces.filter(place => part.points?.[place.id]).slice(0, 2));
-                        const model = await module.mountTerrain(target, `${part.file}?v=${VERSION}`, {
+                        const model = await module.mountTerrain(target, part.bytes instanceof ArrayBuffer ? part.bytes : `${part.file}?v=${VERSION}`, {
                             settlements: { ...(settlement.meshOverlays?.[part.file] || (part.file === view.mesh.file ? settlement : {})),
+                                context:part.file === view.mesh.file ? view.context : null,
+                                travelPath: part.file === view.mesh.file ? view.restrictedPath : view.fullyRestricted ? true : null,
                                 width: settlement.meshOverlays?.[part.file]?.width || w, height: settlement.meshOverlays?.[part.file]?.height || h,
                                 bounds: part.pixel_bounds, visible: showBuiltUp },
                             onProject(project) {
@@ -886,7 +959,9 @@
         dialog.addEventListener('close', () => {
             disposeModels(session);
             dialog.remove(); if (active === session) active = null;
-            if (options.trigger?.isConnected) options.trigger.focus({ preventScroll: true });
+            // close is delivered after the browser restores focus. A visitor
+            // can already have moved to the next country with a key or tap.
+            if (options.trigger?.isConnected && document.activeElement === document.body) options.trigger.focus({ preventScroll: true });
         }, { once: true });
         document.body.append(dialog); dialog.showModal(); close.focus();
         async function load() {
@@ -894,7 +969,10 @@
             content.setAttribute('aria-busy', 'true');
             try {
                 const record = await initialRecord(options);
-                if (active === session && dialog.open) renderRecord(record);
+                if (active === session && dialog.open) {
+                    renderRecord(record);
+                    if (record.initialUnit) await openAdministrative(record.initialUnit,record);
+                }
             } catch (error) {
                 if (active !== session) return;
                 const retry = node('button', 'region-load-retry', copy().retry);

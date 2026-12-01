@@ -1,8 +1,12 @@
 // Demand-loaded real DEM mesh viewer. No framework, texture, or animation loop.
-export async function mountTerrain(canvas, meshURL, { onProject = () => {}, onError = () => {}, settlements = null } = {}) {
-    const response = await fetch(meshURL);
+async function loadMesh(source) {
+    if (source instanceof ArrayBuffer) return source;
+    const response = await fetch(source);
     if (!response.ok) throw new Error(`Terrain mesh HTTP ${response.status}`);
-    const bytes = await response.arrayBuffer();
+    return response.arrayBuffer();
+}
+export async function mountTerrain(canvas, meshURL, { onProject = () => {}, onError = () => {}, settlements = null } = {}) {
+    const bytes = await loadMesh(meshURL);
     const header = new DataView(bytes);
     if (header.getUint32(0, true) !== 0x314d5441) throw new Error('Invalid terrain mesh'); // ATM1
     const vertices = header.getUint32(4, true), indices = header.getUint32(8, true);
@@ -39,13 +43,23 @@ export async function mountTerrain(canvas, meshURL, { onProject = () => {}, onEr
         }`);
     const fragment = compile(gl.FRAGMENT_SHADER, `
         precision mediump float; varying vec3 litNormal; varying vec2 settlementUV; varying float surfaceNormal;
-        uniform sampler2D settlementMask; uniform float showSettlements;
+        uniform sampler2D settlementMask; uniform float showSettlements; uniform float contextPass;
         void main() {
+            if (contextPass > 0.5) {
+                float coverage = texture2D(settlementMask,settlementUV).b;
+                vec2 edge = min(settlementUV, 1.0-settlementUV);
+                float alpha = coverage * smoothstep(0.0,0.12,min(edge.x,edge.y));
+                if (alpha < 0.012) discard;
+                gl_FragColor = vec4(vec3(0.997,0.994,0.982),alpha); return;
+            }
             vec3 n = normalize(litNormal);
             float light = 0.64 + 0.36 * max(dot(n, normalize(vec3(-0.45, 0.65, 1.0))), 0.0);
             float inside = step(0.0, settlementUV.x) * step(settlementUV.x, 1.0) * step(0.0, settlementUV.y) * step(settlementUV.y, 1.0);
-            float built = texture2D(settlementMask, settlementUV).a * showSettlements * inside * step(0.15, surfaceNormal);
+            vec2 mapped = texture2D(settlementMask, settlementUV).rg * inside * step(0.15, surfaceNormal);
+            float built = mapped.r * showSettlements;
             vec3 paper = mix(vec3(0.9333, 0.9176, 0.8784), vec3(0.72, 0.48, 0.35), built * 0.32);
+            float stripes = smoothstep(0.69, 0.77, fract((gl_FragCoord.x + gl_FragCoord.y) / 10.0));
+            paper = mix(paper, vec3(0.67,0.27,0.20), mapped.g * (0.07 + stripes * 0.67));
             gl_FragColor = vec4(paper * light, 1.0);
         }`);
     gl.attachShader(program, vertex); gl.attachShader(program, fragment); gl.linkProgram(program);
@@ -60,7 +74,16 @@ export async function mountTerrain(canvas, meshURL, { onProject = () => {}, onEr
         const location = gl.getAttribLocation(program, name);
         gl.enableVertexAttribArray(location); gl.vertexAttribPointer(location, 3, gl.FLOAT, false, 0, 0);
     }
-    attribute('position', positions); attribute('normal', normals);
+    const hasContext = settlements?.context?.length && settlements.bounds;
+    if (hasContext) {
+        const [x0,y0,x1,y1] = settlements.bounds, span = Math.max(x1-x0,y1-y0)/2;
+        const east=(settlements.width-(x0+x1)/2)/span, west=-(x0+x1)/2/span;
+        const north=(y0+y1)/2/span, south=(north*span-settlements.height)/span;
+        const extended = new Float32Array(positions.length+18), normal = new Float32Array(normals.length+18);
+        extended.set(positions); normal.set(normals);
+        extended.set([west,north,-.022,west,south,-.022,east,south,-.022,west,north,-.022,east,south,-.022,east,north,-.022],positions.length);
+        attribute('position',extended); attribute('normal',normal);
+    } else { attribute('position',positions); attribute('normal',normals); }
     const elements = gl.createBuffer(); buffers.push(elements); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elements);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, triangles, gl.STATIC_DRAW);
     const rotationLocation = gl.getUniformLocation(program, 'rotation');
@@ -68,12 +91,25 @@ export async function mountTerrain(canvas, meshURL, { onProject = () => {}, onEr
     const centerLocation = gl.getUniformLocation(program, 'center');
     const depthLocation = gl.getUniformLocation(program, 'depthScale');
     const settlementLocation = gl.getUniformLocation(program, 'showSettlements');
+    const contextLocation = gl.getUniformLocation(program,'contextPass');
     const mask = document.createElement('canvas'); mask.width = mask.height = 1024;
     const paint = mask.getContext('2d');
-    if (settlements?.paths?.length && settlements.bounds) {
+    if (settlements?.bounds) {
         paint.scale(mask.width / settlements.width, mask.height / settlements.height);
-        paint.fillStyle = '#fff';
-        settlements.paths.forEach(path => paint.fill(new Path2D(typeof path === 'string' ? path : path.path), 'evenodd'));
+        paint.fillStyle = '#f00';
+        (settlements.paths || []).forEach(path => paint.fill(new Path2D(typeof path === 'string' ? path : path.path), 'evenodd'));
+        if (settlements.travelPath) {
+            paint.globalCompositeOperation = 'lighter'; paint.fillStyle = '#0f0';
+            if (settlements.travelPath === true) paint.fillRect(0,0,settlements.width,settlements.height);
+            else paint.fill(new Path2D(settlements.travelPath), 'evenodd');
+        }
+        if (hasContext) {
+            paint.globalCompositeOperation='lighter';paint.fillStyle='#00f';
+            for (const [x,y,width,height,w,h,path] of settlements.context) {
+                paint.save();paint.translate(x,y);paint.scale(width/w,height/h);
+                paint.fill(new Path2D(path),'evenodd');paint.restore();
+            }
+        }
         const [x0, y0, x1, y1] = settlements.bounds, halfSpan = Math.max(x1 - x0, y1 - y0) / 2;
         gl.uniform4f(gl.getUniformLocation(program, 'settlementTransform'), halfSpan / settlements.width,
             -halfSpan / settlements.height, (x0 + x1) / 2 / settlements.width, (y0 + y1) / 2 / settlements.height);
@@ -112,6 +148,11 @@ export async function mountTerrain(canvas, meshURL, { onProject = () => {}, onEr
         gl.uniformMatrix3fv(rotationLocation, false, rotation); gl.uniform2f(scaleLocation, sx, sy);
         gl.uniform3fv(centerLocation, center); gl.uniform1f(depthLocation, 1 / Math.max(1, max[2] - min[2]));
         gl.uniform1f(settlementLocation, showSettlements ? 1 : 0);
+        if (hasContext) {
+            gl.uniform1f(contextLocation,1);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+            gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,vertices,6);gl.depthMask(true);gl.disable(gl.BLEND);
+            gl.uniform1f(contextLocation,0);
+        }
         gl.drawElements(gl.TRIANGLES, indices, gl.UNSIGNED_SHORT, 0);
         canvas.dataset.rendered = 'true';
         canvas.dataset.rotation = `${yaw.toFixed(4)},${pitch.toFixed(4)},${zoom.toFixed(3)}`;

@@ -64,6 +64,10 @@ NOM_SOURCE = REPO_ROOT / ".render-work" / "NomNaTong-Regular.ttf"
 NOM_OUTPUT = REPO_ROOT / "fonts" / "nom-atlas-subset.woff2"
 NOM_URL = "https://github.com/nomfoundation/font/releases/download/v5.20/NomNaTong-Regular.ttf"
 NOM_SHA256 = "67a1a68a85566275bbbf72b3501714bbe24628e74f1762ea812a5bd3a8d606e1"
+PLAN_SOURCE = REPO_ROOT / ".render-work" / "PlangothicP1-Regular.ttf"
+PLAN_OUTPUT = REPO_ROOT / "fonts" / "atlas-rare-han.woff2"
+PLAN_URL = "https://github.com/Losketch/Plangothic-Project/releases/download/V2.9.5795/PlangothicP1-Regular.ttf"
+PLAN_SHA256 = "322a96735fd2ee13bb58337e338d891eda3c3a8231f866222e684c9a4b1b5833"
 DEFAULT_PAGES = (REPO_ROOT / "index.html", REPO_ROOT / "life.html", REPO_ROOT / "observatory.html")
 
 LIFE_PAGE = REPO_ROOT / 'life.html'
@@ -78,6 +82,8 @@ LIFE_DATA_ROOTS = (
     REPO_ROOT / 'assets' / 'maps' / 'administrative',
     REPO_ROOT / 'assets' / 'maps' / 'settlements',
     REPO_ROOT / 'assets' / 'maps' / 'hierarchy',
+    REPO_ROOT / 'assets' / 'maps' / 'encyclopedia',
+    REPO_ROOT / 'assets' / 'maps' / 'world-atlas',
 )
 
 # Space is needed even if a future page happens to contain no literal spaces.
@@ -469,7 +475,11 @@ def main() -> int:
             subprocess.run(["curl.exe" if os.name == "nt" else "curl", "--fail", "--location", "--retry", "2", "--output", str(NOM_SOURCE), NOM_URL], check=True)
         if sha256(NOM_SOURCE) != NOM_SHA256:
             raise SystemExit("The Nôm source checksum does not match release v5.20.")
-        build_subset(NOM_SOURCE, NOM_OUTPUT, pages, args.brotli_quality, cjk_only=True, codepoints={0x23DF7,0x24176})
+        build_subset(NOM_SOURCE, NOM_OUTPUT, pages, args.brotli_quality, cjk_only=True, codepoints={0x22102,0x23DF7,0x24176,0x3171E})
+        if not PLAN_SOURCE.is_file():
+            subprocess.run(["curl.exe" if os.name=="nt" else "curl","--fail","--location","--retry","2","--output",str(PLAN_SOURCE),PLAN_URL],check=True)
+        if sha256(PLAN_SOURCE)!=PLAN_SHA256:raise SystemExit("Plangothic source checksum mismatch.")
+        build_subset(PLAN_SOURCE,PLAN_OUTPUT,pages,args.brotli_quality,cjk_only=True,family_name="Atlas Rare Han",codepoints={0x2AE29})
         update_site_font_versions()
         validate_coverage(pages, requested)
         if not args.pages:
@@ -481,7 +491,7 @@ def update_site_font_versions() -> None:
     """Invalidate cached fonts whenever a newly added map name adds glyphs."""
     path = REPO_ROOT / 'assets/life/styles/01-foundation-sky.css'
     text = path.read_text(encoding='utf-8')
-    for output in (DEFAULT_OUTPUT, WENKAI_OUTPUT, LANMI_OUTPUT):
+    for output in (DEFAULT_OUTPUT, WENKAI_OUTPUT, LANMI_OUTPUT, NOM_OUTPUT, PLAN_OUTPUT):
         pattern = r'(' + re.escape(output.name) + r'\?v=)[^\x27\")\s]+'
         text, count = re.subn(pattern, lambda match: match[1] + sha256(output)[:12], text)
         if count != 1:
@@ -596,8 +606,9 @@ def validate_coverage(pages: list[Path], codepoints: set[int] | None = None) -> 
         if blank:
             raise SystemExit(f"WenKai contains {len(blank)} blank CJK mappings; rebuild the font subsets.")
         fallback = set(font.getBestCmap())
-    with TTFont(NOM_OUTPUT) as font:
-        fallback.update(set(font.getBestCmap()) - blank_cjk_codepoints(font, requested))
+    for font_file in (NOM_OUTPUT,PLAN_OUTPUT):
+        with TTFont(font_file) as font:
+            fallback.update(set(font.getBestCmap()) - blank_cjk_codepoints(font, requested))
     for label, path in (("Body", DEFAULT_OUTPUT), ("UI", LANMI_OUTPUT)):
         with TTFont(path) as font:
             blank = blank_cjk_codepoints(font, requested)

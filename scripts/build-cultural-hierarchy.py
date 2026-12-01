@@ -177,7 +177,7 @@ def build():
         if a:n['administrativeId']=ident
         return nid
     peopleRows=[
-      ('han','Han','汉地'),('mongolic','Mongolia','蒙古'),('tibetan','Tibet','西藏'),('turkic','Turkic regions','突厥语地区'),
+      ('han','Han','汉地'),('mongolic','Mongolia','蒙古'),('tibetan','Tibet','西藏'),('turkic','Xinjiang','新疆'),
       ('hmong-mien','Hmong–Mien communities','苗瑶诸族群'),('tai-kadai','Tai–Kadai communities','壮侗语族诸族群'),('yi','Yi and related highland communities','彝族及相关高地社区'),('tungusic','Manchu and other Tungusic communities','满族及其他通古斯族群'),('hui','Hui communities','回族社区'),('taiwan-indigenous','Indigenous peoples of Taiwan','台湾原住民族'),
       ('japanese','Japanese communities','日本族群与地方传统'),('ainu','Ainu people','阿伊努族'),('ryukyuan','Ryukyuan communities','琉球诸社区'),('korean','Korean communities','朝鲜民族'),('vietnamese','Vietnamese and neighbouring communities','越南诸族群'),('lao','Lao and neighbouring communities','老挝诸族群'),('philippine','Peoples of the Philippine islands','菲律宾群岛诸族群'),('singapore','Singapore’s plural communities','新加坡多元族群'),
       ('german','German-speaking communities','德语族群'),('french','French-speaking and regional communities','法语及相关地域族群'),('dutch','Dutch and Frisian communities','荷兰与弗里斯兰族群'),('english','English communities','英格兰族群'),('scots','Scots and Scottish Gaelic communities','苏格兰与盖尔社区'),('welsh','Welsh communities','威尔士族群'),('irish','Irish communities','爱尔兰族群'),('scandinavian','Scandinavian communities','斯堪的纳维亚诸族群'),('sami','Sámi communities','萨米族群'),('finnic','Finnic communities','芬兰语支诸族群'),('baltic','Baltic communities','波罗的诸族群'),('east-slavic','East Slavic communities','东斯拉夫诸族群'),('west-slavic','West Slavic communities','西斯拉夫诸族群'),('south-slavic','South Slavic communities','南斯拉夫诸族群'),('albanian','Albanian communities','阿尔巴尼亚族群'),('greek','Greek communities','希腊族群'),('hungarian','Hungarian communities','匈牙利族群'),('italian','Italian and regional communities','意大利及地方族群'),('iberian','Iberian peoples','伊比利亚诸族群'),('romanian','Romanian-speaking communities','罗马尼亚语族群'),('inuit','Inuit and other northern communities','因纽特及北方诸社区'),('canadian','Canada’s Indigenous and settler communities','加拿大原住民与移民社区'),
@@ -202,7 +202,7 @@ def build():
             for ident in members:
                 special={'map':'hierarchy','view':'administrative','region':{'id':ident}} if ident in ['RU-BU','RU-KL'] else None
                 connect(n['id'],admin(ident,special))
-    connect('people:turkic','culture:tuva')
+    connect('people:mongolic','culture:tuva')
     nodes['people:mongolic']['related']=['culture:tuva']
     nodes['culture:tuva']['related']=['people:mongolic']
     for key in ['bhutan','sikkim','nepal-himalaya']:

@@ -157,8 +157,9 @@ def inventory():
             units[identifier] = item
     # Cultural guides deliberately list these islands separately. A county/city
     # administrative whole view must also retain its actual-administered islands.
-    for identifier,children in {'TW-KIN':['TWN:Wuqiu'],'TW-KHH':['TWN:Dongsha','TWN:Taiping']}.items():
+    for identifier,children in {'TW-KIN':['TWN:Wuqiu']}.items():
         units[identifier]['inset_units']=[units[child] for child in children]
+    units['TW-KHH']['geometry']=unary_union([units[k]['geometry'] for k in ('TW-KHH','TWN:Dongsha','TWN:Taiping')])
     sansha_source=ARCHIVE/'sansha-controlled-land.geojson'
     if sansha_source.exists():
         features=read(sansha_source)['features']

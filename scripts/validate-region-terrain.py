@@ -51,8 +51,11 @@ assert 'TW-LIE' in members('CHN:min-east')
 assert 'TWN:Wuqiu' in members('CHN:puxian')
 for ident in ('CHN:mongolian-steppe','CHN:qingzang'):
     assert detail(ident)['borders'],ident
-frames=detail('CHN:taiwan')['inset_frames']
-assert {f['id'] for f in frames}=={'TWN:Dongsha','TWN:Taiping'}
+taiwan=detail('CHN:taiwan')
+assert not taiwan['inset_frames']
+assert taiwan['strait']['height']==taiwan['height'] and taiwan['strait']['extent_m']!=taiwan['extent_m']
+south={s['id']:s['center'] for s in taiwan['subregions']}
+assert south['TWN:Taiping'][1]>south['TWN:Dongsha'][1]>south['TW-KHH'][1]
 units=read(OUT/'units.json')['units']
 assert units['TW-ILA']['bounds'][2]<123, 'Actual-control view must omit the Senkaku/Diaoyu claim'
 assert units['TW-KIN']['bounds'][0]<118.16 and units['TW-KIN']['bounds'][1]<24.17, 'Missing Dadan/Erdan or Dongding'

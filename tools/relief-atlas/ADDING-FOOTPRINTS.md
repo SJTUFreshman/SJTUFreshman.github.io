@@ -211,3 +211,32 @@ node scripts/validate-star-map.cjs --serve footprints
 若新地点只更新了名单却没亮，先检查是否重新打包；若路线仍旧，检查铁路刷新参数及实际途经站；若本地正确而网页旧，检查部署目录、生产域名以及资源版本。页面不实时查询路由服务。
 
 提交并推送后，按 `docs/cloudflare-pages.md` 构建、发布并核对正式域名。Git push 本身不会更新 Cloudflare 网站。
+## 世界图和个人旅行标记
+
+世界图与三张区域图共用足迹名单和地域详情。世界底图使用 Equal Earth 投影，地形来自 NOAA ETOPO 2022。原有文化区可从全球视图直接进入。其余地域按 Natural Earth 的国家、属地和一级行政区展开，巴西等地另有具名地理分区。越南、老挝、北韩沿用东亚图的行政边界。加沙地带和约旦河西岸使用分开的入口，省界来自 OCHA 的巴勒斯坦共同业务数据集。[Natural Earth](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/) · [NOAA ETOPO](https://www.ncei.noaa.gov/products/etopo-global-relief-model) · [OCHA](https://data.humdata.org/dataset/cod-ab-pse)
+
+标记名单在 `scripts/atlas_travel.py`。底图遮罩与鼠标命中轮廓分开，缩放和切换视图时继续显示；跨境文化区只给名单内的土地加斜线。足迹页的图例说明这是个人旅行标记。
+
+在仓库根目录重建世界资料时，按以下顺序运行。需要 NumPy、SciPy、Shapely、pyproj、rasterio、GeoPandas、pyogrio、Pillow、requests 和 OpenCC。首次运行会下载原始高程及公开数据到 `.render-work/world-sources/`。国家资料、分区几何、可旋转地形的采样网格、照片和署名发布在 `assets/maps/world-atlas/`。每个国家按需载入。
+
+```sh
+python scripts/build-world-articles.py
+python scripts/build-world-landscapes.py
+python scripts/build-world-landscapes.py --content
+python scripts/build-world-photographs.py
+python scripts/build-world-atlas.py
+python scripts/build-atlas-travel-details.py
+python scripts/build-atlas-neighbours.py
+python scripts/build-atlas-wikipedia.py
+python scripts/build-edukai-subset.py
+python scripts/validate-world-geography.py
+python scripts/validate-atlas-shorelines.py
+node scripts/validate-world-atlas.cjs
+node scripts/validate-atlas-fieldnotes.cjs
+```
+
+主城区优先定位区内实际聚落。建成区来自欧盟 JRC 的 GHSL 2020。缺少已收录聚落的无人区显示局部地形。世界遗产坐标、地方百科和照片保留各自来源；每张收录的 Commons 照片附原文件、作者与许可。[GHSL](https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php) · [GeoNames](https://www.geonames.org/) · [UNESCO](https://data.unesco.org/explore/dataset/whc001/)
+
+地区、城市和景点的说明摘自中英文维基百科。文化区的同名及相近词条在 `scripts/atlas_wikipedia_topics.py` 维护。出版时把摘录、繁简转换和对应词条归档到 `assets/maps/encyclopedia/`，正文旁的链接可查看原文和修订历史。地形来源与摄影署名分别保存。[维基百科许可](https://creativecommons.org/licenses/by-sa/4.0/)
+
+越南境外岛礁的陆地数据保存在 `tools/relief-atlas/regions/vietnam-administered-islands.geojson`。更新时用 `python scripts/build-vietnam-island-shorelines.py` 重取海岸线，核实管理情况后重烤越南、中部和有关省市。台湾全域与海峡两个比例由 `python scripts/build-taiwan-strait-plates.py` 生成。更新地形后重建聚落层和邻近陆地。邻近陆地使用原图幅投影，淡出的位置由画幅决定。[越南岛礁资料](https://amti.csis.org/island-tracker/vietnam/) · [OpenStreetMap](https://www.openstreetmap.org/copyright) · [国土测绘中心](https://maps.nlsc.gov.tw/pro/download.jsp)
