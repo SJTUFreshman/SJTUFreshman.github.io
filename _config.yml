@@ -1,0 +1,3 @@
+# The atlas is served from assets/maps. Its reproducible baking sources stay in Git.
+exclude:
+  - tools/relief-atlas
