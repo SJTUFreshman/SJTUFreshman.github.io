@@ -4,7 +4,7 @@
     // 维护指南：tools/relief-atlas/ADDING-FOOTPRINTS.md；这里是显示层，不是到访/行程数据的编辑入口。
     // 新城市改 site_content.json 的 visited_china；新路线改 scripts/prepare-footprint-routes.py 再生成、打包。
     // 城市或路线重新打包后，同步修改此版本、life.html 中脚本的 atlas= 及全部 Life 资源的共享 v=。
-    const ATLAS_VERSION = '20261202-local-travel-3';
+    const ATLAS_VERSION = '20261202-map-outlines';
     const ATLAS_URL = `assets/maps/relief/atlas-preview.json?v=${ATLAS_VERSION}`;
     const MAP_DEFINITIONS = [
         {
@@ -139,37 +139,13 @@
         module.show(codes, currentLanguage, trigger, ATLAS_VERSION);
     }
 
-    function addTravelOverlay(stage, map, definition) {
+    function addTravelOverlay(stage, map) {
         if (!map.travel_mask) return;
         const overlay = document.createElement('div');
         overlay.className = 'footprints-travel-overlay';
         overlay.setAttribute('aria-hidden', 'true');
         overlay.style.maskImage = `url("${imageUrl(map.travel_mask)}")`;
         stage.append(overlay);
-        // A fixed-size locator keeps subpixel islands and enclaves visible at card scale.
-        for (const point of Object.values(map.travel_points || {})) {
-            const dot = document.createElement('i');
-            dot.className = 'footprints-travel-locator';
-            dot.setAttribute('aria-hidden', 'true');
-            dot.style.left = `${100 * point[0] / map.width}%`;
-            dot.style.top = `${100 * point[1] / map.height}%`;
-            stage.append(dot);
-        }
-        if (!map.gaza_point) return;
-        // At world scale the coastal strip is smaller than a tap. Its offshore
-        // symbol points to the true location and leaves the West Bank selectable.
-        const button = document.createElement('button');
-        button.type = 'button'; button.className = 'footprints-travel-pin';
-        button.dataset.travelPin = 'gaza';
-        button.style.left = `${map.gaza_point[0] / map.width * 100}%`;
-        button.style.top = `${map.gaza_point[1] / map.height * 100}%`;
-        button.setAttribute('aria-haspopup','dialog');
-        const item = { id: 'gaza', root: 'world:gaza', restricted: 'closed' };
-        button.title = button.ariaLabel = `${nameOf(item)} · ${restrictionLabel()}`;
-        button.addEventListener('click', event => {
-            event.stopPropagation(); openRegion(definition, item, 'overview', button);
-        });
-        stage.append(button);
     }
 
     function mainMapClip(defs, map, id) {
@@ -606,7 +582,7 @@
         retry.type = 'button';
         retry.hidden = true;
         stage.append(image);
-        addTravelOverlay(stage, map, definition);
+        addTravelOverlay(stage, map);
         const insetTitles = (map.insets || []).map(inset => {
             const title = document.createElement('span');
             title.className = 'footprints-preview-inset-title';
@@ -886,7 +862,7 @@
         culturalLayer.append(culturalFillGroup, culturalRegionGroup);
         svg.append(defs, detailLayer, overviewLayer, culturalLayer, insetLayer);
         stage.append(terrain, svg);
-        addTravelOverlay(stage, map, definition);
+        addTravelOverlay(stage, map);
         viewport.append(stage);
         const retry = document.createElement('button');
         retry.className = 'footprints-map-retry';
@@ -1442,9 +1418,6 @@
         window.footprintsRegions?.updateLanguage(currentLanguage);
         instances.forEach(instance => instance.updateLanguage());
         document.querySelectorAll('.footprints-map-attribution .footprints-travel-key').forEach(key => { key.textContent = travelKeyLabel(); });
-        document.querySelectorAll('[data-travel-pin]').forEach(pin => {
-            pin.title = pin.ariaLabel = `${nameOf({id:pin.dataset.travelPin})} · ${restrictionLabel()}`;
-        });
         document.querySelectorAll('[data-atlas-title]').forEach(title => {
             const definition = mapDefinition(title.dataset.atlasTitle);
             title.textContent = definition.title[currentLanguage] || definition.title.en;

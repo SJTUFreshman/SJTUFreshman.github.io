@@ -22,14 +22,6 @@
     mask-size: 100% 100%; mask-repeat: no-repeat;
     background: repeating-linear-gradient(135deg, #a34034b8 0 1.3px, #a7483c16 1.3px 6px);
 }
-.footprints-travel-pin {
-    position: absolute; z-index: 3; width: 20px; height: 20px; padding: 3px;
-    transform: translate(-100%, -50%) translateX(-7px); border: 3px solid #fff9ef; border-radius: 50%;
-    outline: 1px solid #9d574a; cursor: pointer; box-shadow: 0 1px 4px #493a2833;
-    background: repeating-linear-gradient(135deg,#a34034 0 1.3px,#f5e2d4 1.3px 4px);
-}
-.footprints-travel-pin::after { content: ''; position: absolute; top: 50%; left: calc(100% + 3px); width: 7px; border-top: 1px solid #934337; }
-.footprints-travel-pin:focus-visible { outline: 2px solid #592d28; outline-offset: 2px; }
 .footprints-preview-hits:has([data-region-id='peninsula:korea-north']:is(:hover, :focus-visible)) [data-region-id='peninsula:korea'],
 .footprints-map-svg:has([data-region-id='peninsula:korea-north'].is-active) [data-region-id='peninsula:korea'] .footprints-city-hit {
     fill: #e1bc6e24; stroke: #314f51;
@@ -42,7 +34,6 @@ button.footprints-travel-key { border: 0; padding: 5px 0; background: transparen
 button.footprints-travel-key:is(:hover,:focus-visible) { text-decoration: underline; }
 .footprints-map-attribution button.footprints-travel-key { min-height: 28px; margin-right: 14px; font-size: 12px; }
 button.region-travel-key { margin: 0 0 12px; font: 13px/1.45 var(--ui); }
-.footprints-travel-locator { position: absolute; z-index: 2; pointer-events: none; width: 5px; height: 5px; border-radius: 50%; transform: translate(-50%,-50%); border: 1px solid #983e33; background: linear-gradient(135deg,#fff4e7 37%,#a44939 40% 59%,#fff4e7 62%); }
 .atlas-travel-policy { box-sizing: border-box; width: min(420px,calc(100vw - 26px)); max-height: min(78dvh,700px); overflow-y: auto; overscroll-behavior: contain; padding: 24px; border: 1px solid #b9b4a4; border-radius: 12px; background: #f9f7ef; color: #2c423f; box-shadow: 0 16px 70px #172a274a; font: 14px/1.65 var(--ui); }
 .atlas-travel-policy::backdrop { background: #21333265; }
 .atlas-travel-policy header { display: flex; align-items: baseline; justify-content: space-between; gap: 1em; }

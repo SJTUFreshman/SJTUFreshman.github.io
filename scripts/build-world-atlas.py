@@ -189,12 +189,11 @@ def build():
     routes=[{**{k:v for k,v in route.items() if k in ('id','corridor_width_km')},'corridor_path':land_path(transform(pixels,unproject(old['china'],route['corridor_path'],fitter)),.12)} for route in old['china'].get('routes',[]) if route.get('corridor_path')]
     view_meta={'image':'world-terrain.webp','color_image':'world-visited.webp','preview':{'image':'world-terrain-preview.webp'},'regions':detail,'routes':routes,'overview':{'color_image':'world-visited.webp','regions':overview}}
     runtime={'id':'world','width':WIDTH,'height':HEIGHT,'display_background':'#ccdadb',**view_meta}
-    runtime['gaza_point']=[round(float(x),2) for x in pixels(34.36,31.43)]
     # The smaller card initially fetches only the cultural layer. Provinces arrive on demand.
     def small(items):return [{**r,'path':land_path(fitter.coverage.shape_of(r['path']),1.0) or r['path']} for r in items]
     write(RELIEF/'world-hits.json',{'views':{'overview':small(overview)},'view_files':{'detail':'world-detail-hits.json'}})
     write(RELIEF/'world-detail-hits.json',small(detail))
-    registry['maps']['world']={k:runtime[k] for k in ('width','height','display_background','gaza_point')}
+    registry['maps']['world']={k:runtime[k] for k in ('width','height','display_background')}
     registry['maps']['world'].update(data_file='world-runtime.json',hit_file='world-hits.json',views={
         v:{'image':f'world-card-{v}.webp','width':1100,'height':round(HEIGHT*1100/WIDTH)} for v in ('overview','detail')})
     write(RELIEF/'world-preview.json',registry['maps']['world'])
@@ -297,16 +296,12 @@ def update_travel():
     paths={r['restricted']:r['path'] for r in overview if r.get('restricted') and r['restricted'] not in scoped}
     paths.update({mark:land_path(area,.26) for mark,area in scoped.items()})
     if set(paths)!=set(POLICY):raise ValueError(f'Travel destinations without world geometry: {set(POLICY)-set(paths)}')
-    points={}
-    for code in paths:
-        if code in LABELS:continue
-        projected=scoped[code] if code in scoped else transform(pixels,geography[code])
-        if projected.area<32:
-            anchor=max(getattr(projected,'geoms',[projected]),key=lambda p:p.area).representative_point()
-            points[code]=[round(anchor.x,2),round(anchor.y,2)]
     mask=mask_file(RELIEF,'world',WIDTH,HEIGHT,paths)
     for file,data in [('world-runtime.json',runtime),('world-preview.json',preview)]:
-        data.update(travel_mask=mask,travel_points=points);write(RELIEF/file,data)
+        data.pop('travel_points',None)
+        data.pop('gaza_point',None)
+        data['travel_mask']=mask
+        write(RELIEF/file,data)
     regional_masks(geography,mark_shapes)
     landscapes=load('world_travel_books','build-world-landscapes.py')
     for path in (OUT/'countries').glob('*.json'):
@@ -314,7 +309,7 @@ def update_travel():
         previous=(book.get('restricted'),book.get('travel'))
         landscapes.apply_book_travel(book,geography.get(path.stem),unit_shapes)
         if previous!=(book['restricted'],book.get('travel')):write(path,book)
-    print(len(paths),'travel masks and',len(points),'small-territory locators',flush=True)
+    print(len(paths),'geographic travel masks',flush=True)
 
 
 def unproject(meta,path,fitter):

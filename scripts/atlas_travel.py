@@ -213,9 +213,8 @@ def regional_masks(geography, marks, directory=ROOT/'assets/maps/relief'):
         else:
             meta.pop('travel_mask',None)
             preview['maps'][key].pop('travel_mask',None)
-        if key=='europe_usa':
-            anchor=pixel_transform(source)(34.36,31.43)
-            meta['gaza_point']=preview['maps'][key]['gaza_point']=list(map(lambda x:round(float(x),2),anchor))
+        meta.pop('gaza_point',None)
+        preview['maps'][key].pop('gaza_point',None)
         write(directory/f'{key}-hits.json',hits)
         write(directory/f'{key}-runtime.json',meta)
         combined['maps'][key]=meta

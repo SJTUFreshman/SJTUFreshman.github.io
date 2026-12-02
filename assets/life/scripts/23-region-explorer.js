@@ -1,7 +1,7 @@
 (function () {
     'use strict';
     const BASE = 'assets/maps/regions/';
-    const VERSION = '20261202-local-travel-3';
+    const VERSION = '20261202-map-outlines';
     const cache = new Map();
     let active = null;
     let language = 'en';

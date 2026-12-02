@@ -56,7 +56,8 @@ async function run(browser,url,mobile){
             assert((await area.getAttribute('class')).includes('is-restricted'));
             assert.equal(await area.getAttribute('data-territory'),await world.locator('[data-region-id="world-country:'+code+'"]').getAttribute('data-territory'));
         }
-        assert(await world.locator('.footprints-travel-locator').count()>4);
+        const circleMarkers='.footprints-travel-locator, .footprints-travel-pin, [data-travel-pin]';
+        assert.equal(await all.locator(circleMarkers).count(),0);
         const sheet=page.locator('.atlas-travel-policy[open]'), select=sheet.locator('select');
         await world.locator('.footprints-travel-key').click();
         for(const code of ['IND','PAK','ITA','GRD','THA','PER','BRA'])assert.equal(await select.locator('option[value="'+code+'"]').count(),0);
@@ -80,7 +81,7 @@ async function run(browser,url,mobile){
             await page.evaluate(l=>window.footprintsAtlas.updateLanguage(l),lang);
             assert.equal(await world.locator('[data-region-id="world-country:BRA"]').getAttribute('aria-label'),name);
         }
-        await world.locator('.footprints-travel-pin').click();
+        await world.locator('[data-hit-view="overview"] [data-region-id="gaza"]').press('Enter');
         let dialog=await ready('world:gaza');
         assert.equal(await dialog.locator('.region-explorer-title').textContent(),'加沙地带');
         assert.equal(await dialog.locator('.region-district').count(),5);
@@ -138,6 +139,11 @@ async function run(browser,url,mobile){
         await viewer.locator('[data-atlas-view="detail"]').waitFor();
         await viewer.locator('[data-map-action="zoom-in"]').click();
         assert.equal(await viewer.locator('.footprints-travel-overlay').count(),1);
+        assert.equal(await viewer.locator(circleMarkers).count(),0);
+        await viewer.locator('.footprints-viewer-close').click();
+        await page.locator('[data-atlas-card="euro-usa"] .footprints-map-open').click();
+        await viewer.locator('[data-region-id="gaza"] .footprints-city-hit').first().waitFor({state:'attached'});
+        assert.equal(await viewer.locator(circleMarkers).count(),0);
         await viewer.locator('.footprints-viewer-close').click();
         assert.deepEqual(errors,[]);
         console.log(mode+': local and national markings, multilingual sources, Kashmir and Punjab drill-down, dual models, lazy provinces and zoom passed.');
