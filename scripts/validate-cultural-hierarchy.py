@@ -46,6 +46,11 @@ def main():
               f'{node_id}: attributable sources')
         children = node.get('children', [])
         check(len(children) == len(set(children)), f'{node_id}: unique children')
+        if target := node.get('detailTarget'):
+            check(node['level'] == 'people' and children == [target], f'{node_id}: detail target must be the only culture')
+            culture = nodes[target]
+            check(culture['level'] == 'culture' and culture['title'] == node['title'] and culture['record'] == node['record'],
+                  f'{node_id}: the shared detail page must represent the same named landscape')
         for child_id in children:
             check(child_id in nodes, f'{node_id}: missing child {child_id}')
             inverse[child_id].add(node_id)
@@ -155,6 +160,10 @@ def main():
         check(all('culture:tibet-kham' in descendants(start) for start in entries[key]['start']), f'{key}: Tibetan whole area exposes its internal regions')
     for key in ('china:cultural:CHN:mongolian-steppe', 'east_asia:overview:CHN:mongolian-steppe', 'east_asia:overview:MNG'):
         check(entries[key]['start'] == ['people:mongolic'], f'{key}: Mongolic peoples are the top-level entrance')
+    manchuria = 'culture:CHN:dongbei-mongdong'
+    for key in ('china:cultural:CHN:dongbei-mongdong', 'east_asia:overview:CHN:dongbei-mongdong'):
+        check(entries[key]['start'] == [manchuria], f'{key}: Manchuria opens its city divisions immediately')
+    check(nodes['people:tungusic']['detailTarget'] == manchuria, 'Legacy Manchuria links open the same city map')
     qilu = entries['china:cultural:CHN:qilu']
     check(qilu['start'] == ['culture:CHN:qilu'] and not qilu['people'], 'Qilu is itself the cultural entrance')
     check(set(nodes[qilu['start'][0]]['children']) == {'admin:'+i for i in ('370100','370300','370800','370900','371500')},

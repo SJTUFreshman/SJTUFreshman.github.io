@@ -30,8 +30,8 @@ def main():
     graph=read(ROOT/'assets/maps/hierarchy/manifest.json')['nodes']
     world=read(rel/'world-runtime.json'); overview=world['overview']['regions']; detail=read(rel/world['regions_file'])
     hits=read(rel/'world-hits.json');small=read(rel/hits['view_files']['detail'])
-    assert {r['id'] for r in overview}=={r['id'] for r in hits['views']['overview']}
-    assert {r['id'] for r in detail}=={r['id'] for r in small}
+    for full_map, card in ((overview, hits['views']['overview']), (detail, small)):
+        assert {r['id']: r['root'] for r in full_map} == {r['id']: r['root'] for r in card}, 'Small and enlarged maps must open the same places'
     docs={p.stem:read(p) for p in (OUT/'countries').glob('*.json')}
     for r in overview+detail:
         assert r['path'] and all(r['label'].get(l) for l in ('en','zh-CN','zh-TW')),r['id']

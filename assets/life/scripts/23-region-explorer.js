@@ -1,7 +1,7 @@
 (function () {
     'use strict';
     const BASE = 'assets/maps/regions/';
-    const VERSION = '20261202-city-streets';
+    const VERSION = '20261202-manchuria';
     const cache = new Map();
     let active = null;
     let language = 'en';
@@ -273,6 +273,7 @@
     async function hierarchyRecord(id) {
         const graph = await hierarchyIndex(), item = graph.nodes[id];
         if (!item) throw new Error('Unknown atlas hierarchy node: ' + id);
+        if (item.detailTarget) return hierarchyRecord(item.detailTarget);
         if(item.worldKey)return (await worldAtlas()).worldRegion(item.worldKey,VERSION);
         const children = (item.children || []).map(key => graph.nodes[typeof key === 'string' ? key : key.id]).filter(Boolean);
         if (!item.record) throw new Error('Missing landscape for ' + id);

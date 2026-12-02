@@ -239,8 +239,12 @@ def install_routes(graph, definitions, contexts, countries, names, define, membe
         children=n['children']
         if key in definitions:continue
         if len(children)==1 and nodes[children[0]].get('record'):
-            n['record']=nodes[children[0]]['record']
-            n['preview']=nodes[children[0]].get('preview')
+            culture = nodes[children[0]]
+            n['record'] = culture['record']
+            n['preview'] = culture.get('preview')
+            # A named cultural region on this same plate already exposes its city boundaries.
+            if culture.get('membershipKind') == 'administrative-envelope' and culture['title'] == n['title']:
+                n['detailTarget'] = culture['id']
             continue
         divisions=[division(c) for c in children]
         settings={}
@@ -319,6 +323,7 @@ def install_routes(graph, definitions, contexts, countries, names, define, membe
         return memo[key]
     for key,entry in entries.items():
         root=start_for(key,entry)
+        root=nodes[root].get('detailTarget',root)
         entry.update(start=[root], people=[root] if nodes[root]['level']=='people' else [],
                      skipPeople=nodes[root]['level']!='people',cultures=sorted(cultures(root)))
     surface_roots={
