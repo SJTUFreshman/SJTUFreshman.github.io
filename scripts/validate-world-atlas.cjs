@@ -62,6 +62,8 @@ async function run(browser,url,mobile){
         for(const code of ['IND','PAK','ITA','GRD','THA','PER','BRA'])assert.equal(await select.locator('option[value="'+code+'"]').count(),0);
         await select.selectOption('kashmir');
         assert((await sheet.locator('[data-reason="division"]').innerText()).includes('拉达克'));
+        await select.selectOption('costa-rica-hotspots');
+        assert.equal(await sheet.locator('[data-reason="reports"] a').count(),2);
         await select.selectOption('CUB');
         assert((await sheet.locator('[data-reason="esta"]').innerText()).includes('2021-01-12'));
         assert((await sheet.locator('[data-reason="esta"] a').getAttribute('href')).includes('cbp.gov'));

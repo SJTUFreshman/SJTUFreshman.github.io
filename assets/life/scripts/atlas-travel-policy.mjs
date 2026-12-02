@@ -68,9 +68,9 @@ function reasons(list, code, policy, words) {
         const note=record.note?.[active.lang] || words[key+'Note'];
         item.append(element('h4',words[key]),element('p',note.replace(/\{(\w+)\}/g,(_,field)=>record[field])));
         const sources=(links[key]||[]).map(([label,id])=>[words[label],policy.sources[id]]);
-        if (record.url) {
-            const host=new URL(record.url).hostname.replace(/^www\./,'');
-            sources.push([host==='warwatch.ch'?words.war:host,record.url]);
+        for (const url of [record.url,record.corroboration].filter(Boolean)) {
+            const host=new URL(url).hostname.replace(/^www\./,'');
+            sources.push([host==='warwatch.ch'?words.war:host,url]);
         }
         if (key==='diplomacy' && code==='BTN') sources.push([words.bhutan,policy.sources.bhutan]);
         if (key==='events') sources.push(['Uppsala Conflict Data Program',policy.sources.events]);

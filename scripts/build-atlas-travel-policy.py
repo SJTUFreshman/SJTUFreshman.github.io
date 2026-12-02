@@ -188,8 +188,10 @@ def build(cache,as_of):
         if not owners.intersection(candidates):continue
         scope={k:region[k] for k in ('units','territories') if k in region}
         if 'areas' in region:scope['geometry']=list(region['areas'])
+        reference={'url':region['url'],'note':label(*region['note'])}
+        if region.get('corroboration'):reference['corroboration']=region['corroboration']
         entries[region['id']]={'name':label(*region['title']),'scope':scope,
-            'reasons':{region['reason']:{'url':region['url'],'note':label(*region['note'])}}}
+            'reasons':{region['reason']:reference}}
     for code,rule in review['travelHistoryTerritories'].items():
         entry=entries[code]
         entry['scope']={'territories':rule['territories']}

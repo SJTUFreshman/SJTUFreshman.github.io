@@ -270,8 +270,9 @@
       "reviewed": ["CRI"],
       "title": ["Costa Rica · Limón and Puntarenas cantons","哥斯达黎加 · 利蒙县与蓬塔雷纳斯县"],
       "reason": "reports",
-      "url": "https://sistemaplanificacion.poder-judicial.go.cr/php/estadistica_ju_po/Homicidios_Dolosos_2024_-_An%C3%A1lisis2026-03-24_14-53-06.pdf",
-      "note": ["The judiciary’s homicide analysis identifies these cantons as concentrations of killings. The map uses canton boundaries.","司法机关的凶杀分析列出这两个案件集中的县。图中采用县界。"],
+      "url": "https://observatorio.mj.go.cr/sites/default/files/docs/op-homicidios-4t-2023-cr-esp%5B1%5D.pdf#page=7",
+      "corroboration": "https://observatorio.mj.go.cr/sites/default/files/docs/An%C3%A1lisis%20de%20Homicidios%20Dolosos%2C%202025.pdf#page=7",
+      "note": ["The Violence Observatory lists Limón and Puntarenas among the five cantons with the most killings in 2023. The 2025 report also identifies concentrations in districts of both cantons. The map follows their canton boundaries.","暴力观察机构在 2023 年的县级统计中，将利蒙和蓬塔雷纳斯列入凶杀案件最多的五个县。2025 年的报告也列出了两县中案件集中的街区。图中采用县界。"],
       "areas": {"CRI":{"gb":{"CRIADM2":["Limon","Puntarenas"]}}}
     },
     {
