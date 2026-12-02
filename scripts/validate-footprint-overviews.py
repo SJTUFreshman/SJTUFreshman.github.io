@@ -222,7 +222,7 @@ def validate_cultural_policy(config):
     for first, second in [('341000', '340200'), ('350300', '350400'), ('441500', '441400'), ('450700', '450100')]:
         assert owners[first] != owners[second], (first, second, "distinct cultural regions were conflated")
     names = {group['id']: group['label']['zh-CN'] for group in config['groups']}
-    assert names[owners['230100']] == '满洲' and names[owners['540100']] == '西藏'
+    assert names[owners['230100']] == '关东' and names[owners['540100']] == '西藏'
     return {'groups': len(config['groups']), 'members': len(owners), 'cross_region_checks': len(shared_groups)}
 
 

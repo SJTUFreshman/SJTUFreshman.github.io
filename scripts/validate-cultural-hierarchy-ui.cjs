@@ -119,7 +119,7 @@ async function smallMapEntries(page, mode) {
     }
 }
 
-async function manchuriaRoute(page, mode) {
+async function guandongRoute(page, mode) {
     const culture = 'culture:CHN:dongbei-mongdong';
     const city = 'admin:210100';
     const dialog = page.locator('.region-explorer[open]');
@@ -130,15 +130,28 @@ async function manchuriaRoute(page, mode) {
         const viewer = page.locator('.footprints-map-viewer[open]');
         if (cardId === 'east-asia') await card.locator('.footprints-map-open').click();
         const surface = cardId === 'east-asia' ? viewer : card;
-        await surface.locator(`[data-region-id="${region}"]:visible`).last().press('Enter');
+        const hit = surface.locator(`[data-region-id="${region}"]:visible`).last();
+        const labels = [['zh-TW', '關東'], ['en', 'Guandong'], ['zh-CN', '关东']];
+        for (const [language, name] of labels) {
+            await page.evaluate(lang => window.footprintsAtlas.updateLanguage(lang), language);
+            await hit.focus();
+            assert.equal(await hit.getAttribute('aria-label'), name);
+            assert.equal(await surface.locator('.footprints-region-tip').textContent(), name);
+        }
+        await hit.press('Enter');
         await nodeReady(dialog, culture);
+        for (const [language, name] of labels) {
+            await page.evaluate(lang => window.footprintsAtlas.updateLanguage(lang), language);
+            assert.equal(await dialog.locator('.region-explorer-title').textContent(), name);
+            assert.deepEqual(await dialog.locator('.atlas-breadcrumbs button').allTextContents(), [name]);
+        }
         const cities = await dialog.locator('.region-district').evaluateAll(paths => paths.map(path => path.dataset.unit));
         assert.deepEqual(cities.sort(), [...graph.nodes[culture].children].sort());
-        check(await dialog.locator('.atlas-breadcrumbs button').count() === 1, mode + ' ' + cardId + ' opens Manchuria once with its city boundaries');
+        check(await dialog.locator('.atlas-breadcrumbs button').count() === 1, mode + ' ' + cardId + ' opens Guandong once with its city boundaries');
         if (cardId === 'china') {
             await dialog.locator(`.region-district[data-unit="${city}"]`).press('Enter');
             await nodeReady(dialog, city);
-            check(await dialog.locator('.atlas-breadcrumbs button').count() === 2, mode + ' Shenyang is one step below Manchuria');
+            check(await dialog.locator('.atlas-breadcrumbs button').count() === 2, mode + ' Shenyang is one step below Guandong');
             await dialog.locator('.region-explorer-close').click();
             await nodeReady(dialog, culture);
         }
@@ -159,7 +172,7 @@ async function test(browser, url, mobile) {
         await page.goto(url, { waitUntil: 'domcontentloaded' });
         await page.waitForFunction(() => window.footprintsRegions);
         await smallMapEntries(page, mode);
-        await manchuriaRoute(page, mode);
+        await guandongRoute(page, mode);
         await easternGeography(page, mode);
         let dialog = await open(page, { map: 'china', view: 'cultural', region: { id: 'CHN:qingzang', visited: false } });
         const tibetEntry = graph.entryPoints['china:cultural:CHN:qingzang'];

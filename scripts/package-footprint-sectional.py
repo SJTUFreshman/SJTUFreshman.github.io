@@ -12,6 +12,8 @@ from pathlib import Path
 import shutil
 import tempfile
 
+from footprint_cultural_labels import apply_cultural_labels, verify_cultural_config
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ARCHIVE = ROOT / "tools/relief-atlas/footprints/selected-cultural-20261106"
 DEFAULT_OUTPUT = ROOT / "assets/maps/relief"
@@ -204,6 +206,8 @@ def stage_atlas(archive, published, verified, destination):
         overview_metadata, overview_report = verified["overview"][identifier]
         overview = current["overview"]
         overview["regions"] = recolour_regions(overview["regions"], overview_metadata["regions"])
+        if identifier == "east_asia" and overview.get("classification_version"):
+            apply_cultural_labels(overview, partial=True)
         overview["source_archive"] = archive_name(archive / "overview")
         overview["relief_source_archive"] = current["source_archive"]
         overview["outputs"] = deepcopy(overview_report["outputs"])
@@ -268,21 +272,6 @@ def stage_activation(archive, style, destination):
         (style_path, ROOT / "tools/relief-atlas/footprints-style.json"),
         (journeys_path, ROOT / "assets/maps/footprint-journeys.json"),
     ]
-
-
-def verify_cultural_config(metadata, partial=False):
-    config = read_json(ROOT / "tools/relief-atlas/china-cultural-regions.json")
-    require(metadata.get("classification_version") == config.get("version"),
-            "Cultural classification version differs from the configuration; prepare and render the current grouping")
-    configured = {group["id"]: group for group in config["groups"]}
-    groups = [group for group in metadata["regions"] if group.get("country") == "CHN"]
-    identifiers = {group["id"] for group in groups}
-    require(bool(identifiers) and (identifiers <= set(configured) if partial else identifiers == set(configured)),
-            "Cultural region IDs differ from the configuration")
-    for group in groups:
-        expected = configured[group["id"]]
-        require(set(group["members"]) == set(expected["members"]) and group["label"] == expected["label"],
-                f"{group['id']}: culture memberships or names differ from the rendered input")
 
 
 def verify_cultural(archive, published):

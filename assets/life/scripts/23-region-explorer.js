@@ -1,7 +1,7 @@
 (function () {
     'use strict';
     const BASE = 'assets/maps/regions/';
-    const VERSION = '20261202-manchuria';
+    const VERSION = '20261202-guandong';
     const cache = new Map();
     let active = null;
     let language = 'en';

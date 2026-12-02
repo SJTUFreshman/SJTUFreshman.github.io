@@ -9,6 +9,8 @@ import json
 from pathlib import Path
 import re
 
+from footprint_cultural_labels import apply_cultural_labels
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ARCHIVE = ROOT / "tools/relief-atlas/footprints/culture-regions-20261107"
@@ -17,7 +19,7 @@ PALETTE = ["#7eaaa0", "#99bab0", "#6d9a90", "#b1c8b9", "#86aaa2", "#a4bfaf", "#7
 GROUP_SPECS = [
     ("yanzhao", "燕赵", "燕趙", "Yanzhao", [], [110000, 120000, 130100, 130200, 130300, 130400, 130500, 130600, 130700, 130800, 130900, 131000, 131100], []),
     ("jin", "晋绥", "晉綏", "Jinsui", [], [140100, 140200, 140300, 140400, 140500, 140600, 140700, 140800, 140900, 141000, 141100, 150100, 150200, 150300, 150600, 150800, 150900], []),
-    ("dongbei-mongdong", "满洲", "滿洲", "Manchuria", [], [150400, 150500, 150700, 152200, 210100, 210300, 210400, 210500, 210600, 210700, 210900, 211000, 211100, 211200, 211300, 211400, 220100, 220200, 220300, 220400, 220500, 220600, 220700, 220800, 222400, 230100, 230200, 230300, 230400, 230500, 230600, 230700, 230800, 230900, 231000, 231100, 231200, 232700], []),
+    ("dongbei-mongdong", "关东", "關東", "Guandong", [], [150400, 150500, 150700, 152200, 210100, 210300, 210400, 210500, 210600, 210700, 210900, 211000, 211100, 211200, 211300, 211400, 220100, 220200, 220300, 220400, 220500, 220600, 220700, 220800, 222400, 230100, 230200, 230300, 230400, 230500, 230600, 230700, 230800, 230900, 231000, 231100, 231200, 232700], []),
     ("mongolian-steppe", "蒙古", "蒙古", "Mongolia", [], [152500, 152900], []),
     ("liaodong", "胶辽", "膠遼", "Jiaoliao", [], [210200, 210800, 370200, 370500, 370600, 370700, 371000, 371100, 371400, 371600], []),
     ("wuyue", "吴越", "吳越", "Wuyue", [], [310000, 320200, 320400, 320500, 330100, 330200, 330300, 330400, 330500, 330600, 330700, 330800, 330900, 331000, 331100], []),
@@ -263,6 +265,8 @@ def package_layer(archive, destination, atlas):
     archive, destination = Path(archive).resolve(), Path(destination)
     cultural = archive / 'cultural'
     metadata = read_json(cultural / 'data/china.json')
+    if metadata.get('classification_version'):
+        apply_cultural_labels(metadata)
     report = read_json(cultural / 'renders/china-render.json')
     native = cultural / 'renders/china-colour.png'
     if digest(native) != report['outputs'][native.name] or report.get('postprocessing') != 'none':
