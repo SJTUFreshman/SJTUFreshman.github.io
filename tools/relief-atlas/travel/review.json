@@ -1,0 +1,370 @@
+{
+  "nationwide": {
+    "AFG": "https://www.gov.uk/foreign-travel-advice/afghanistan",
+    "BFA": "https://www.gov.uk/foreign-travel-advice/burkina-faso",
+    "CAF": "https://www.gov.uk/foreign-travel-advice/central-african-republic",
+    "GUY": "https://travel.gc.ca/destinations/guyana",
+    "MLI": "https://www.gov.uk/foreign-travel-advice/mali",
+    "MMR": "https://travel.gc.ca/destinations/myanmar",
+    "NER": "https://www.gov.uk/foreign-travel-advice/niger",
+    "SDS": "https://www.gov.uk/foreign-travel-advice/south-sudan"
+  },
+  "travelHistoryTerritories": {
+    "SOM": {
+      "territories": ["SOM","SOL"],
+      "source": "https://travel.state.gov/content/travel/en/us-visas/Visa-Reciprocity-and-Civil-Documents-by-Country/Somalia.html",
+      "note": ["US visa guidance treats Somaliland as part of Somalia. This map applies Somalia’s travel-history rule to both atlas territories. For otherwise eligible travellers, presence since {since} generally requires a US visa, subject to limited exceptions.","美国国务院的签证资料将索马里兰列入索马里。本图将索马里的旅行史规则适用于两块地图区域。原本符合美国免签条件的旅客自 {since} 起到访，通常须另办签证，少数情况例外。"]
+    }
+  },
+  "withdrawn": {
+    "ITA": {
+      "source": "owner",
+      "reason": "The owner removed the Italian national mark."
+    },
+    "GRD": {
+      "source": "https://www.gov.uk/foreign-travel-advice/grenada/safety-and-security",
+      "reason": "Most reported crime is opportunistic. A national annual gang-homicide statistic alone does not establish a persistent geographical footprint."
+    },
+    "CYP": {
+      "source": "https://unficyp.unmissions.org/en/about-buffer-zone",
+      "reason": "Only the separately mapped UN buffer zone is selected."
+    },
+    "CYN": {
+      "source": "https://unficyp.unmissions.org/en/about-buffer-zone",
+      "reason": "The buffer zone is represented separately."
+    },
+    "SRB": {
+      "source": "https://travel.gc.ca/destinations/kosovo",
+      "reason": "The four affected municipalities are in northern Kosovo."
+    }
+  },
+  "regions": [
+    {
+      "id": "kashmir",
+      "reviewed": ["IND","PAK","KAS"],
+      "title": ["Kashmir","克什米尔","喀什米爾"],
+      "reason": "division",
+      "url": "https://unmogip.unmissions.org/en/about-unmogip",
+      "note": ["The markings cover Jammu and Kashmir, Ladakh, Azad Kashmir, Gilgit-Baltistan and the Siachen Glacier on the Indian and Pakistani sides of the region. UNMOGIP monitors the ceasefire along the Line of Control.","斜线覆盖印巴两侧的查谟和克什米尔、拉达克、阿扎德克什米尔、吉尔吉特－巴尔蒂斯坦及锡亚琴冰川。联合国观察团监督控制线沿线的停火情况。","斜線涵蓋印巴兩側的查謨和喀什米爾、拉達克、自由喀什米爾、吉爾吉特－巴爾蒂斯坦及錫亞琴冰川。聯合國觀察團監督控制線沿線的停火情況。"],
+      "units": {"IND":["IND-2431","IND-20012"],"PAK":["PAK-1109","PAK-1111"]},
+      "territories": ["KAS"]
+    },
+    {
+      "id": "cyprus-buffer",
+      "reviewed": ["CNM"],
+      "title": ["Cyprus · UN buffer zone","塞浦路斯 · 联合国缓冲区"],
+      "reason": "division",
+      "url": "https://unficyp.unmissions.org/en/about-buffer-zone",
+      "note": ["The marked strip lies between the ceasefire lines monitored by UN peacekeepers.","斜线沿联合国维和部队巡逻的两条停火线之间的缓冲区绘制。"],
+      "territories": ["CNM"]
+    },
+    {
+      "id": "transnistria",
+      "reviewed": ["MDA"],
+      "title": ["Moldova · Transnistria","摩尔多瓦 · 德涅斯特河沿岸"],
+      "reason": "division",
+      "url": "https://www.gov.uk/foreign-travel-advice/moldova/regional-risks",
+      "note": ["The marking follows the territory under the de facto Transnistrian authorities.","斜线沿德涅斯特河沿岸当局实际控制的区域绘制。"],
+      "areas": {"MDA":{"disputed":["B36"]}}
+    },
+    {
+      "id": "abkhazia-south-ossetia",
+      "reviewed": ["GEO"],
+      "title": ["Georgia · Abkhazia and South Ossetia","格鲁吉亚 · 阿布哈兹和南奥塞梯"],
+      "reason": "division",
+      "url": "https://www.gov.uk/foreign-travel-advice/georgia/regional-risks",
+      "note": ["The two marked territories are Abkhazia and South Ossetia.","斜线分别覆盖阿布哈兹和南奥塞梯。"],
+      "units": {"GEO":["GEO-3015"]},
+      "areas": {"GEO":{"disputed":["B37"]}}
+    },
+    {
+      "id": "northern-kosovo",
+      "reviewed": ["KOS"],
+      "title": ["Kosovo · northern municipalities","科索沃 · 北部四市镇"],
+      "reason": "division",
+      "url": "https://travel.gc.ca/destinations/kosovo",
+      "note": ["The four municipalities are North Mitrovica, Leposavić, Zubin Potok and Zvečan.","斜线覆盖北米特罗维察、莱波萨维奇、祖宾波托克和兹韦钱四个市镇。"],
+      "units": {"KOS":["KOS-5893","KOS-5897","KOS-5892"]},
+      "areas": {"KOS":{"gb":{"XKXADM2":["Municipality of North Mitrovica"]}}}
+    },
+    {
+      "id": "western-sahara-berm",
+      "reviewed": ["MAR","SAH"],
+      "title": ["Western Sahara · berm and eastern territory","西撒哈拉 · 沙墙及其以东地区"],
+      "reason": "division",
+      "url": "https://www.gov.uk/foreign-travel-advice/western-sahara",
+      "note": ["The marking follows the territory east and south of the berm and the 40 km strip on its western side within Western Sahara.","斜线覆盖西撒哈拉沙墙以东和以南的地区，并沿沙墙在西撒哈拉境内向西侧延伸四十公里。"],
+      "areas": {"MAR":{"borders":{"SAH":40},"limitDisputed":["B19"]}},
+      "territories": ["SAH"]
+    },
+    {
+      "id": "thai-deep-south",
+      "reviewed": ["THA"],
+      "title": ["Thailand · southern border provinces","泰国 · 南部边境"],
+      "reason": "conflict",
+      "url": "https://www.gov.uk/foreign-travel-advice/thailand/regional-risks",
+      "note": ["The marked area comprises Pattani, Yala, Narathiwat and the four southern Songkhla districts of Chana, Thepha, Na Thawi and Saba Yoi.","斜线覆盖北大年、也拉、那拉提瓦三府，以及宋卡府南部的四个县。"],
+      "units": {"THA":["THA-494","THA-388","THA-493"]},
+      "areas": {"THA":{"gb":{"THAADM2":["Chana","Thepha","Na Thawi","Saba Yoi"]}}}
+    },
+    {
+      "id": "papuan-highlands",
+      "reviewed": ["IDN"],
+      "title": ["Indonesia · Central and Highland Papua","印度尼西亚 · 中巴布亚和高地巴布亚"],
+      "reason": "conflict",
+      "url": "https://www.gov.uk/foreign-travel-advice/indonesia/regional-risks",
+      "note": ["The marking follows the two Papuan provinces where recurrent fighting is concentrated, using their constituent regencies to reconstruct the 2022 boundaries.","斜线覆盖交战集中的中巴布亚省和高地巴布亚省，范围按组成两省的县复原。"],
+      "areas": {"IDN":{"gb":{"IDNADM2":["Deiyai","Dogiyai","Intan Jaya","Mimika","Nabire","Paniai","Puncak","Puncak Jaya","Jayawijaya","Lanny Jaya","Mamberamo Tengah","Nduga","Pegunungan Bintang","Tolikara","Yahukimo","Yalimo"]}}}
+    },
+    {
+      "id": "northern-benin",
+      "reviewed": ["BEN"],
+      "title": ["Benin · Alibori and Atakora","贝宁 · 阿利博里和阿塔科拉"],
+      "reason": "conflict",
+      "url": "https://www.gov.uk/foreign-travel-advice/benin",
+      "note": ["The two northern departments include the W and Pendjari national park borderlands affected by militant activity.","北部两省包括受武装活动影响的 W 国家公园与彭贾里国家公园边境地带。"],
+      "units": {"BEN":["BEN-2170","BEN-2181"]}
+    },
+    {
+      "id": "togo-savanes",
+      "reviewed": ["TGO"],
+      "title": ["Togo · Savanes","多哥 · 草原区"],
+      "reason": "conflict",
+      "url": "https://www.gov.uk/foreign-travel-advice/togo",
+      "note": ["The marked region is Savanes, along the border with Burkina Faso.","斜线限于与布基纳法索接壤的北部草原区。"],
+      "units": {"TGO":["TGO-90"]}
+    },
+    {
+      "id": "cameroon-conflict",
+      "reviewed": ["CMR"],
+      "title": ["Cameroon · Far North, Northwest and Southwest","喀麦隆 · 极北、西北和西南区"],
+      "reason": "conflict",
+      "url": "https://www.gov.uk/foreign-travel-advice/cameroon/safety-and-security",
+      "note": ["The marking covers the three regions identified as centres of armed-group attacks.","斜线覆盖武装团体袭击集中的极北、西北和西南三个地区。"],
+      "units": {"CMR":["CMR-1462","CMR-1477","CMR-799"]}
+    },
+    {
+      "id": "eastern-congo",
+      "reviewed": ["COD"],
+      "title": ["DR Congo · eastern conflict provinces","刚果（金）· 东部交战省份"],
+      "reason": "conflict",
+      "url": "https://www.gov.uk/foreign-travel-advice/democratic-republic-of-the-congo/regional-risks",
+      "note": ["The regional advice identifies North and South Kivu, Maniema, Ituri, Haut-Uélé, Tanganyika and Haut-Lomami. The map uses the post-2015 borders for the last four.","斜线覆盖南北基伍、马涅马、伊图里、上韦莱、坦噶尼喀和上洛马米。后四省按二〇一五年重划后的边界绘制。"],
+      "units": {"COD":["COD-1898","COD-1894","COD-1895"]},
+      "areas": {"COD":{"gb":{"CODADM1":["Upper Uele","Ituri","Tanganyika","Haut-Lomami"]}}}
+    },
+    {
+      "id": "ethiopian-conflict",
+      "reviewed": ["ETH"],
+      "title": ["Ethiopia · northern and western conflict areas","埃塞俄比亚 · 北部及西部冲突地区"],
+      "reason": "conflict",
+      "url": "https://www.gov.uk/foreign-travel-advice/ethiopia",
+      "note": ["The marking covers Tigray, Amhara, Afar, Gambela and the Wellega zones identified in the regional advice.","斜线覆盖提格雷、阿姆哈拉、阿法尔、甘贝拉和西部有明确边界的沃莱加各专区。"],
+      "units": {"ETH":["ETH-3110","ETH-3109","ETH-3111","ETH-3130"]},
+      "areas": {"ETH":{"gb":{"ETHADM2":["East Wellega","Kelem Wellega","West Wellega","Horo Guduru"]}}}
+    },
+    {
+      "id": "kenya-border",
+      "reviewed": ["KEN"],
+      "title": ["Kenya · Somali border districts","肯尼亚 · 索马里边境地区"],
+      "reason": "conflict",
+      "url": "https://www.gov.uk/foreign-travel-advice/kenya/regional-risks",
+      "note": ["The marked areas include Mandera, named eastern subcounties, and the 60 km belt on the Somali border in Wajir.","斜线覆盖曼德拉、东部有明确边界的部分县区，以及瓦吉尔郡靠索马里一侧的六十公里边境带。"],
+      "areas": {"KEN":{"gb":{"KENADM1":["Mandera"],"KENADM2":["Tarbaj","Dadaab","Fafi","Ijara"]},"bands":[["SOM",60,"KENADM1","Wajir"]]}}
+    },
+    {
+      "id": "northern-mozambique",
+      "reviewed": ["MOZ"],
+      "title": ["Mozambique · Cabo Delgado and neighbouring districts","莫桑比克 · 德尔加杜角及邻近四县"],
+      "reason": "conflict",
+      "url": "https://www.gov.uk/foreign-travel-advice/mozambique",
+      "note": ["The marking follows Cabo Delgado and four affected neighbouring districts, Memba, Eráti, Mecula and Marrupa.","斜线覆盖德尔加杜角省，以及邻省的门巴、埃拉蒂、梅库拉和马鲁帕四县。"],
+      "units": {"MOZ":["MOZ-1198"]},
+      "areas": {"MOZ":{"gb":{"MOZADM2":["Memba","Erati","Mecula","Marrupa"]}}}
+    },
+    {
+      "id": "rwanda-rusizi",
+      "reviewed": ["RWA"],
+      "title": ["Rwanda · Rusizi border strip","卢旺达 · 鲁西济边境带"],
+      "reason": "conflict",
+      "url": "https://travel.gc.ca/destinations/rwanda",
+      "note": ["Only the part of Rusizi District within 10 km of the Congolese frontier is marked.","斜线限于鲁西济县内距刚果（金）边界十公里的地带。"],
+      "areas": {"RWA":{"bands":[["COD",10,"RWAADM2","Rusizi"]]}}
+    },
+    {
+      "id": "lake-chad",
+      "reviewed": ["TCD"],
+      "title": ["Chad · Lake Chad and northern provinces","乍得 · 乍得湖及北部省份"],
+      "reason": "conflict",
+      "url": "https://www.gov.uk/foreign-travel-advice/chad/regional-risks",
+      "note": ["The marking follows Lac and the northern Borkou, Ennedi and Tibesti provinces identified in the regional security advice.","斜线覆盖乍得湖所在的湖省，以及北部的博尔库、恩内迪和提贝斯提地区。"],
+      "units": {"TCD":["TCD-1466","TCD-5577","TCD-5579","TCD-5578"]}
+    },
+    {
+      "id": "nigeria-conflict",
+      "reviewed": ["NGA"],
+      "title": ["Nigeria · northern conflict states","尼日利亚 · 北部交战各州"],
+      "reason": "conflict",
+      "url": "https://www.gov.uk/foreign-travel-advice/nigeria",
+      "note": ["The marking follows the states in the northeast and northwest singled out for the strongest warning over insurgency and armed banditry.","斜线覆盖东北部和西北部因叛乱及武装匪患被单列为最高风险的七个州。"],
+      "units": {"NGA":["NGA-2839","NGA-2873","NGA-2881","NGA-2859","NGA-2870","NGA-2872","NGA-2871"]}
+    },
+    {
+      "id": "lebanon-conflict",
+      "reviewed": ["LBN"],
+      "title": ["Lebanon · South, Nabatieh and Baalbek-Hermel","黎巴嫩 · 南部、奈拜提耶及巴勒贝克－希尔米勒"],
+      "reason": "conflict",
+      "url": "https://www.gov.uk/foreign-travel-advice/lebanon",
+      "note": ["The marking covers South and Nabatieh and the two districts of Baalbek-Hermel, where military or armed-group activity is documented.","斜线覆盖南部省、奈拜提耶省，以及巴勒贝克－希尔米勒省的两个县。"],
+      "units": {"LBN":["LBN-3060","LBN-3059"]},
+      "areas": {"LBN":{"gb":{"LBNADM2":["Baalbek","Hermel"]}}}
+    },
+    {
+      "id": "israel-border",
+      "reviewed": ["ISR"],
+      "title": ["Israel · Gaza and Lebanon border strips","以色列 · 加沙及黎巴嫩边境带"],
+      "reason": "conflict",
+      "url": "https://travel.gc.ca/destinations/israel-and-palestine",
+      "note": ["The markings extend 10 km from Gaza and 5 km from Lebanon on the Israeli side, where the advisory identifies military activity.","斜线在以色列一侧分别沿加沙边界延伸十公里、沿黎巴嫩边界延伸五公里。"],
+      "areas": {"ISR":{"borders":{"gaza":10,"LBN":5}}}
+    },
+    {
+      "id": "northern-west-bank",
+      "reviewed": ["west-bank"],
+      "title": ["West Bank · Jenin, Tulkarm and Tubas","约旦河西岸 · 杰宁、图勒凯尔姆和图巴斯"],
+      "reason": "conflict",
+      "url": "https://www.gov.uk/foreign-travel-advice/the-occupied-palestinian-territories",
+      "note": ["The three northern governorates are singled out in the regional advice. The map shows governorate areas at atlas scale.","斜线覆盖单独列为高风险的北部三个省，边界按省级比例尺绘制。"],
+      "units": {"west-bank":["PS0101","PS0110","PS0105"]}
+    },
+    {
+      "id": "bahamas-urban",
+      "reviewed": ["BHS"],
+      "title": ["Bahamas · New Providence and Grand Bahama","巴哈马 · 新普罗维登斯岛与大巴哈马岛"],
+      "reason": "reports",
+      "url": "https://www.gov.uk/foreign-travel-advice/bahamas/safety-and-security",
+      "note": ["The two islands are identified for repeated violent crime in residential and visitor areas.","资料具体点名这两座岛屿的居民区和游客区多次发生暴力犯罪。"],
+      "units": {"BHS":["BHS-5009","BHS-5010","BHS-5012","BHS-5011"]}
+    },
+    {
+      "id": "brazil-borders",
+      "reviewed": ["BRA"],
+      "title": ["Brazil · trafficking border corridors","巴西 · 边境走私地带"],
+      "reason": "reports",
+      "url": "https://travel.gc.ca/destinations/brazil",
+      "note": ["On the Brazilian side the map marks 20 km along the Colombian, Peruvian, Guyanese, French Guianese, Surinamese and Paraguayan borders and 50 km along the Venezuelan border.","图中标出巴西一侧距哥伦比亚、秘鲁、圭亚那、法属圭亚那、苏里南及巴拉圭边界二十公里，距委内瑞拉边界五十公里的走私风险地带。"],
+      "areas": {"BRA":{"borders":{"COL":20,"PER":20,"GUY":20,"FRA":20,"SUR":20,"PRY":20,"VEN":50}}}
+    },
+    {
+      "id": "colombian-conflict",
+      "reviewed": ["COL"],
+      "title": ["Colombia · border departments and conflict districts","哥伦比亚 · 边境省份及交战市镇"],
+      "reason": "conflict",
+      "url": "https://www.gov.uk/foreign-travel-advice/colombia",
+      "note": ["The marked areas include Arauca, Norte de Santander, Puerto Carreño and named Caquetá municipalities, plus the 5 km strip along the Venezuelan border.","斜线覆盖阿劳卡、北桑坦德、卡雷尼奥港、卡克塔省列明的数个市镇，以及委内瑞拉一侧边界沿线在哥伦比亚境内的五公里地带。"],
+      "units": {"COL":["COL-1420","COL-1421"]},
+      "areas": {"COL":{"gb":{"COLADM2":["Puerto Carreño","Cartagena Del Chairá","San Vicente Del Caguán","El Doncello","La Montañita"]},"borders":{"VEN":5}}}
+    },
+    {
+      "id": "costa-rica-hotspots",
+      "reviewed": ["CRI"],
+      "title": ["Costa Rica · Limón and Puntarenas cantons","哥斯达黎加 · 利蒙县与蓬塔雷纳斯县"],
+      "reason": "reports",
+      "url": "https://sistemaplanificacion.poder-judicial.go.cr/php/estadistica_ju_po/Homicidios_Dolosos_2024_-_An%C3%A1lisis2026-03-24_14-53-06.pdf",
+      "note": ["The judiciary’s homicide analysis identifies these cantons as concentrations of killings. The map uses canton boundaries.","司法机关的凶杀分析列出这两个案件集中的县。图中采用县界。"],
+      "areas": {"CRI":{"gb":{"CRIADM2":["Limon","Puntarenas"]}}}
+    },
+    {
+      "id": "ecuador-coast",
+      "reviewed": ["ECU"],
+      "title": ["Ecuador · coastal provinces","厄瓜多尔 · 沿海七省"],
+      "reason": "reports",
+      "url": "https://www.gov.uk/foreign-travel-advice/ecuador",
+      "note": ["Seven coastal-region provinces are marked because of organized criminal violence. Quito and the Galápagos are outside this footprint.","斜线覆盖受有组织暴力犯罪影响的沿海七省。基多和加拉帕戈斯群岛在此范围以外。"],
+      "units": {"ECU":["ECU-1335","ECU-1282","ECU-5507","ECU-1280","ECU-1267","ECU-1281","ECU-5508"]}
+    },
+    {
+      "id": "honduras-north",
+      "reviewed": ["HND"],
+      "title": ["Honduras · northern trafficking departments","洪都拉斯 · 北部贩运活动地区"],
+      "reason": "reports",
+      "url": "https://travel.gc.ca/destinations/honduras",
+      "note": ["The map marks Gracias a Dios, Olancho and Yoro, which the regional advice identifies for drug smuggling and violence.","斜线覆盖资料点名有贩毒走私与暴力活动的格拉西亚斯阿迪奥斯、奥兰乔及约罗三省。"],
+      "units": {"HND":["HND-640","HND-642","HND-643"]}
+    },
+    {
+      "id": "jamaica-communities",
+      "reviewed": ["JAM"],
+      "title": ["Jamaica · named urban communities","牙买加 · 部分市区街区"],
+      "reason": "reports",
+      "url": "https://www.gov.uk/foreign-travel-advice/jamaica/safety-and-security",
+      "note": ["The map includes central Spanish Town, the Savanna-la-Mar business district and five specifically named Montego Bay communities.","斜线覆盖西班牙镇中心、滨海萨凡纳商业区和蒙特哥贝资料点名的五个社区。"],
+      "areas": {"JAM":{"gb":{"JAMADM2":["Spanish Town Central","Savannah-la-mar Business Dist.","Flankers","Barrett Town","Glendevon","Rose Heights","Mount Salem"]}}}
+    },
+    {
+      "id": "eastern-darien",
+      "reviewed": ["PAN"],
+      "title": ["Panama · eastern Darién borderland","巴拿马 · 达连东部边境"],
+      "reason": "reports",
+      "url": "https://www.gov.uk/foreign-travel-advice/panama/regional-risks",
+      "note": ["The boundary follows the line from Punta Carreto through Yaviza to Punta Piña. The mark is on its Colombian side within Panama.","斜线限于巴拿马境内从卡雷托角经亚维萨至皮尼亚角一线靠哥伦比亚的一侧。"],
+      "areas": {"PAN":{"lineEast":"darien"}}
+    },
+    {
+      "id": "lima-callao",
+      "reviewed": ["PER"],
+      "title": ["Peru · Lima and Callao","秘鲁 · 利马市与卡亚俄"],
+      "reason": "reports",
+      "url": "https://www.gob.pe/institucion/mpfn/noticias/1412258-ministerio-publico-identifica-152-fallecidos-en-menos-de-dos-anos-durante-ataques-contra-el-transporte-publico-en-lima-y-callao",
+      "note": ["The prosecutor’s figures concern extortion attacks on public transport in Lima and Callao. The map follows metropolitan Lima Province and Callao.","检察机关的资料涉及利马和卡亚俄的公共交通勒索袭击。图中采用利马市所在的利马省及卡亚俄的边界。"],
+      "units": {"PER":["PER-587","PER-3505"]}
+    },
+    {
+      "id": "png-cities",
+      "reviewed": ["PNG"],
+      "title": ["Papua New Guinea · Port Moresby and Lae","巴布亚新几内亚 · 莫尔兹比港及莱城"],
+      "reason": "reports",
+      "url": "https://www.gov.uk/foreign-travel-advice/papua-new-guinea/safety-and-security",
+      "note": ["The marking uses the National Capital District and Lae District, two urban areas singled out for repeated violent crime.","斜线按首都区和莱城区的边界绘制，两地均被列为屡有严重暴力犯罪的城市地区。"],
+      "units": {"PNG":["PNG-1254"]},
+      "areas": {"PNG":{"gb":{"PNGADM2":["Lae District"]}}}
+    },
+    {
+      "id": "trinidad-communities",
+      "reviewed": ["TTO"],
+      "title": ["Trinidad · named Port of Spain area communities","特立尼达 · 西班牙港及邻近街区"],
+      "reason": "reports",
+      "url": "https://www.gov.uk/foreign-travel-advice/trinidad-and-tobago/safety-and-security",
+      "note": ["The marking covers specifically identified communities in and around Port of Spain where gang-related attacks are a concern.","斜线限于资料点名的西班牙港及其周边街区。"],
+      "areas": {"TTO":{"municipal":"trinidad"}}
+    },
+    {
+      "id": "montevideo-neighbourhoods",
+      "reviewed": ["URY"],
+      "title": ["Uruguay · Montevideo neighbourhoods","乌拉圭 · 蒙得维的亚部分街区"],
+      "reason": "reports",
+      "url": "https://travel.gc.ca/destinations/uruguay",
+      "note": ["The marking follows named neighbourhoods in Montevideo for which there are matching municipal polygons.","斜线沿蒙得维的亚有官方街区边界、并被资料点名的社区绘制。"],
+      "areas": {"URY":{"municipal":"montevideo"}}
+    },
+    {
+      "id": "venezuelan-trafficking",
+      "reviewed": ["VEN"],
+      "title": ["Venezuela · border and mining areas","委内瑞拉 · 边境及矿区"],
+      "reason": "reports",
+      "url": "https://www.gov.uk/foreign-travel-advice/venezuela",
+      "note": ["The marking covers Amazonas, the 40 km Colombian, Brazilian and Guyanese border strips, and named municipalities of the Orinoco Mining Arc.","斜线覆盖亚马孙州、与哥伦比亚、巴西及圭亚那接壤的四十公里边境带，以及奥里诺科矿区中有明确边界的市镇。"],
+      "units": {"VEN":["VEN-38"]},
+      "areas": {"VEN":{"gb":{"VENADM2":["El Callao","Sifontes","Roscio"]},"borders":{"COL":40,"BRA":40,"GUY":40}}}
+    },
+    {
+      "id": "cape-flats",
+      "reviewed": ["ZAF"],
+      "title": ["South Africa · Hanover Park and Manenberg","南非 · 汉诺威公园和马嫩贝赫"],
+      "reason": "reports",
+      "url": "https://www.wcpp.gov.za/?q=node%2F21541",
+      "note": ["The marking follows the Cape Town suburb boundaries of Hanover Park and Manenberg, the sites of documented anti-gang interventions.","斜线沿开普敦汉诺威公园和马嫩贝赫的官方街区边界绘制，两地均有针对帮派暴力的执法记录。"],
+      "areas": {"ZAF":{"municipal":"cape-town"}}
+    }
+  ]
+}

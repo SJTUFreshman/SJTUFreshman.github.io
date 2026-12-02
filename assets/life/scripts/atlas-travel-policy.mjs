@@ -1,7 +1,8 @@
 const copy = {
     en: {
         title:'Travel markings', choose:'Country or territory', close:'Close', asOf:'Reviewed', loading:'Loading sources…', retry:'Reload sources',
-        lead:'Red stripes mark places on this personal travel list. Country-wide marks can reflect events confined to part of the country.',
+        lead:'Select a marked place to see its geographic extent and sources.',
+        coverage:'Country-wide coverage', coverageNote:'The linked country guidance documents widespread armed violence or organized crime.',
         personal:'On the owner’s personal list', personalNote:'The owner selected this destination individually.',
         gang:'Gang-related killings', gangNote:'UNODC recorded {rate} killings linked to organized criminal groups or gangs per 100,000 people in {year}. This map uses a threshold of 3.',
         coercion:'Entrenched criminal groups and extortion', coercionNote:'The 2025 index scores extortion {extortion}/10, mafia-style groups {mafia}/10, criminal networks {networks}/10 and the highest drug market of the three assessed here {drug}/10. The map includes extortion scores of 7 or above alongside either mafia-style groups at 8 or above, or a drug market at 9 and networks at 7 or above.',
@@ -15,7 +16,8 @@ const copy = {
     },
     'zh-CN': {
         title:'红色斜线的依据', choose:'国家或地区', close:'关闭', asOf:'核对日期', loading:'正在载入来源…', retry:'重新加载',
-        lead:'红色斜线表示个人旅行地图中避访的地点。按国家标记时，实际发生冲突或暴力的地点可能集中在部分地区。',
+        lead:'选择一个标红的地点，可以查看斜线覆盖的范围和依据。',
+        coverage:'全国标记的依据', coverageNote:'所引国别资料记录了广泛分布的武装暴力或有组织犯罪。',
         personal:'个人指定避访', personalNote:'这个地点由地图作者单独列入。',
         gang:'有组织犯罪或帮派相关凶杀', gangNote:'联合国毒罪办记录，{year} 年每十万人中有 {rate} 人死于有组织犯罪或帮派相关凶杀。本图从每十万人 3 人起标记。',
         coercion:'黑帮或毒品网络与勒索活动', coercionNote:'2025 年指数中，勒索得分 {extortion}/10，黑帮型组织 {mafia}/10，犯罪网络 {networks}/10，海洛因、可卡因及合成毒品交易中的最高分为 {drug}/10。本图取勒索至少 7 分，同时黑帮型组织至少 8 分，或毒品交易至少 9 分且犯罪网络至少 7 分。',
@@ -29,7 +31,8 @@ const copy = {
     },
     'zh-TW': {
         title:'紅色斜線的依據', choose:'國家或地區', close:'關閉', asOf:'核對日期', loading:'正在載入來源…', retry:'重新載入',
-        lead:'紅色斜線表示個人旅行地圖中避訪的地點。按國家標記時，實際發生衝突或暴力的地點可能集中在部分地區。',
+        lead:'選擇一個標紅的地點，可以查看斜線涵蓋的範圍和依據。',
+        coverage:'全國標記的依據', coverageNote:'所引國別資料記錄了廣泛分布的武裝暴力或有組織犯罪。',
         personal:'個人指定避訪', personalNote:'這個地點由地圖作者單獨列入。',
         gang:'組織犯罪或幫派相關凶殺', gangNote:'聯合國毒品和犯罪問題辦公室記錄，{year} 年每十萬人中有 {rate} 人死於組織犯罪或幫派相關凶殺。本圖從每十萬人 3 人起標記。',
         coercion:'黑幫或毒品網絡與勒索活動', coercionNote:'2025 年指數中，勒索得分 {extortion}/10，黑幫型組織 {mafia}/10，犯罪網絡 {networks}/10，海洛因、古柯鹼及合成毒品交易中的最高分為 {drug}/10。本圖取勒索至少 7 分，同時黑幫型組織至少 8 分，或毒品交易至少 9 分且犯罪網絡至少 7 分。',
@@ -57,7 +60,7 @@ const links = {
 function reasons(list, code, policy, words) {
     const entries=policy.entries[code].reasons;
     list.replaceChildren();
-    for (const key of ['gang','markets','coercion','reports','conflict','events','division','esta','diplomacy','personal']) {
+    for (const key of ['coverage','gang','markets','coercion','reports','conflict','events','division','esta','diplomacy','personal']) {
         const record=entries[key];
         if (!record) continue;
         const item=element('li');
@@ -65,7 +68,10 @@ function reasons(list, code, policy, words) {
         const note=record.note?.[active.lang] || words[key+'Note'];
         item.append(element('h4',words[key]),element('p',note.replace(/\{(\w+)\}/g,(_,field)=>record[field])));
         const sources=(links[key]||[]).map(([label,id])=>[words[label],policy.sources[id]]);
-        if (record.url) sources.push([key==='conflict'?words.war:new URL(record.url).hostname.replace(/^www\./,''),record.url]);
+        if (record.url) {
+            const host=new URL(record.url).hostname.replace(/^www\./,'');
+            sources.push([host==='warwatch.ch'?words.war:host,record.url]);
+        }
         if (key==='diplomacy' && code==='BTN') sources.push([words.bhutan,policy.sources.bhutan]);
         if (key==='events') sources.push(['Uppsala Conflict Data Program',policy.sources.events]);
         for (const [label,url] of sources) {

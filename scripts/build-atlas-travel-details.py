@@ -10,7 +10,7 @@ from shapely.affinity import affine_transform
 from shapely.geometry import box, shape
 from shapely.ops import transform, unary_union
 
-from atlas_travel import POLICY, GAZA, WEST_BANK, path_of, pixel_transform, polygons
+from atlas_travel import WHOLE_MARKS, UNIT_MARKS, EXTRA_MARKS, SCOPED, GAZA, WEST_BANK, mark_for_unit, mark_geometries, path_of, pixel_transform, polygons
 from world_atlas_sources import ROOT, divisions, natural_earth, read, write
 
 frame_tools=runpy.run_path(str(ROOT/'scripts/build-settlement-overlays.py'))
@@ -22,27 +22,42 @@ def main():
     countries={r['ADM0_A3']:r['geometry'] for r in natural_earth('countries.zip')}
     features=divisions()
     palestine={GAZA:'gaza',WEST_BANK:'west-bank'}
+    shapes={}
+    known={}
     for item in features:
-        code=palestine.get(item['properties']['adm1_code'])
-        if code:countries[code]=shape(item['geometry'])
+        p=item['properties'];unit=p['adm1_code'];country=p['adm0_a3']
+        if unit in palestine:countries[palestine[unit]]=make_valid(shape(item['geometry']))
+        if unit in UNIT_MARKS.get(country,{}):shapes[unit]=make_valid(shape(item['geometry']))
+        known[unit]=(palestine.get(unit,country),unit)
+        if p.get('iso_3166_2') not in ('-99',None):known[p['iso_3166_2']]=known[unit]
+    for f in read(ROOT/'tools/relief-atlas/regions/palestine-governorates.json')['features']:
+        p=f['properties'];shapes[p['id']]=make_valid(shape(f['geometry']))
+        known[p['id']]=(p['part'],p['id'])
+    # These fitted Tibetan plates use the atlas's older geographic identifiers.
+    for alias,iso in {'IND:Ladakh':'IN-LA','IND:LahaulSpiti':'IN-HP','IND:Sikkim':'IN-SK'}.items():
+        known[alias]=known[iso]
     geos=[];owners=[]
-    for code in sorted(POLICY):
-        for part in polygons(make_valid(countries[code])):
+    for code,geometry in sorted(mark_geometries(countries,shapes).items()):
+        for part in polygons(geometry):
             geos.append(part.simplify(.003));owners.append(code)
     tree=STRtree(geos)
     units=read(ADMIN/'manifest.json')['units']
-    known={p['properties']['adm1_code']:p['properties']['adm0_a3'] for p in features}
-    known.update({p['properties']['iso_3166_2']:p['properties']['adm0_a3'] for p in features if p['properties']['iso_3166_2']})
-    known.update(palestine)
-    def country(key):
-        key=key.removeprefix('admin:')
-        if key.startswith('cod:KP'):return 'PRK'
-        if key.startswith('cod:LA'):return 'LAO'
-        if key.startswith('cod:VN'):return 'VNM'
-        prefix,sep,_=key.partition(':')
-        if sep and prefix in countries:return prefix
-        if re.fullmatch(r'\d{6}|CHN[-:].*',key):return 'CHN'
-        return known.get(key,key if key in countries else None)
+    def coverage(key):
+        """Return a whole-area mark and the set of possible marks, if known."""
+        key=str(key).removeprefix('admin:')
+        if key in known:
+            owner,unit=known[key]
+            mark=mark_for_unit(owner,unit)
+            return mark,{mark} if mark else {EXTRA_MARKS[owner]} if owner in EXTRA_MARKS else set()
+        if key.startswith('cod:KP'):key='PRK'
+        elif key.startswith('cod:LA'):key='LAO'
+        elif key.startswith('cod:VN'):key='VNM'
+        elif re.fullmatch(r'\d{6}|CHN[-:].*',key):key='CHN'
+        else:key=key.partition(':')[0]
+        if key=='PSX':return None,{area for c in palestine.values() if (area:=WHOLE_MARKS.get(c) or SCOPED.get(c))}
+        if key not in countries:return None,None
+        mark=WHOLE_MARKS.get(key)
+        return mark,{mark} if mark else {SCOPED[key]} if key in SCOPED else set()
     def intersect(doc,allowed):
         pieces=[];total=0;covered=defaultdict(float)
         for view,land,frame in frame_tools['region_views'](doc):
@@ -78,14 +93,13 @@ def main():
     masks={};region_codes={}
     records={v['file'] if isinstance(v,dict) else v for v in read(REGIONS/'manifest.json')['regions'].values()}
     for i,file in enumerate(sorted(records),1):
-        d=read(REGIONS/file); ident=d['id']; simple=country(d.get('source_id') or ident)
-        members={country(str(x)) for x in d.get('source_members',[])}
-        allowed=members if members and None not in members and 'PSX' not in members else None
-        if simple=='PSX':allowed=set(palestine.values())
-        if simple in POLICY and not members.difference({simple}):result,codes=True,[simple]
-        elif allowed and len(allowed)==1 and next(iter(allowed)) in POLICY:result,codes=True,sorted(allowed)
-        elif allowed and not allowed.intersection(POLICY):result,codes=None,[]
-        elif simple and simple!='PSX' and not members and not d.get('hierarchy_source_children'):result,codes=None,[]
+        d=read(REGIONS/file); ident=d['id']
+        sources=d.get('source_members') or [d.get('source_id') or ident]
+        refs=[coverage(key) for key in sources]
+        whole={mark for mark,_ in refs}
+        allowed=None if any(areas is None for _,areas in refs) else set().union(*(areas for _,areas in refs))
+        if len(whole)==1 and None not in whole:result,codes=True,sorted(whole)
+        elif allowed==set():result,codes=None,[]
         elif 'extent_m' in d:result,codes=intersect(d,allowed)
         elif d.get('restrictedPath') and ident=='people:korean':result,codes=d['restrictedPath'],['PRK']
         else:result,codes=None,[]
@@ -93,11 +107,12 @@ def main():
         if i%250==0:print('Fitted plates',i,'/',len(records),flush=True)
     admins={};admin_codes={}
     for key,entry in units.items():
-        code=country(key)
-        if code in POLICY:admins[key]=True;admin_codes[key]=[code]
-        elif key=='PSX':
+        mark,possible=coverage(key)
+        if mark:admins[key]=True;admin_codes[key]=[mark]
+        elif possible:
             d=read(ROOT/entry['file'])
-            views={k:intersect(v,set(palestine.values())) for k,v in d['views'].items()}
+            views={k:intersect(v,possible) for k,v in d['views'].items()}
+            if not any(mask for mask,_ in views.values()):continue
             admins[key]={k:mask or False for k,(mask,_) in views.items()}
             admin_codes[key]=sorted({c for _,codes in views.values() for c in codes})
     write(ROOT/'assets/maps/relief/travel-details.json',{'regions':masks,'administrative':admins,

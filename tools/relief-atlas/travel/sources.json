@@ -1,0 +1,155 @@
+{
+  "geoBoundaries": {
+    "CODADM1": {
+      "source": "OpenStreetMap, Wambacher",
+      "license": "Open Data Commons Open Database License 1.0",
+      "licenseURL": "https://www.openstreetmap.org/copyright",
+      "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/COD/ADM1/geoBoundaries-COD-ADM1_simplified.geojson"
+    },
+    "COLADM2": {
+      "source": "Departamento Administrativo Nacional de Estadistica",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "licenseURL": "https://geoportal.dane.gov.co/?descarga-marco-geoestadistico-nacional",
+      "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/COL/ADM2/geoBoundaries-COL-ADM2_simplified.geojson"
+    },
+    "CRIADM2": {
+      "source": "geoBoundaries, Wikimedia Commons",
+      "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+      "licenseURL": "https://commons.wikimedia.org/wiki/File:Mapa_de_cantones_de_Costa_Rica.svg",
+      "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/CRI/ADM2/geoBoundaries-CRI-ADM2_simplified.geojson"
+    },
+    "ETHADM2": {
+      "source": "Open Africa, Code for Ethiopia",
+      "license": "Open Data Commons Open Database License 1.0",
+      "licenseURL": "https://africaopendata.org/dataset/ethiopia-shapefiles",
+      "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/ETH/ADM2/geoBoundaries-ETH-ADM2_simplified.geojson"
+    },
+    "IDNADM2": {
+      "source": "Badan Pusat Statistik (BPS - Statistics Indonesia), World Food Programme, OCHA ROAP",
+      "license": "Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+      "licenseURL": "https://data.humdata.org/dataset/indonesia-administrative-boundary-polygons-lines-and-places-levels-0-4b",
+      "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IDN/ADM2/geoBoundaries-IDN-ADM2_simplified.geojson"
+    },
+    "JAMADM2": {
+      "source": "Justin Meyers, Planning Office of Jamaica",
+      "license": "Open Data Commons Open Database License 1.0",
+      "licenseURL": "https://github.com/justinelliotmeyers/official_jamaica_administrative_boundary_shapefile/blob/master/Source_License.txt",
+      "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/JAM/ADM2/geoBoundaries-JAM-ADM2_simplified.geojson"
+    },
+    "KENADM1": {
+      "source": "RCMRD GeoPortal, Africa GeoPortal",
+      "license": "Public Domain",
+      "licenseURL": "https://rcmrd.africageoportal.com/datasets/africageoportal::kenya-county-boundaries/about",
+      "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/KEN/ADM1/geoBoundaries-KEN-ADM1_simplified.geojson"
+    },
+    "KENADM2": {
+      "source": "IEBC, OCHA ROSEA",
+      "license": "Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+      "licenseURL": "https://data.humdata.org/dataset/ken-administrative-boundaries",
+      "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/KEN/ADM2/geoBoundaries-KEN-ADM2_simplified.geojson"
+    },
+    "LBNADM2": {
+      "source": "geoBoundaries, Wikipedia",
+      "license": "Public Domain",
+      "licenseURL": "https://commons.wikimedia.org/wiki/File:Lebanon_municipalities.png",
+      "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/LBN/ADM2/geoBoundaries-LBN-ADM2_simplified.geojson"
+    },
+    "MOZADM2": {
+      "source": "Mozambique INE (Instituto Nacional de Estatistica), OCHA ROSEA",
+      "license": "Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+      "licenseURL": "https://data.humdata.org/dataset/mozambique-administrative-levels-0-3",
+      "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/MOZ/ADM2/geoBoundaries-MOZ-ADM2_simplified.geojson"
+    },
+    "PNGADM2": {
+      "source": "OCHA ROAP, Papua New Guinea National Statistics Office",
+      "license": "Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+      "licenseURL": "https://data.humdata.org/dataset/papua-new-guinea-admin-level-0-international-boundaries",
+      "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/PNG/ADM2/geoBoundaries-PNG-ADM2_simplified.geojson"
+    },
+    "RWAADM2": {
+      "source": "Open Data Rwanda",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "licenseURL": "http://www.statistics.gov.rw/terms-use",
+      "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/RWA/ADM2/geoBoundaries-RWA-ADM2_simplified.geojson"
+    },
+    "THAADM2": {
+      "source": "Royal Thai Survey Department, OCHA ROAP",
+      "license": "Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+      "licenseURL": "https://data.humdata.org/dataset/thailand-administrative-boundaries",
+      "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/THA/ADM2/geoBoundaries-THA-ADM2_simplified.geojson"
+    },
+    "VENADM2": {
+      "source": "Efrain Porto Tapiquen Geografia, SIG y Estudios Ambientales",
+      "license": "Open Data Commons Open Database License 1.0",
+      "licenseURL": "https://twitter.com/WMgeoLab/status/1251983690709827590",
+      "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/VEN/ADM2/geoBoundaries-VEN-ADM2_simplified.geojson"
+    },
+    "XKXADM2": {
+      "source": "OpenStreetMap, Wambacher",
+      "license": "Creative Commons Attribution-ShareAlike 2.0",
+      "licenseURL": "https://www.openstreetmap.org/copyright",
+      "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/XKX/ADM2/geoBoundaries-XKX-ADM2_simplified.geojson"
+    }
+  },
+  "municipal": {
+    "cape-town": {
+      "url": "https://citymaps.capetown.gov.za/agsext/rest/services/Search_Layers/SL_WGDB_OFC_SBRB/MapServer/0/query",
+      "field": "OFC_SBRB_NAME",
+      "names": [
+        "HANOVER PARK",
+        "MANENBERG"
+      ],
+      "source": "City of Cape Town, official suburbs"
+    },
+    "montevideo": {
+      "url": "https://services5.arcgis.com/Th0Tmkhiy5BQYoxP/arcgis/rest/services/Barrios_montevideo/FeatureServer/0/query",
+      "field": "NOMBBARR",
+      "names": [
+        "Casavalle",
+        "Malvin Norte",
+        "La Teja",
+        "Cerro"
+      ],
+      "source": "Sistema Nacional de Emergencias, Montevideo statistical neighbourhoods (INE)"
+    },
+    "trinidad": {
+      "url": "https://services3.arcgis.com/x3I4DqUw3b3MfTwQ/arcgis/rest/services/Trinidad_and_Tobago_Communities_Updated_08052020/FeatureServer/0/query",
+      "field": "COMM_NAME",
+      "names": [
+        "Barataria",
+        "Beetham Estate",
+        "Belmont - Trinidad",
+        "Carenage",
+        "Cocorite",
+        "Laventille",
+        "Morvant"
+      ],
+      "source": "Trinidad and Tobago Communities, census community boundaries"
+    }
+  },
+  "disputed": "https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_0_disputed_areas.zip",
+  "darien": {
+    "source": "https://download.geonames.org/export/dump/PA.zip",
+    "license": "GeoNames, CC BY 4.0",
+    "points": [
+      [
+        "3712980",
+        "Punta Carreto",
+        -77.55142,
+        8.77767
+      ],
+      [
+        "3699980",
+        "Yaviza",
+        -77.69276,
+        8.15835
+      ],
+      [
+        "3702837",
+        "Punta Piña",
+        -78.20433,
+        7.55958
+      ]
+    ]
+  }
+}

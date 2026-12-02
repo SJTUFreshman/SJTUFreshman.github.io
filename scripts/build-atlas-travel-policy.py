@@ -42,7 +42,6 @@ PARTITIONS = [
     (('MDA',), 'https://warwatch.ch/situations/international-armed-conflict-between-moldova-and-russian-federation/'),
     (('GEO',), 'https://warwatch.ch/situations/international-armed-conflict-between-georgia-and-russian-federation/'),
     (('MAR','SAH'), 'https://warwatch.ch/situations/international-armed-conflict-between-morocco-and-western-sahara/'),
-    (('IND','PAK','KAS'), 'https://peacekeeping.un.org/en/factsheet/unmogip'),
     (('SRB','KOS'), 'https://nato.int/en/what-we-do/operations-and-missions/natos-role-in-kosovo'),
     (('SOM','SOL'), 'https://www.euaa.europa.eu/somalia-security-situation/27-sool-sanaag-cayn-and-north-eastern-state-nes'),
     (('LBY',), 'https://unsmil.unmissions.org/en/unsmil-mandate'),
@@ -52,7 +51,6 @@ TITLES = {
     'PRK':label('North Korea','北韩','北韓'), 'gaza':label('Gaza Strip','加沙地带','加薩走廊'),
     'west-bank':label('West Bank','约旦河西岸','約旦河西岸'), 'VAT':label('Holy See (Vatican City)','圣座（梵蒂冈）','聖座（梵蒂岡）'),
     'CNM':label('UN buffer zone in Cyprus','塞浦路斯联合国缓冲区','賽普勒斯聯合國緩衝區'),
-    'KAS':label('Siachen Glacier','锡亚琴冰川','錫亞琴冰川'),
 }
 
 def inputs(cache, refresh):
@@ -171,13 +169,36 @@ def build(cache,as_of):
             '秘鲁检察机关记录了利马和卡亚俄公共交通业遭勒索、从业人员反复遇袭身亡的情况。')}
     for codes,link in PARTITIONS:
         for code in codes:marks[code]['division']={'url':link}
-    # The atlas owner distinguishes the two Korean destinations within one cultural map.
+    # A national statistic or the presence of a domestic conflict is a review
+    # candidate. Only separately established national grounds cover the country.
+    review=read(ROOT/'tools/relief-atlas/travel/review.json')
     entries={}
+    candidates=set(marks)|{'KAS'}
+    reviewed=set(review['withdrawn'])
     for code,reasons in sorted(marks.items()):
-        entries[code]={'name':names[code],'reasons':reasons}
+        national={k:v for k,v in reasons.items() if k in ('personal','diplomacy','esta')}
+        if code in review['nationwide']:
+            national={**reasons,'coverage':{'url':review['nationwide'][code]}}
+        if national:
+            entries[code]={'name':names[code],'reasons':national}
+            reviewed.add(code)
+    for region in review['regions']:
+        owners=set(region['reviewed'])
+        reviewed.update(owners)
+        if not owners.intersection(candidates):continue
+        scope={k:region[k] for k in ('units','territories') if k in region}
+        if 'areas' in region:scope['geometry']=list(region['areas'])
+        entries[region['id']]={'name':label(*region['title']),'scope':scope,
+            'reasons':{region['reason']:{'url':region['url'],'note':label(*region['note'])}}}
+    for code,rule in review['travelHistoryTerritories'].items():
+        entry=entries[code]
+        entry['scope']={'territories':rule['territories']}
+        entry['reasons']['esta'].update(url=rule['source'],note=label(*rule['note']))
+        reviewed.update(rule['territories'])
+    if candidates-reviewed:print('Awaiting geographic corroboration:',', '.join(sorted(candidates-reviewed)))
     return {'asOf':as_of,'conflictSnapshot':snapshot['meta']['generated_at'][:10],
             'sources':{'diplomacy':MFA,'bhutan':BHUTAN,'esta':CBP,'gang':HOMICIDE,'markets':INDEX,'conflict':WAR,'events':UCDP},
-            'entries':entries}
+            'entries':dict(sorted(entries.items()))}
 
 
 if __name__=='__main__':

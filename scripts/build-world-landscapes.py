@@ -25,7 +25,7 @@ from shapely.ops import transform, unary_union
 from shapely.strtree import STRtree
 
 from atlas_places import label, SIMPLIFIED, TRADITIONAL
-from atlas_travel import POLICY, LABELS, path_of, polygons
+from atlas_travel import WHOLE_MARKS, UNIT_MARKS, SCOPED, LABELS, path_of, polygons, unit_clips
 from world_atlas_sources import BUILT, CACHE, OUT, ROOT, world_divisions, natural_earth, read, source, write
 from world_regions import group_for, SOURCES
 
@@ -186,10 +186,54 @@ def article(record,bank):
     return result
 
 
+def urban_frame(geo,frame,focus):
+    if focus:
+        lon,lat=focus['lngLat']
+        radius=max(4,min(44,3+math.sqrt(focus['population'])*.017))
+    else:
+        center=frame.land.representative_point();lon,lat=center.x,center.y
+        radius=max(.65,min(14,frame.metre*W/2800))
+    return Frame(geo,(lon,lat,radius))
+
+
+def apply_book_travel(book, country_shape, unit_shapes):
+    code=book['code']
+    whole=WHOLE_MARKS.get(code)
+    book['restricted']=bool(whole)
+    book.pop('travel',None)
+    if whole:
+        if whole!=code:book['travel']={'code':whole}
+        return
+    if code not in SCOPED:return
+    unit_marks=dict(UNIT_MARKS.get(code,{}))
+    if not unit_marks.keys()<=book['units'].keys():
+        raise ValueError(f'Missing marked administrative area in {code}')
+    shapes={u:unit_shapes[u] for u in book['units']}
+    clips=unit_clips(code,shapes)
+    region_masks={}
+    def descendants(key):
+        if key in book['units']:return [key]
+        return [unit for child in book['regions'][key]['children'] for unit in descendants(child)]
+    for key in book['regions']:
+        members=descendants(key)
+        marked=[u for u in members if u in unit_marks or u in clips]
+        if not marked:continue
+        shape=country_shape if key=='@' else make_valid(unary_union([unit_shapes[u] for u in members]))
+        # Reuse the exact frame used for this plate's terrain and child hit areas.
+        path=True if all(u in unit_marks for u in members) else Frame(shape).vector(
+            make_valid(unary_union([clips.get(u,unit_shapes[u]) for u in marked])).intersection(shape))
+        if path:region_masks[key]={'path':path,'codes':[SCOPED[code]]}
+    for u,piece in clips.items():
+        unit=book['units'][u];frame=Frame(shapes[u])
+        close=urban_frame(shapes[u],frame,book['places'].get(unit['focus']))
+        unit_marks[u]={'code':SCOPED[code],'whole':frame.vector(piece),'urban':close.vector(piece)}
+    book['travel']={'units':unit_marks,'regions':region_masks}
+
+
 def country_book(code,country,units,places,tree,grid):
     geo=make_valid(country['geometry']); pack=bytearray()
     doc={'code':code,'title':country['title'],'qid':country.get('qid'),'source':HDX if code in LABELS else NE,
-         'restricted':code in POLICY,'regions':{},'units':{},'places':{}}
+         'restricted':False,'regions':{},'units':{},'places':{}}
     groups=defaultdict(list);group_names={};all_shapes={}
     if not units:
         units=[{'id':code,'title':country['title'],'qid':country.get('qid'),'geo':geo,'group':None}]
@@ -211,12 +255,7 @@ def country_book(code,country,units,places,tree,grid):
         frame=Frame(g)
         whole=anchors(frame,100,80,selected)
         focus=cities[0] if cities else None
-        if focus:
-            x,y=focus['lngLat'];radius=max(4,min(44,3+math.sqrt(focus['population'])*.017))
-        else:
-            center=frame.land.representative_point();x,y=center.x,center.y
-            radius=max(.65,min(14,frame.metre*W/2800))
-        close=Frame(g,(x,y,radius))
+        close=urban_frame(g,frame,focus)
         urban=anchors(close,100,80,selected)
         if focus:doc['places'][focus['id']]=focus
         doc['units'][key]={'title':unit['title'],'qid':unit.get('qid'),'whole':whole,'urban':urban,'focus':focus['id'] if focus else None}
@@ -236,6 +275,7 @@ def country_book(code,country,units,places,tree,grid):
     root_children.update({k:g for k,g in all_shapes.items() if k not in grouped})
     region('@',country['title'],geo,root_children)
     if groups:doc['groupSource']=SOURCES[code]
+    apply_book_travel(doc,geo,all_shapes)
     write(OUT/'countries'/(code+'.json'),doc)
     (OUT/'countries'/(code+'.wgd')).write_bytes(pack)
 

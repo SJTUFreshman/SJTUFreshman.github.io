@@ -15,7 +15,7 @@ from shapely.geometry import box, shape
 from shapely.ops import transform, unary_union
 
 from atlas_places import label, SIMPLIFIED
-from atlas_travel import POLICY, GAZA, WEST_BANK, LABELS, mask_file, path_of, pixel_transform, regional_masks
+from atlas_travel import POLICY, WHOLE_MARKS, SCOPED, GAZA, WEST_BANK, LABELS, mark_for_unit, mark_geometries, mask_file, path_of, pixel_transform, regional_masks, unit_clips
 from footprint_web_geometry import rings
 from world_atlas_sources import ROOT, OUT, divisions, world_divisions, natural_earth, read, source, write
 
@@ -221,41 +221,99 @@ def update_travel():
     runtime=read(RELIEF/'world-runtime.json')
     preview=read(RELIEF/'world-preview.json')
     hits=read(RELIEF/preview['hit_file'])
-    def mark(rows):
+    geography={r['ADM0_A3']:make_valid(r['geometry']) for r in natural_earth('countries.zip')}
+    unit_shapes={};country_units={}
+    for f in divisions():
+        p=f['properties'];unit=p['adm1_code']
+        country=p['adm0_a3']
+        if country in SCOPED:
+            unit_shapes[unit]=make_valid(shape(f['geometry']))
+            country_units.setdefault(country,{})[unit]=unit_shapes[unit]
+        if unit in (GAZA,WEST_BANK):
+            geography[unit]=geography['gaza' if unit==GAZA else 'west-bank']=make_valid(shape(f['geometry']))
+    for f in read(ROOT/'tools/relief-atlas/regions/palestine-governorates.json')['features']:
+        p=f['properties'];unit=p['id']
+        unit_shapes[unit]=make_valid(shape(f['geometry']))
+        country_units.setdefault(p['part'],{})[unit]=unit_shapes[unit]
+    mark_shapes=mark_geometries(geography,unit_shapes)
+    pixels=pixel_transform(WORLD)
+    scoped={k:transform(pixels,g) for k,g in mark_shapes.items() if 'scope' in POLICY[k]}
+    shape_of=load('world_travel_coverage','build-region-coverage.py').shape_of
+
+    def local_hit(r,slug,area,tolerance):
+        names={}
+        for lang,parent in r['label'].items():
+            place=POLICY[slug]['name'][lang]
+            names[lang]=place if place.startswith(parent+' · ') else parent+' · '+place
+        return {**r,'id':f'world-travel:{slug}:{r["id"]}','restricted':slug,
+                'label':names,'path':land_path(area,tolerance)}
+
+    clips={code:unit_clips(code,units) for code,units in country_units.items()}
+    def mark_units(rows,tolerance):
+        result=[]
         for r in rows:
-            ident=r['id']
-            if ident.startswith('world-unit:'):
-                code=r['root'][6:].split('/')[0] if r['root'].startswith('world:') else 'CHN'
-            else:code=ident.removeprefix('world-country:')
-            if code in POLICY:r['restricted']=code
+            if r['id'].startswith('world-travel:'):continue
+            code=r['root'][6:].partition('/')[0] if r['root'].startswith('world:') else 'CHN'
+            unit=r['id'].removeprefix('world-unit:')
+            mark=mark_for_unit(code,unit)
+            if mark:r['restricted']=mark
             else:r.pop('restricted',None)
+            result.append(r)
+            if unit in clips.get(code,{}):
+                result.append(local_hit(r,SCOPED[code],transform(pixels,clips[code][unit]),tolerance))
+        rows[:]=result
+
+    def mark_overview(rows, tolerance):
+        result=[]
+        for r in rows:
+            if r['id'].startswith('world-travel:'):continue
+            code=r['id'].removeprefix('world-country:')
+            mark=WHOLE_MARKS.get(code)
+            if mark:r['restricted']=mark
+            else:r.pop('restricted',None)
+            result.append(r)
+            # Keep country and cultural navigation in its normal stacking order.
+            # A pointer over the marked part keeps the underlying region's click target.
+            if r['id'].startswith('world-culture:'):
+                owner=r['id'].removeprefix('world-culture:').partition(':')
+                if owner[1] and owner[0] not in SCOPED:continue
+                parent=shape_of(r['path']);candidates=scoped.items()
+            elif code in SCOPED:
+                slug=SCOPED[code]
+                parent=transform(pixels,geography[code]);candidates=[(slug,scoped[slug])]
+            else:continue
+            for slug,area in candidates:
+                if not parent.intersects(area):continue
+                overlap=parent.intersection(area)
+                if overlap.area<.00001:continue
+                result.append(local_hit(r,slug,overlap,tolerance))
+        rows[:]=result
+
     overview=runtime['overview']['regions']
-    mark(overview);mark(hits['views']['overview'])
+    mark_overview(overview,.26);mark_overview(hits['views']['overview'],1.0)
     write(RELIEF/preview['hit_file'],hits)
-    for filename in (runtime['regions_file'],hits['view_files']['detail']):
-        rows=read(RELIEF/filename);mark(rows);write(RELIEF/filename,rows)
-    paths={r['restricted']:r['path'] for r in overview if r.get('restricted')}
+    for filename,tolerance in ((runtime['regions_file'],.26),(hits['view_files']['detail'],1)):
+        rows=read(RELIEF/filename);mark_units(rows,tolerance);write(RELIEF/filename,rows)
+    paths={r['restricted']:r['path'] for r in overview if r.get('restricted') and r['restricted'] not in scoped}
+    paths.update({mark:land_path(area,.26) for mark,area in scoped.items()})
     if set(paths)!=set(POLICY):raise ValueError(f'Travel destinations without world geometry: {set(POLICY)-set(paths)}')
-    geography={r['ADM0_A3']:r['geometry'] for r in natural_earth('countries.zip')}
-    points={};pixels=pixel_transform(WORLD)
+    points={}
     for code in paths:
-        if code not in geography:continue
-        projected=transform(pixels,make_valid(geography[code]))
+        if code in LABELS:continue
+        projected=scoped[code] if code in scoped else transform(pixels,geography[code])
         if projected.area<32:
             anchor=max(getattr(projected,'geoms',[projected]),key=lambda p:p.area).representative_point()
             points[code]=[round(anchor.x,2),round(anchor.y,2)]
     mask=mask_file(RELIEF,'world',WIDTH,HEIGHT,paths)
     for file,data in [('world-runtime.json',runtime),('world-preview.json',preview)]:
         data.update(travel_mask=mask,travel_points=points);write(RELIEF/file,data)
-    for f in divisions():
-        key=f['properties']['adm1_code']
-        if key in (GAZA,WEST_BANK):geography[key]=make_valid(shape(f['geometry']))
-    regional_masks(geography)
+    regional_masks(geography,mark_shapes)
+    landscapes=load('world_travel_books','build-world-landscapes.py')
     for path in (OUT/'countries').glob('*.json'):
         book=read(path)
-        if book.get('restricted')!=(path.stem in POLICY):
-            book['restricted']=path.stem in POLICY
-            write(path,book)
+        previous=(book.get('restricted'),book.get('travel'))
+        landscapes.apply_book_travel(book,geography.get(path.stem),unit_shapes)
+        if previous!=(book['restricted'],book.get('travel')):write(path,book)
     print(len(paths),'travel masks and',len(points),'small-territory locators',flush=True)
 
 

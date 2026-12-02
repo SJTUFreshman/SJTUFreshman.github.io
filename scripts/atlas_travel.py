@@ -1,24 +1,75 @@
 """Personal travel markings. A mark follows the specified land, independent of a cultural grouping."""
-from pathlib import Path
+from collections import defaultdict
+from functools import cache
+import gzip
+import json
+import runpy
 from xml.etree import ElementTree as ET
 
 import numpy as np
 from pyproj import Transformer
 from shapely import make_valid
-from shapely.geometry import GeometryCollection, MultiPolygon, Polygon, box
+from shapely.geometry import Polygon, box, shape
 from shapely.ops import transform, unary_union
 
 from footprint_web_geometry import compact_path
 from world_atlas_sources import ROOT, read, write
 
 POLICY = read(ROOT/'assets/maps/relief/travel-policy.json')['entries']
-COUNTRIES = frozenset(code for code in POLICY if len(code)==3)
+WHOLE_MARKS = {code:code for code,entry in POLICY.items() if 'scope' not in entry}
+UNIT_MARKS = defaultdict(dict)
+SCOPED = {}
+EXTRA_MARKS = {}
+for mark,entry in POLICY.items():
+    scope=entry.get('scope',{})
+    for territory in scope.get('territories',[]):
+        WHOLE_MARKS[territory]=mark
+    for country,units in scope.get('units',{}).items():
+        UNIT_MARKS[country].update(dict.fromkeys(units,mark))
+        SCOPED[country]=mark
+    for country in scope.get('geometry',[]):
+        EXTRA_MARKS[country]=SCOPED[country]=mark
 GAZA = 'GAZ+00?'
 WEST_BANK = 'WEB+00?'
 LABELS = {
     'gaza': {'en':'Gaza Strip','zh-CN':'加沙地带','zh-TW':'加薩走廊'},
     'west-bank': {'en':'West Bank','zh-CN':'约旦河西岸','zh-TW':'約旦河西岸'},
 }
+
+def mark_for_unit(country, unit):
+    return UNIT_MARKS.get(country,{}).get(unit) or WHOLE_MARKS.get(country)
+
+@cache
+def local_areas():
+    data=json.loads(gzip.decompress((ROOT/'tools/relief-atlas/travel/local-areas.geojson.gz').read_bytes()))
+    return {f['properties']['country']:make_valid(shape(f['geometry'])) for f in data['features']
+            if EXTRA_MARKS.get(f['properties']['country'])==f['properties']['mark']}
+
+
+def unit_clips(country, shapes):
+    """Keep each named local area inside the original outline of its parent unit."""
+    if country not in EXTRA_MARKS:return {}
+    area=local_areas()[country]
+    result={}
+    for unit,land in shapes.items():
+        if unit in UNIT_MARKS.get(country,{}) or not area.intersects(land):continue
+        pieces=polygons(area.intersection(land))
+        if pieces and sum(p.area for p in pieces)>0.0000002:
+            result[unit]=unary_union(pieces)
+    return result
+
+
+def mark_geometries(territories, units):
+    """Use the same land components for the global mask and fitted cultural plates."""
+    pieces=defaultdict(list)
+    for territory,mark in WHOLE_MARKS.items():
+        pieces[mark].append(territories[territory])
+    for unit_marks in UNIT_MARKS.values():
+        for unit,mark in unit_marks.items():
+            pieces[mark].append(units[unit])
+    for country,mark in EXTRA_MARKS.items():pieces[mark].append(local_areas()[country])
+    return {mark:make_valid(unary_union(parts)) if len(parts)>1 else make_valid(parts[0])
+            for mark,parts in pieces.items()}
 
 
 def polygons(shape):
@@ -86,21 +137,27 @@ def split_palestine(meta, source, geography):
     return result
 
 
-def regional_masks(geography, directory=ROOT/'assets/maps/relief'):
+def regional_masks(geography, marks, directory=ROOT/'assets/maps/relief'):
     from footprint_web_geometry import HIT_TOLERANCE
     preview=read(directory/'atlas-preview.json')
     combined=read(directory/'atlas-runtime.json')
     sources=read(directory/'atlas.json')['maps']
+    entries=read(ROOT/'assets/maps/hierarchy/manifest.json')['entryPoints']
+    shape_of=runpy.run_path(str(ROOT/'scripts/build-region-coverage.py'))['shape_of']
     preview['placeNames'].update(LABELS)
     for key,source in sources.items():
         meta=read(directory/f'{key}-runtime.json')
         hits=read(directory/f'{key}-hits.json')
+        for data in (meta,hits):
+            for view,rows in data.get('territories',{}).items():
+                data['territories'][view]=[r for r in rows if not r['id'].startswith('travel-area:')]
         # Some maps draw a country as several cultural or provincial shapes.
         paths={}
         for item in source['overview']['regions']:
             code=item.get('country') or item['id']
-            if code in COUNTRIES:
-                paths[code]=paths.get(code,'')+compact_path(item.get('boundary_path') or item['path'],2.5,1)
+            mark=WHOLE_MARKS.get(code)
+            if mark:
+                paths[mark]=paths.get(mark,'')+compact_path(item.get('boundary_path') or item['path'],2.5,1)
         if key=='europe_usa':
             replacements=split_palestine(meta,source,geography)
             for r in replacements:
@@ -115,7 +172,8 @@ def regional_masks(geography, directory=ROOT/'assets/maps/relief'):
         def mark(item,originals):
             ident=item['id']
             code='PRK' if ident=='peninsula:korea-north' else originals.get(ident,{}).get('country',ident)
-            if code in POLICY:item['restricted']=code
+            travel=mark_for_unit(code,ident)
+            if travel:item['restricted']=travel
             else:item.pop('restricted',None)
         for view,items in hits['views'].items():
             layer=source if view=='detail' else source[view]
@@ -123,6 +181,32 @@ def regional_masks(geography, directory=ROOT/'assets/maps/relief'):
             for item in [*items,*meta.get('territories',{}).get(view,[])]:
                 mark(item,originals)
             for item in (meta if view=='detail' else meta[view])['regions']:mark(item,originals)
+            if view not in ('overview','detail'):continue
+            candidates=[*originals.values(),*meta.get('territories',{}).get(view,[])]
+            pixels=pixel_transform(source)
+            local_hits=[]
+            for item in candidates:
+                country=item.get('country') or item['id']
+                slug=SCOPED.get(country)
+                if not slug:continue
+                parent_path=item.get('boundary_path') or item.get('path')
+                if not parent_path:continue
+                footprint=make_valid(transform(pixels,marks[slug])).intersection(shape_of(parent_path))
+                if not polygons(footprint):continue
+                path=path_of(footprint.simplify(.5))
+                if view=='overview':paths[slug]=paths.get(slug,'')+path
+                entry=entries.get(f'{key}:{view}:{item["id"]}',{}).get('start',[])
+                root=item.get('root') or next(iter(entry),'world:'+country)
+                local_hits.append({'id':f'travel-area:{slug}:{item["id"]}','root':root,'label':POLICY[slug]['name'],
+                    'restricted':slug,'visited':item.get('visited',False),'replaces':[],'boundary_path':path})
+            if key=='europe_usa' and 'CNM' in WHOLE_MARKS and 'CYP' in originals and 'CNM' not in originals:
+                slug=WHOLE_MARKS['CNM'];path=path_of(transform(pixels,geography['CNM']).simplify(.15))
+                if view=='overview':paths[slug]=path
+                local_hits.append({'id':'travel-area:'+slug,'root':'world:CNM','label':POLICY[slug]['name'],
+                    'restricted':slug,'visited':False,'replaces':[],'boundary_path':path})
+            if local_hits:
+                meta.setdefault('territories',{}).setdefault(view,[]).extend(local_hits)
+                hits.setdefault('territories',{}).setdefault(view,[]).extend(local_hits)
         if paths:
             file=mask_file(directory,key,source['width'],source['height'],paths,source.get('insets',[]))
             meta['travel_mask']=preview['maps'][key]['travel_mask']=file
