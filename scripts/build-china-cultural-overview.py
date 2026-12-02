@@ -265,8 +265,7 @@ def package_layer(archive, destination, atlas):
     archive, destination = Path(archive).resolve(), Path(destination)
     cultural = archive / 'cultural'
     metadata = read_json(cultural / 'data/china.json')
-    if metadata.get('classification_version'):
-        apply_cultural_labels(metadata)
+    apply_cultural_labels(metadata)
     report = read_json(cultural / 'renders/china-render.json')
     native = cultural / 'renders/china-colour.png'
     if digest(native) != report['outputs'][native.name] or report.get('postprocessing') != 'none':

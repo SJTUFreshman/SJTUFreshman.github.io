@@ -206,8 +206,8 @@ def stage_atlas(archive, published, verified, destination):
         overview_metadata, overview_report = verified["overview"][identifier]
         overview = current["overview"]
         overview["regions"] = recolour_regions(overview["regions"], overview_metadata["regions"])
-        if identifier == "east_asia" and overview.get("classification_version"):
-            apply_cultural_labels(overview, partial=True)
+        if identifier == "east_asia":
+            apply_cultural_labels(overview)
         overview["source_archive"] = archive_name(archive / "overview")
         overview["relief_source_archive"] = current["source_archive"]
         overview["outputs"] = deepcopy(overview_report["outputs"])

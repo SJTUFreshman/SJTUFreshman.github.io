@@ -25,7 +25,7 @@ from shapely.affinity import affine_transform
 from shapely.geometry import box, shape
 from shapely.ops import transform, unary_union
 
-from footprint_cultural_labels import apply_cultural_labels
+from footprint_cultural_labels import apply_cultural_labels, verify_cultural_config
 
 ROOT = Path(__file__).resolve().parents[1]
 STYLE_PATH = ROOT / "tools/relief-atlas/footprints-style.json"
@@ -60,6 +60,7 @@ def overview_root(identifier, render_root=None):
 def china_cultural_units(builder):
     cultural = builder.load_module(ROOT / "scripts/build-china-cultural-overview.py", "china_cultural")
     metadata = read_json(ROOT / STYLE["cultural_archive"] / "data/china.json")
+    verify_cultural_config(metadata)
     apply_cultural_labels(metadata)
     projection = Transformer.from_crs(builder.raster_aligned_crs(metadata["projection"]), "EPSG:4326", always_xy=True)
     west, south, east, north = metadata["extent_km"]
@@ -309,7 +310,8 @@ def package(identifiers=None, render_root=None, encode_images=True):
         source_root = overview_root(identifier, render_root)
         metadata = read_json(source_root / "data" / (identifier + ".json"))
         if identifier == "east_asia":
-            apply_cultural_labels(metadata, partial=True)
+            verify_cultural_config(metadata, partial=True)
+            apply_cultural_labels(metadata)
         regions = metadata["regions"]
         update_visited(regions, visits)
         overview = {"unit": metadata["overview_unit"], "regions": regions,
@@ -351,8 +353,7 @@ def package(identifiers=None, render_root=None, encode_images=True):
         atlas["maps"][identifier]["projection"] = builder.raster_aligned_crs(atlas["maps"][identifier]["projection"])
     cultural = atlas["maps"].get("china", {}).get("cultural")
     if cultural and "china" in identifiers:
-        if cultural.get("classification_version"):
-            apply_cultural_labels(cultural)
+        apply_cultural_labels(cultural)
         culture_builder = builder.load_module(ROOT / "scripts/build-china-cultural-overview.py", "china_cultural")
         visited_names = set(read_json(ROOT / "site_content.json")["life"]["footprints"]["visited_china"])
         culture_builder.update_visited(cultural["regions"], visited_names)
