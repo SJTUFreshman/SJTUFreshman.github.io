@@ -225,6 +225,8 @@ node scripts/validate-star-map.cjs --serve footprints
 
 更换地理范围时先更新 `review.json`，然后运行 `python scripts/build-atlas-travel-areas.py`。原始下载缓存于 `.render-work`，用于离线重建的小范围几何及其来源清单保存在 `tools/relief-atlas/travel/`。运行 `python scripts/build-atlas-travel-policy.py --as-of YYYY-MM-DD`、`python scripts/build-world-atlas.py --travel-only` 和 `python scripts/build-atlas-travel-details.py` 即可更新四张地图、文化区和行政区双模型。运行 `scripts/validate-world-geography.py` 可检查地理范围，`scripts/validate-world-atlas.cjs` 可检查桌面和触屏交互。
 
+地图名称或说明文字变动后，运行 `python scripts/build-edukai-subset.py --check` 检查新增字形。缺字时运行同一脚本重建字体，并一同提交字体文件和样式表中的版本号。
+
 在仓库根目录重建世界资料时，按以下顺序运行。需要 NumPy、SciPy、Shapely、pyproj、rasterio、GeoPandas、pyogrio、Pillow、requests 和 OpenCC。首次运行会下载原始高程及公开数据到 `.render-work/world-sources/`。国家资料、分区几何、可旋转地形的采样网格、照片和署名发布在 `assets/maps/world-atlas/`。每个国家按需载入。
 
 ```sh

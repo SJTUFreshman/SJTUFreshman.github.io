@@ -1,6 +1,6 @@
 @font-face {
     font-family: 'Lanmi Kai';
-    src: url('../../../fonts/lanmi-site-subset.woff2?v=4b63992a52c3') format('woff2');
+    src: url('../../../fonts/lanmi-site-subset.woff2?v=9c2b86d7b733') format('woff2');
     size-adjust: 120%;
     font-weight: 400;
     font-style: normal;
@@ -10,7 +10,7 @@
 
 @font-face {
     font-family: 'EduKai';
-    src: url('../../../fonts/edukai-site-subset.woff2?v=ad3272ee097a') format('woff2');
+    src: url('../../../fonts/edukai-site-subset.woff2?v=faaf8bae7eb2') format('woff2');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -46,7 +46,7 @@
 
 @font-face {
     font-family: 'Site WenKai';
-    src: url('../../../fonts/wenkai-site-subset.woff2?v=fca34b05a2b6') format('woff2');
+    src: url('../../../fonts/wenkai-site-subset.woff2?v=099fbbb777e3') format('woff2');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
