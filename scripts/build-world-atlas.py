@@ -141,6 +141,9 @@ def build():
         return 'world:'+code
     for row in countries:
         code=row['ADM0_A3'];geom=make_valid(row['geometry'])
+        if code=='SGP':
+            from world_atlas_sources import singapore_land
+            geom=singapore_land()
         if code=='VNM':geom=unary_union([g for k,g in lookup.items() if k.startswith('cod:VN')])
         land.append(transform(pixels,geom))
         if code=='PSX':continue
@@ -177,7 +180,7 @@ def build():
         name=label(en,SIMPLIFIED.convert(cn) if cn else en)
         if not cn and code in country_names:
             c=country_names[code];name=label(c['en']+' (unassigned area)',c['zh-CN']+'（未分区）',c['zh-TW']+'（未分區）')
-        add(detail,ident,root,lookup[key],key in visited_ids,name)
+        add(detail,ident,root,shape(f['geometry']) if code=='SGP' else lookup[key],key in visited_ids,name)
     for f in read(ROOT/'tools/relief-atlas/regions/palestine-governorates.json')['features']:
         p=f['properties'];code=p['part']
         add(detail,'world-unit:'+p['id'],'world:'+code+'/'+p['id'],make_valid(shape(f['geometry'])),False,p['title'])

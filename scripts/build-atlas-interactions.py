@@ -84,6 +84,9 @@ def install(directory):
                 shape=unary_union([relief.coverage.shape_of(r.get('boundary_path') or r['path']) for r in items])
             add(ids[0] if len(ids)==1 else root,root,ids,shape)
         if mp=='east_asia':
+            from atlas_singapore import publish_inset, NAME
+            publish_inset(next(i for i in metadata['insets'] if i['id']=='singapore'),directory)
+            names['SGP']=NAME
             north=next(r for r in original if r['id']=='PRK')
             north_shape=relief.coverage.shape_of(north.get('boundary_path') or north['path'])
             def country_codes(prefix):return [r['id'] for r in original if r['id'].startswith(prefix)]
@@ -123,8 +126,8 @@ def install(directory):
     write(directory/'atlas-runtime.json',combined)
     cards=relief.load('regional_cards','build-footprint-previews.py')
     for mp,m in combined['maps'].items():
-        for view in m.get('territories',{}):
-            if view not in m:continue
+        for view in [*m.get('territories',{}),*(['detail'] if mp=='east_asia' else [])]:
+            if view!='detail' and view not in m:continue
             cards.draw_territory_card(m,view,directory,directory/manifest['maps'][mp]['views'][view]['image'])
     from atlas_travel import regional_masks
     regional_masks({k:v['geometry'] for k,v in lookup.items()},directory)

@@ -51,11 +51,22 @@ def divisions():
     return json.loads(gzip.decompress(NE_ADMIN.read_bytes()))['features']
 
 
+def singapore_land():
+    from shapely import make_valid
+    from shapely.geometry import shape
+    from shapely.ops import unary_union
+    path = ROOT / 'tools/relief-atlas/regions/singapore-land.geojson.gz'
+    features = json.loads(gzip.decompress(path.read_bytes()))['features']
+    return unary_union([make_valid(shape(f['geometry'])) for f in features])
+
+
 def world_divisions():
     """Use the same newer provincial geometry already published on the East Asia map."""
     from shapely import make_valid
     from shapely.geometry import shape,mapping
-    result=[f for f in divisions() if f['properties']['adm0_a3'] not in ('VNM','LAO','PRK')]
+    result=[f for f in divisions() if f['properties']['adm0_a3'] not in ('VNM','LAO','PRK','SGP')]
+    result.append({'geometry':mapping(singapore_land()),'properties':{'adm0_a3':'SGP','adm1_code':'SGP',
+                   'name':'Singapore','name_en':'Singapore','name_zh':'新加坡','admin':'Singapore','wikidataid':'Q334'}})
     folder=ROOT/'tools/relief-atlas/regions'
     from atlas_administered_land import provincial_features
     extra=provincial_features(json.loads(gzip.decompress((folder/'east-asia-admin1.geojson.gz').read_bytes()))['features'])

@@ -53,6 +53,11 @@ def main():
         if isinstance(photo,dict) and photo.get('source') and photo.get('src','').startswith('assets/'):
             known[photo['source']]=photo['src']
     books={p.name:read(p) for p in (OUT/'articles').glob('*.json')}
+    for book in books.values():
+        for item in book.values():
+            p=item.get('photo') or {}
+            if p.get('src','').startswith('assets/') and (ROOT/p['src']).is_file():
+                known[p['source']]=p['src']
     photos={}
     for book in books.values():
         for article in book.values():

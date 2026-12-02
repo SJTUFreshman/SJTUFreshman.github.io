@@ -172,7 +172,9 @@ def main():
             node['previewCaption']={lang:value.replace('·文化资料索引','').replace('·文化資料索引','').replace(' · Cultural index','')
                 for lang,value in node['previewCaption'].items()}
     from atlas_regional_routes import configure_places
+    from atlas_singapore import unify_graph
     configure_places(graph, geography, atlas, context, country_by_entry)
+    unify_graph(graph)
     write(geography_path,geography)
     graph['version']='20261201-atlas-places'
     write(GRAPH,graph)

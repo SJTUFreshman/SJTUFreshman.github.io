@@ -86,13 +86,13 @@ def draw_territory_card(metadata, view, directory, output):
     size=(width*SUPERSAMPLE,height*SUPERSAMPLE)
     scale=size[0]/metadata['width']
     image=resized_image(directory,metadata['image'],size)
-    layer=metadata[view]
-    paint_visits(image,directory,layer.get('color_image'),layer['regions'],scale,cultural=view=='cultural')
-    replacements=metadata['territories'][view]
+    layer=metadata if view=='detail' else metadata[view]
+    paint_visits(image,directory,layer.get('color_image'),layer['regions'],scale,metadata.get('routes',[]) if view=='detail' else (),cultural=view=='cultural')
+    replacements=metadata.get('territories',{}).get(view,[])
     replaced={key for r in replacements for key in r['replaces']}
     current=[r for r in layer['regions'] if r['id'] not in replaced]+replacements
     drawing=ImageDraw.Draw(image,'RGBA')
-    for region in current:
+    for region in current if view!='detail' else []:
         for points in path_rings(region.get('boundary_path',''),scale):
             drawing.line(points,fill=(57,76,74,56),width=1,joint='curve')
     paint_insets(image,metadata,directory,scale)

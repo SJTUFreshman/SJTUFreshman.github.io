@@ -1,7 +1,7 @@
 (function () {
     'use strict';
     const BASE = 'assets/maps/regions/';
-    const VERSION = '20261202-map-outlines';
+    const VERSION = '20261202-city-streets';
     const cache = new Map();
     let active = null;
     let language = 'en';
@@ -189,7 +189,6 @@
         const travel = await travelData();
         const marked = travel.regions[detail.id];
         if (marked) detail.restrictedPath = marked === true ? detail.outline : marked;
-        detail.travelCodes = travel.regionCodes[detail.id];
         detail.settlements = await settlements('regions', detail.id);
         await new Promise((resolve, reject) => {
             const image = new Image();
@@ -274,6 +273,7 @@
     async function hierarchyRecord(id) {
         const graph = await hierarchyIndex(), item = graph.nodes[id];
         if (!item) throw new Error('Unknown atlas hierarchy node: ' + id);
+        if(item.worldKey)return (await worldAtlas()).worldRegion(item.worldKey,VERSION);
         const children = (item.children || []).map(key => graph.nodes[typeof key === 'string' ? key : key.id]).filter(Boolean);
         if (!item.record) throw new Error('Missing landscape for ' + id);
         const base = await resolveDetail(item.record);
@@ -334,6 +334,9 @@
         await load();
     }
     async function initialRecord(options) {
+        if (options.region?.id==='SGP' || /^SGP-\d+$/.test(options.region?.id || '') || options.hierarchyId==='culture:regional-sgp') {
+            return (await worldAtlas()).worldRegion('SGP',VERSION);
+        }
         if (options.hierarchyId?.startsWith('world:')) return (await worldAtlas()).worldRegion(options.hierarchyId,VERSION);
         if (options.raw === true) return resolveDetail(options);
         const graph = await hierarchyIndex();
@@ -350,14 +353,6 @@
         const entry = graph.entryPoints[`${map}:${options.view}:${options.region?.id}`];
         if (!entry?.start?.length) return resolveDetail(options);
         return hierarchyRecord(entry.start[0]);
-    }
-    function travelSourceButton(container, codes) {
-        if (!codes?.length) return;
-        const label = local({en:'Why this land is marked','zh-CN':'查看斜线标记依据','zh-TW':'查看斜線標記依據'});
-        const button = node('button', 'footprints-travel-key region-travel-key', label);
-        button.type = 'button'; button.setAttribute('aria-haspopup', 'dialog');
-        button.addEventListener('click', () => window.footprintsAtlas.showTravelPolicy(codes, button));
-        container.append(button);
     }
     function renderDetail(record) {
         if (!active) return;
@@ -577,7 +572,6 @@
         settlementKey(main, record.settlements, visible => { builtUp.style.display = visible ? '' : 'none'; },
             visits.childNodes.length ? visible => { visits.style.display = visible ? '' : 'none'; } : null);
         main.append(footer);
-        travelSourceButton(aside, record.travelCodes);
         aside.append(notes, node('h4', 'region-places-title', copy().places), tabs);
         layout.append(main, aside);
         content.append(layout);
@@ -654,10 +648,8 @@
                 credits: detail.credits || index.credits || [] };
             const fields = await fieldnotes();
             await Promise.all(Object.values(result.views).map(v => fields.neighbours(v, fetchJSON)));
-            result.settlements = await settlements('administrative', detail.id);
             const travel = await travelData();
             const marked = travel.administrative[unit.id];
-            result.travelCodes = travel.administrativeCodes[unit.id];
             for (const [key,view] of Object.entries(result.views)) {
                 const mask=marked === true ? true : marked?.[key];
                 if(mask){ view.restrictedPath = mask === true ? view.outline : mask; view.fullyRestricted = mask === true; }
@@ -725,8 +717,8 @@
         session.dialog.dataset.hierarchyLevel = 'administrative';
         session.dialog.classList.add('is-ready', 'is-administrative');
         session.title.textContent = titleOf(record);
-        session.kicker.textContent = `${titleOf(session.parent)} / ${adminCopy().overview}`;
-        session.close.textContent = `← ${adminCopy().back}`;
+        session.kicker.textContent = session.parent ? `${titleOf(session.parent)} / ${adminCopy().overview}` : adminCopy().overview;
+        session.close.textContent = `← ${session.parent ? adminCopy().back : copy().close}`;
         const content = session.content;
         content.replaceChildren();
         const layout = node('div', 'admin-explorer-layout');
@@ -737,7 +729,6 @@
         const allPlaces = [...new Map(Object.values(record.views).flatMap(view => view.places || []).map(place => [place.id, place])).values()];
         const reset = node('button', 'admin-overview-button', adminCopy().overview);
         reset.type = 'button'; reset.addEventListener('click', () => choose(null));
-        travelSourceButton(aside, record.travelCodes);
         aside.append(reset, notes);
         let selected;
         function choose(place) {
@@ -765,7 +756,7 @@
             }
         }
         for (const [key, view] of Object.entries(record.views)) {
-            const settlement = record.settlements?.views?.[key] || { unavailable: true };
+            let streets, activeMesh=view.mesh?.file;
             let controller, showBuiltUp = true;
             const panel = node('section', 'admin-model-panel'); panel.dataset.adminView = key;
             const header = node('header', 'admin-model-header');
@@ -782,7 +773,7 @@
             const point = p => [x + p[0] * scale, y + p[1] * scale];
             map.append(neighbourLayer(view.context, `translate(${x} ${y}) scale(${scale})`));
             map.append(svg('image', { href: terrainURL(view), x, y, width: w * scale, height: h * scale, class: 'region-terrain-image' }));
-            const builtUp = settlementLayer(settlement, `translate(${x} ${y}) scale(${scale})`);
+            const builtUp=svg('g',{class:'settlement-layer city-streets',transform:`translate(${x} ${y}) scale(${scale})`,'aria-hidden':'true'});
             map.append(builtUp);
             travelInk(map,map,view.restrictedPath,'admin-travel-'+key,`translate(${x} ${y}) scale(${scale})`);
             (view.inset_frames || []).forEach((frame, index) => {
@@ -818,9 +809,23 @@
             showCards(shown);
             stage.prepend(map);
             panel.append(header, stage);
-            settlementKey(panel, { ...settlement, credits: record.settlements?.credits, note: record.settlements?.note }, visible => {
-                showBuiltUp = visible; builtUp.style.display = visible ? '' : 'none'; controller?.setSettlements(visible);
-            });
+            const streetId=(record.streetKey || 'local/'+record.id)+'/'+key;
+            let disposed=false;
+            async function loadStreetControls() {
+                try {
+                    const module=await import(`./city-street-source.mjs?v=${VERSION}`);
+                    if(disposed)return;
+                    streets=module.mountStreetLayer(panel,builtUp,view,streetId,VERSION,language,
+                        visible=>{showBuiltUp=visible;controller?.setSettlements(visible);},
+                        (file,image)=>{if(file===activeMesh)controller?.setStreetImage(image);});
+                } catch {
+                    if(disposed)return;
+                    const retry=node('button','region-load-retry',copy().retry);
+                    retry.type='button';retry.onclick=()=>{retry.remove();loadStreetControls();};stage.after(retry);
+                }
+            }
+            loadStreetControls();
+            session.models.push(()=>{disposed=true;streets?.dispose();});
             if (view.mesh?.file) {
                 const labels = {
                     show: local({ en: 'Rotate terrain', 'zh-CN': '旋转地形', 'zh-TW': '旋轉地形' }),
@@ -863,6 +868,7 @@
                 }
                 async function start(part) {
                     const token = ++generation;
+                    activeMesh=part.file;
                     controller?.dispose(); controller = null; canvas?.remove();
                     canvas = node('canvas', 'admin-terrain-canvas'); canvas.tabIndex = 0;
                     const target = canvas;
@@ -876,10 +882,11 @@
                         if (retired || token !== generation || !target.isConnected) return;
                         showCards(allPlaces.filter(place => part.points?.[place.id]).slice(0, 2));
                         const model = await module.mountTerrain(target, part.bytes instanceof ArrayBuffer ? part.bytes : `${part.file}?v=${VERSION}`, {
-                            settlements: { ...(settlement.meshOverlays?.[part.file] || (part.file === view.mesh.file ? settlement : {})),
+                            settlements: {
                                 context:part.file === view.mesh.file ? view.context : null,
                                 travelPath: part.file === view.mesh.file ? view.restrictedPath : view.fullyRestricted ? true : null,
-                                width: settlement.meshOverlays?.[part.file]?.width || w, height: settlement.meshOverlays?.[part.file]?.height || h,
+                                width: (view.insets || []).find(v=>v.mesh?.file===part.file)?.width || w,
+                                height: (view.insets || []).find(v=>v.mesh?.file===part.file)?.height || h,
                                 bounds: part.pixel_bounds, visible: showBuiltUp },
                             onProject(project) {
                                 leaders.forEach(({ place, line, dot, cx }) => {
@@ -893,7 +900,8 @@
                             onError() { if (!retired && token === generation) { stop(); hint.textContent = labels.failed; hint.hidden = false; } }
                         });
                         if (retired || token !== generation || !target.isConnected) { model.dispose(); return; }
-                        controller = model; showing = true; stage.classList.add('is-model'); panel.classList.add('is-model');
+                        controller = model; controller.setStreetImage(streets?.imageFor(part.file));
+                        showing = true; stage.classList.add('is-model'); panel.classList.add('is-model');
                         controls.hidden = false; hint.textContent = labels.help; hint.hidden = false;
                         toggle.textContent = labels.flat; toggle.setAttribute('aria-pressed', 'true'); target.focus({ preventScroll: true });
                     } catch (error) {
@@ -984,8 +992,11 @@
             try {
                 const record = await initialRecord(options);
                 if (active === session && dialog.open) {
-                    renderRecord(record);
-                    if (record.initialUnit) await openAdministrative(record.initialUnit,record);
+                    if(record.standaloneUnit)await openAdministrative(record.standaloneUnit,null);
+                    else {
+                        renderRecord(record);
+                        if (record.initialUnit) await openAdministrative(record.initialUnit,record);
+                    }
                 }
             } catch (error) {
                 if (active !== session) return;

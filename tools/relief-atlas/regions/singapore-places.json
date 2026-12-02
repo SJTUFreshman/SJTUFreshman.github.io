@@ -1,0 +1,76 @@
+[
+  {
+    "id": "sight-gardens-by-the-bay",
+    "qid": "Q630135",
+    "kind": "landmark",
+    "title": {
+      "en": "Gardens by the Bay",
+      "zh-CN": "滨海湾花园",
+      "zh-TW": "濱海灣花園"
+    },
+    "url": "https://en.wikipedia.org/wiki/Gardens_by_the_Bay",
+    "lngLat": [
+      103.865,
+      1.28472222
+    ],
+    "photo": {
+      "src": "assets/maps/world-atlas/images/singapore-gardens-by-the-bay.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Supertree_Grove,_Gardens_by_the_Bay,_Singapore_-_20120712-02.jpg",
+      "credit": "Shiny Things · CC BY 2.0",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "pages": [
+      [
+        "en",
+        "Gardens by the Bay",
+        "The Gardens by the Bay (GBTB) is an urban park spanning 105 hectares (260 acres) in the Central Region of Singapore, adjacent to the Marina Reservoir. The park consists of three waterfront gardens: Bay South Garden in Marina South, Bay East Garden with the Founders' Memorial in Marina East, and Bay Central Garden in the Downtown Core and Kallang."
+      ],
+      [
+        "zh",
+        "濱海灣花園",
+        "滨海湾花园（英语：Gardens by the Bay）是位于新加坡滨海湾中央的公园，于2012年落成，占地105公顷，全土兴建于填海土地上，毗连滨海蓄水池。花园由三个滨水花园组成：滨海南的滨海南花园、位于滨海东并设有建国先贤纪念园的滨海东花园，以及位于市中心核心区和加冷的滨海中央花园。",
+        "濱海灣花園（英語：Gardens by the Bay）是位於新加坡濱海灣中央的公園，於2012年落成，佔地105公頃，全土興建於填海土地上，毗連濱海蓄水池。花園由三個濱水花園組成：濱海南的濱海南花園、位於濱海東並設有建國先賢紀念園的濱海東花園，以及位於市中心核心區和加冷的濱海中央花園。",
+        "滨海湾花园",
+        "濱海灣花園"
+      ]
+    ]
+  },
+  {
+    "id": "sight-marina-bay-sands",
+    "qid": "Q548679",
+    "kind": "landmark",
+    "title": {
+      "en": "Marina Bay Sands",
+      "zh-CN": "滨海湾金沙",
+      "zh-TW": "濱海灣金沙"
+    },
+    "url": "https://en.wikipedia.org/wiki/Marina_Bay_Sands",
+    "lngLat": [
+      103.86,
+      1.2825
+    ],
+    "photo": {
+      "src": "assets/maps/world-atlas/images/singapore-marina-bay-sands.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_(I).jpg",
+      "credit": "Supanut Arunoprayote · CC BY 4.0",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+    },
+    "pages": [
+      [
+        "en",
+        "Marina Bay Sands",
+        "Marina Bay Sands (often colloquially shortened to 'MBS') is an integrated resort fronting Marina Bay in Singapore and a landmark of the city. At its opening in 2010, it was deemed the world's most expensive standalone casino property at S$8 billion (US$6.88 billion)."
+      ],
+      [
+        "zh",
+        "濱海灣金沙",
+        "滨海湾金沙（英语：Marina Bay Sands，简称：MBS）是位于新加坡滨海湾的综合度假村，是该城市的标志性建筑。是世界上造价最高的独立赌场建物，包括土地成本在内的建造成本达新加坡币80亿元（约新台币1860亿元）。",
+        "濱海灣金沙（英語：Marina Bay Sands，簡稱：MBS）是位於新加坡濱海灣的綜合度假村，是該城市的標誌性建築。是世界上造價最高的獨立賭場建物，包括土地成本在內的建造成本達新加坡幣80億元（約新臺幣1860億元）。",
+        "滨海湾金沙",
+        "濱海灣金沙"
+      ]
+    ]
+  }
+]

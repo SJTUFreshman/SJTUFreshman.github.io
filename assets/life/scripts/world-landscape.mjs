@@ -68,7 +68,7 @@ function listed(data,points) {
         .filter(p=>p.photo?.src);
 }
 
-async function relief(data, frame) {
+async function relief(data, frame, showRegionalSettlements=true) {
     const [offset,size,nx,ny]=frame.grid;
     const stream = new Blob([data.packed.slice(offset,offset+size)]).stream().pipeThrough(new DecompressionStream('deflate'));
     const bytes=await new Response(stream).arrayBuffer(), count=nx*ny;
@@ -88,7 +88,7 @@ async function relief(data, frame) {
                 const light=Math.max(-72,Math.min(27,(-dx+.78*dy)*25));
                 pixels.data.set([231+light,228+light,215+light,255],i*4);
             }
-            if(valid && (flags[i]&2)){if(run<0)run=col;}
+            if(showRegionalSettlements && valid && (flags[i]&2)){if(run<0)run=col;}
             else if(run>=0){
                 const x=run*W/nx,y=row*H/ny,w=(col-run)*W/nx,h=H/ny;
                 built.push(`M${x.toFixed(2)},${y.toFixed(2)}h${w.toFixed(2)}v${h.toFixed(2)}h-${w.toFixed(2)}Z`);run=-1;
@@ -161,6 +161,7 @@ function meshFor(grid, frame, places, id) {
 export async function worldRegion(key,version) {
     const [code,requested='@']=key.replace(/^world:/,'').split('/'), data=await bookFor(code,version);
     const {book}=data;
+    if (code==='SGP')return {standaloneUnit:{id:'SGP',title:book.title,worldKey:'SGP/SGP'}};
     const id=book.regions[requested]?requested:'@',frame=book.regions[id], grid=await relief(data,frame);
     const members=Object.entries(frame.children).map(([k,path])=>{
         if(book.regions[k])return {id:k,wikiKey:'world:'+code+'/'+k,title:book.regions[k].title,path,
@@ -176,7 +177,7 @@ export async function worldRegion(key,version) {
         hierarchyId:'world:'+code+(id==='@'?'':'/'+id),hierarchyLevel:'area',mode:'world',visited:false,
         wikiKey:'world:'+code+'/'+id, context:frame.context?[[0,0,W,H,W,H,frame.context]]:[],
         settlements:grid.built,subregions:members,places,photo:places[0]?.photo||article.photo,credits:sources,
-        restrictedPath:mark===true?frame.outline:mark,travelCodes:book.restricted?[book.travel?.code||code]:localMark?.codes||[]};
+        restrictedPath:mark===true?frame.outline:mark};
     if(book.units[requested])record.initialUnit={...articleFor(data,requested,book.units[requested]),id:requested,worldKey:code+'/'+requested,administrative:true};
     return record;
 }
@@ -186,18 +187,23 @@ export async function worldAdministrative(key,version) {
     const entry=articleFor(data,id,unit);
     const center=unit.focus?articleFor(data,unit.focus,data.book.places[unit.focus]):null;
     const focusLabel=center?.title||labels('Local terrain','局部地形');
-    const views={},settlements={views:{},credits:builtCredits};
+    const views={};
     const mark=data.book.restricted?(data.book.travel?.code||code):data.book.travel?.units?.[id];
     const full=typeof mark==='string';
-    const travelCode=full?mark:mark?.code;
     for(const type of ['whole','urban']){
-        const frame=unit[type],grid=await relief(data,frame),places=listed(data,frame.points);
-        views[type]={width:W,height:H,title:type==='whole'?entry.title:focusLabel,image:grid.image,outline:frame.outline,places,
+        const frame=unit[type],grid=await relief(data,frame,false),places=listed(data,frame.points);
+        views[type]={width:W,height:H,bounds:frame.bounds,title:type==='whole'?entry.title:focusLabel,image:grid.image,outline:frame.outline,places,
             context:frame.context?[[0,0,W,H,W,H,frame.context]]:[],
             restrictedPath:full?frame.outline:mark?.[type],fullyRestricted:full,mesh:meshFor(grid,frame,places,'world:'+key+'/'+type)};
-        settlements.views[type]=grid.built;
     }
-    return {...entry,id,views,settlements,travelCodes:travelCode?[travelCode]:[],credits:sources,photo:entry.photo||views.whole.places[0]?.photo,
+    if (code==='SGP') {
+        entry.wikiKey='world:SGP/@';
+        views.whole.title=labels('Entire city-state','全国','全國');
+        views.urban.title=labels('Central Singapore','中心城区','中心城區');
+    }
+    const credits=code==='SGP' ? [{name:'Terrain Tiles · Terrarium',url:'https://registry.opendata.aws/terrain-tiles/'},
+        {name:'URA · geoBoundaries Singapore',url:'https://www.geoboundaries.org/api/current/gbOpen/SGP/ADM0/'},...sources.slice(2)] : sources;
+    return {...entry,id,views,streetKey:'world/'+key,credits,photo:entry.photo||views.whole.places[0]?.photo,
         urbanFocus:{kind:center?'principal-settlement':'island-detail',label:focusLabel,
             definition:center?labels('The close-up is centred on '+center.title.en+'.','局部图以'+center.title['zh-CN']+'为中心。','局部圖以'+center.title['zh-TW']+'為中心。'):
               labels('No principal town is recorded here; this view shows local terrain.','此地没有已收录的主城区，局部图展示当地地形。','此地沒有已收錄的主城區，局部圖展示當地地形。')}};

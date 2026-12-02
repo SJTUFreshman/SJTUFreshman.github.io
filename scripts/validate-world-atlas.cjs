@@ -58,24 +58,25 @@ async function run(browser,url,mobile){
         }
         const circleMarkers='.footprints-travel-locator, .footprints-travel-pin, [data-travel-pin]';
         assert.equal(await all.locator(circleMarkers).count(),0);
-        const sheet=page.locator('.atlas-travel-policy[open]'), select=sheet.locator('select');
-        await world.locator('.footprints-travel-key').click();
-        for(const code of ['IND','PAK','ITA','GRD','THA','PER','BRA'])assert.equal(await select.locator('option[value="'+code+'"]').count(),0);
-        await select.selectOption('kashmir');
-        assert((await sheet.locator('[data-reason="division"]').innerText()).includes('拉达克'));
-        await select.selectOption('costa-rica-hotspots');
-        assert.equal(await sheet.locator('[data-reason="reports"] a').count(),2);
-        await select.selectOption('CUB');
-        assert((await sheet.locator('[data-reason="esta"]').innerText()).includes('2021-01-12'));
-        assert((await sheet.locator('[data-reason="esta"] a').getAttribute('href')).includes('cbp.gov'));
-        await select.selectOption('BTN');
-        assert.equal(await sheet.locator('[data-reason="diplomacy"] a').count(),2);
-        for(const [lang,fragment] of [['zh-TW','尚未建立正式外交關係'],['en','formal diplomatic relations'],['zh-CN','尚未建立正式外交关系']]){
-            await page.evaluate(l=>window.footprintsAtlas.updateLanguage(l),lang);
-            assert.equal(await select.inputValue(),'BTN');
-            assert((await sheet.locator('[data-reason="diplomacy"]').innerText()).includes(fragment));
+        assert.equal(await page.locator('.footprints-travel-key,.atlas-travel-policy').count(),0);
+        async function cityState(hit) {
+            await hit.press('Enter');
+            const city=page.locator('.region-explorer[open]');
+            await city.locator('[data-admin-view="urban"] .city-streets[data-state="ready"]').waitFor({state:'attached'});
+            await city.locator('[data-admin-view="whole"] .city-streets[data-state="ready"]').waitFor({state:'attached'});
+            assert.equal(await city.locator('.region-explorer-title').textContent(),'新加坡');
+            assert.equal(await city.locator('.region-district-tabs,.settlement-footprint').count(),0);
+            assert.equal(await city.locator('.city-streets[data-state="ready"]').count(),2);
+            await city.locator('.region-wikipedia[data-wikipedia]').first().waitFor({state:'attached'});
+            if (!mobile) await city.locator('.admin-landscapes').screenshot({path:path.join(out,'singapore-city-streets.png')});
+            await city.locator('.region-explorer-close').click();
+            await city.waitFor({state:'detached'});
         }
-        await sheet.locator('button').first().click();
+        const island=east.locator('[data-inset-id="singapore"] [data-region-id]');
+        assert.equal(await island.count(),1);
+        assert.equal(await island.getAttribute('aria-label'),'新加坡');
+        await cityState(island);
+        await cityState(world.locator('[data-region-id="world-country:SGP"]'));
         await page.mouse.move(0,0);await world.screenshot({path:path.join(out,mode+'-world-idle.png')});
         for(const [lang,name] of [['en','Brazil'],['zh-TW','巴西'],['zh-CN','巴西']]){
             await page.evaluate(l=>window.footprintsAtlas.updateLanguage(l),lang);
@@ -93,10 +94,7 @@ async function run(browser,url,mobile){
         await world.locator('[data-region-id="world-country:BRA"]').press('Enter');
         dialog=await ready('world:BRA');
         assert.equal(await dialog.locator('.region-district').count(),5);
-        await dialog.locator('.region-travel-key').click();await select.waitFor();
-        assert.equal(await select.inputValue(),'brazil-borders');assert.equal(await sheet.locator('[data-reason="reports"] a').count(),1);
-        await sheet.screenshot({path:path.join(out,mode+'-travel-sources.png')});
-        await sheet.locator('button').first().click();
+        assert.equal(await dialog.locator('.region-travel-key').count(),0);
         await dialog.locator('.region-explorer-close').click();
         await world.locator('[data-region-id="world-travel:kashmir:world-country:IND"]').press('Enter');
         dialog=await ready('world:IND');
@@ -122,6 +120,8 @@ async function run(browser,url,mobile){
         await dialog.locator('.region-explorer-close').click();
         await world.locator('[data-map-action="toggle-view"]').click();
         const units=world.locator('[data-hit-view="detail"]');await units.waitFor();
+        assert.equal(await units.locator('[data-region-id^="world-unit:SGP"]').count(),1);
+        await cityState(units.locator('[data-region-id="world-unit:SGP"]'));
         assert(await units.locator('path').count()>4800);
         assert(requested.has('world-detail-hits.json'));
         const papua=units.locator('[data-region-id="world-unit:IDN-558"]');
@@ -146,7 +146,7 @@ async function run(browser,url,mobile){
         assert.equal(await viewer.locator(circleMarkers).count(),0);
         await viewer.locator('.footprints-viewer-close').click();
         assert.deepEqual(errors,[]);
-        console.log(mode+': local and national markings, multilingual sources, Kashmir and Punjab drill-down, dual models, lazy provinces and zoom passed.');
+        console.log(mode+': local and national markings, localized labels, Kashmir and Punjab drill-down, dual models, lazy provinces and zoom passed.');
     }finally{await context.close();}
 }
 (async()=>{fs.mkdirSync(out,{recursive:true});const {server,url}=await serve();

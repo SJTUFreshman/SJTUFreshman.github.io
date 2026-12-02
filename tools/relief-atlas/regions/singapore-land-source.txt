@@ -1,0 +1,7 @@
+Singapore land outline, geoBoundaries gbOpen SGP ADM0, ID SGP-ADM0-21272760.
+Source geometry from the Singapore Urban Redevelopment Authority, derived from subzone land boundaries. Reference year 2016.
+https://data.gov.sg/dataset/master-plan-2014-subzone-boundary-no-sea
+https://www.geoboundaries.org/api/current/gbOpen/SGP/ADM0/
+Archived source: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/SGP/ADM0/geoBoundaries-SGP-ADM0.geojson
+geoBoundaries lists the Open Data Commons Open Database License 1.0 for this boundary.
+https://opendatacommons.org/licenses/odbl/1-0/

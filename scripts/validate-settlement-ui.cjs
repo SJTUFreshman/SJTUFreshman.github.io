@@ -34,7 +34,8 @@ async function pixelsChanged(page,on,off) {
 async function toggleCheck(page,panel,device,view) {
     const layer=panel.locator('.settlement-layer');
     const toggle=panel.locator('.settlement-switch').first();
-    check(await layer.locator('path').count()>0,`${device} ${view} contains real built-up polygons`);
+    await panel.locator('.city-streets[data-state="ready"] .city-street-ink[href]').first().waitFor({state:'attached'});
+    check(await layer.locator('.settlement-footprint').count()===0,`${device} ${view} uses street cartography without kilometre cells`);
     check(await toggle.isEnabled(),`${device} ${view} built-up layer available`);
     await toggle.click();
     check(await layer.evaluate(el=>getComputedStyle(el).display==='none'),`${device} ${view} flat layer can hide`);

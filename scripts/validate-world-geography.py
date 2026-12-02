@@ -43,6 +43,8 @@ def main():
         else:assert target in graph,target
     for code,n in [('VNM',34),('LAO',18),('PRK',13),('gaza',5),('west-bank',11)]:
         assert len(docs[code]['units'])==n and sum(r['id'].startswith('world-unit:') and r['root'].startswith('world:'+code+'/') for r in detail)==n,code
+    assert list(docs['SGP']['units'])==['SGP']
+    assert [r['id'] for r in detail if r['root'].startswith('world:SGP/')]==['world-unit:SGP']
     all_units=0;images=0;models=0
     for code,d in docs.items():
         data=(OUT/'countries'/(code+'.wgd')).read_bytes();articles=read(OUT/'articles'/(code+'.json'))
@@ -65,6 +67,11 @@ def main():
         for key,frame in d['regions'].items():grid(frame)
         for key,unit in d['units'].items():
             grid(unit['whole']);grid(unit['urban']);models+=2;all_units+=1
+            for view in (unit['whole'],unit['urban']):
+                west,south,east,north=view['bounds'];assert west<east and south<north
+                for place,(x,y) in view['points'].items():
+                    lon,lat=d['places'][place]['lngLat'];lon+=360*round(((west+east)/2-lon)/360)
+                    assert abs((lon-west)*800/(east-west)-x)<.11 and abs((north-lat)*640/(north-south)-y)<.11,(code,key,place)
             if unit['focus']:assert unit['focus'] in d['places']
     import runpy
     frame=runpy.run_path(str(ROOT/'scripts/build-world-atlas.py'))['WORLD']

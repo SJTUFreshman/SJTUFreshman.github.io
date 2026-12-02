@@ -222,6 +222,8 @@ def main():
         write(path,{'entries':entries,'pages':texts})
     for i in range(64):pack([(k,k) for k in items if not k.startswith('world:') and shard(k)==i],DEST/f'{i}.json')
     for code,keys in world.items():pack([(k,'world:'+code+'/'+k) for k in keys],DEST/'world'/f'{code}.json')
+    from atlas_singapore import publish_landmark_content
+    publish_landmark_content()
     print(f'{len(resolved)} sourced atlas subjects, {len(world)} world books, {len(missing)} missing. Edition coverage', {l:sum(l in r for r in resolved.values()) for l in LANGS},flush=True)
 
 

@@ -43,7 +43,7 @@ export async function mountTerrain(canvas, meshURL, { onProject = () => {}, onEr
         }`);
     const fragment = compile(gl.FRAGMENT_SHADER, `
         precision mediump float; varying vec3 litNormal; varying vec2 settlementUV; varying float surfaceNormal;
-        uniform sampler2D settlementMask; uniform float showSettlements; uniform float contextPass;
+        uniform sampler2D settlementMask; uniform sampler2D streetInk; uniform float showSettlements; uniform float contextPass;
         void main() {
             if (contextPass > 0.5) {
                 float coverage = texture2D(settlementMask,settlementUV).b;
@@ -56,8 +56,8 @@ export async function mountTerrain(canvas, meshURL, { onProject = () => {}, onEr
             float light = 0.64 + 0.36 * max(dot(n, normalize(vec3(-0.45, 0.65, 1.0))), 0.0);
             float inside = step(0.0, settlementUV.x) * step(settlementUV.x, 1.0) * step(0.0, settlementUV.y) * step(settlementUV.y, 1.0);
             vec2 mapped = texture2D(settlementMask, settlementUV).rg * inside * step(0.15, surfaceNormal);
-            float built = mapped.r * showSettlements;
-            vec3 paper = mix(vec3(0.9333, 0.9176, 0.8784), vec3(0.72, 0.48, 0.35), built * 0.32);
+            float ink = texture2D(streetInk, settlementUV).a * inside * step(0.15, surfaceNormal) * showSettlements;
+            vec3 paper = mix(vec3(0.9333, 0.9176, 0.8784), vec3(0.192,0.294,0.29), ink);
             float stripes = smoothstep(0.69, 0.77, fract((gl_FragCoord.x + gl_FragCoord.y) / 10.0));
             paper = mix(paper, vec3(0.67,0.27,0.20), mapped.g * (0.07 + stripes * 0.67));
             gl_FragColor = vec4(paper * light, 1.0);
@@ -96,8 +96,6 @@ export async function mountTerrain(canvas, meshURL, { onProject = () => {}, onEr
     const paint = mask.getContext('2d');
     if (settlements?.bounds) {
         paint.scale(mask.width / settlements.width, mask.height / settlements.height);
-        paint.fillStyle = '#f00';
-        (settlements.paths || []).forEach(path => paint.fill(new Path2D(typeof path === 'string' ? path : path.path), 'evenodd'));
         if (settlements.travelPath) {
             paint.globalCompositeOperation = 'lighter'; paint.fillStyle = '#0f0';
             if (settlements.travelPath === true) paint.fillRect(0,0,settlements.width,settlements.height);
@@ -119,6 +117,14 @@ export async function mountTerrain(canvas, meshURL, { onProject = () => {}, onEr
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.uniform1i(gl.getUniformLocation(program, 'settlementMask'), 0);
+    const inkTexture=gl.createTexture();
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,inkTexture);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.uniform1i(gl.getUniformLocation(program,'streetInk'),1);
     let showSettlements = settlements?.visible !== false;
     gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
     let yaw = -0.12, pitch = -0.58, zoom = 1, dragging = null;
@@ -195,13 +201,19 @@ export async function mountTerrain(canvas, meshURL, { onProject = () => {}, onEr
     canvas.addEventListener('webglcontextlost', contextLost);
     const observer = new ResizeObserver(draw); observer.observe(canvas);
     draw();
-    return { reset, project, setSettlements(visible) { showSettlements = visible; draw(); }, zoomBy(delta) { zoom = Math.max(.6, Math.min(1.7, zoom + delta)); draw(); }, dispose() {
+    function setStreetImage(image) {
+        if (!image || disposed || lost) return;
+        gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,inkTexture);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+        draw();
+    }
+    return { reset, project, setStreetImage, setSettlements(visible) { showSettlements = visible; draw(); }, zoomBy(delta) { zoom = Math.max(.6, Math.min(1.7, zoom + delta)); draw(); }, dispose() {
         if (disposed) return; disposed = true; observer.disconnect();
         canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move);
         canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up);
         canvas.removeEventListener('lostpointercapture', up); canvas.removeEventListener('keydown', key);
         canvas.removeEventListener('webglcontextlost', contextLost);
         buffers.forEach(buffer => gl.deleteBuffer(buffer)); shaders.forEach(shader => gl.deleteShader(shader)); gl.deleteProgram(program); gl.deleteTexture(texture);
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
+        gl.deleteTexture(inkTexture);gl.getExtension('WEBGL_lose_context')?.loseContext();
     } };
 }

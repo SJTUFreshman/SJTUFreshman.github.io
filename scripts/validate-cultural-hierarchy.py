@@ -57,7 +57,11 @@ def main():
                 check(child['level'] in ('culture','administrative'), f'{node_id}: whole area must lead to local cultures or remaining places')
             if node['level'] == 'administrative':
                 check(child['level'] == 'administrative', f'{node_id}: administration cannot become an ethnic classification')
-        if node['level'] != 'administrative':
+        if node.get('worldKey'):
+            code,unit=node['worldKey'].split('/')
+            book=read(f'assets/maps/world-atlas/countries/{code}.json')
+            check(bool(book['units'][unit]['whole']['outline'] and book['units'][unit]['urban']['outline']),f'{node_id}: full city-state detail')
+        elif node['level'] != 'administrative':
             check(children, f'{node_id}: navigable cultural branches must not end in an empty page')
         if node.get('administrativeId'):
             check(node['administrativeId'] in admin, f'{node_id}: missing whole-area/urban administrative guide')
@@ -73,7 +77,7 @@ def main():
                 check((ROOT / 'assets/maps/regions' / filename).is_file(), f'{node_id}: regional geometry file is published')
                 check((ROOT / 'assets/maps/regions/content' / filename).is_file(), f'{node_id}: on-demand article shard is published')
         else:
-            check(node.get('administrativeId') or node['level'] == 'people', f'{node_id}: a geographic guide needs a published record')
+            check(node.get('administrativeId') or node.get('worldKey') or node['level'] == 'people', f'{node_id}: a geographic guide needs a published record')
         if node.get('membershipKind') == 'administrative-envelope':
             check(all(node.get('geometryNote', {}).get(lang, '').strip() for lang in LANGUAGES),
                   f'{node_id}: administrative envelopes need an explicit precision/partial-membership note')
@@ -98,7 +102,7 @@ def main():
     for node_id, node in nodes.items():
         reachable = descendants(node_id)
         if node['level'] != 'administrative':
-            check(any(nodes[n]['level'] == 'administrative' for n in reachable), f'{node_id}: culture must reach actual administrative units')
+            check(any(nodes[n]['level'] == 'administrative' or nodes[n].get('worldKey') for n in reachable), f'{node_id}: culture must reach actual administrative units')
 
     required, america = set(), set()
     for map_id, map_data in atlas.items():

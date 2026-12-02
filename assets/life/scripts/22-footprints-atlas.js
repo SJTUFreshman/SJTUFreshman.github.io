@@ -4,7 +4,7 @@
     // 维护指南：tools/relief-atlas/ADDING-FOOTPRINTS.md；这里是显示层，不是到访/行程数据的编辑入口。
     // 新城市改 site_content.json 的 visited_china；新路线改 scripts/prepare-footprint-routes.py 再生成、打包。
     // 城市或路线重新打包后，同步修改此版本、life.html 中脚本的 atlas= 及全部 Life 资源的共享 v=。
-    const ATLAS_VERSION = '20261202-map-outlines';
+    const ATLAS_VERSION = '20261202-city-streets';
     const ATLAS_URL = `assets/maps/relief/atlas-preview.json?v=${ATLAS_VERSION}`;
     const MAP_DEFINITIONS = [
         {
@@ -126,17 +126,6 @@
 
     function restrictionLabel() {
         return { en: 'Avoid · personal travel map', 'zh-CN': '个人旅行地图 · 避访', 'zh-TW': '個人旅行地圖 · 避訪' }[currentLanguage] || 'Personal travel map';
-    }
-
-    function travelKeyLabel() {
-        return localized({en:'Why places are marked','zh-CN':'查看避访依据','zh-TW':'查看避訪依據'});
-    }
-
-    let policyModule;
-    async function showTravelPolicy(codes, trigger) {
-        const module = await import(`./atlas-travel-policy.mjs?v=${ATLAS_VERSION}`);
-        policyModule = module;
-        module.show(codes, currentLanguage, trigger, ATLAS_VERSION);
     }
 
     function addTravelOverlay(stage, map) {
@@ -428,12 +417,6 @@
             card.append(heading, mapBox);
             const attribution = document.createElement('div');
             attribution.className = 'footprints-map-attribution';
-            if (definition.id !== 'china') {
-                const key = document.createElement('button');
-                key.type = 'button'; key.setAttribute('aria-haspopup', 'dialog');
-                key.className = 'footprints-travel-key'; key.textContent = travelKeyLabel();
-                key.addEventListener('click', () => showTravelPolicy([], key)); attribution.append(key);
-            }
             [
                 ['© OpenStreetMap contributors', 'https://www.openstreetmap.org/copyright'],
                 ['Natural Earth', 'https://www.naturalearthdata.com/'],
@@ -1414,10 +1397,8 @@
 
     function updateLanguage(language) {
         currentLanguage = language || currentLanguage || 'en';
-        policyModule?.setLanguage(currentLanguage);
         window.footprintsRegions?.updateLanguage(currentLanguage);
         instances.forEach(instance => instance.updateLanguage());
-        document.querySelectorAll('.footprints-map-attribution .footprints-travel-key').forEach(key => { key.textContent = travelKeyLabel(); });
         document.querySelectorAll('[data-atlas-title]').forEach(title => {
             const definition = mapDefinition(title.dataset.atlasTitle);
             title.textContent = definition.title[currentLanguage] || definition.title.en;
@@ -1454,5 +1435,5 @@
         });
     }
 
-    window.footprintsAtlas = { init, updateLanguage, resize, fail, showTravelPolicy, labelFor: id => atlas?.placeNames?.[id] };
+    window.footprintsAtlas = { init, updateLanguage, resize, fail, labelFor: id => atlas?.placeNames?.[id] };
 })();

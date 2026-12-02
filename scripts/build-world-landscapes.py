@@ -119,6 +119,8 @@ def sites_and_cities():
             places.append({'id':'geonames-'+row[0],'title':region_title(row[1],names[0] if names else row[1]),
                 'lngLat':[float(row[5]),float(row[4])],'kind':'town','population':int(row[14] or 0),
                 'url':'https://www.geonames.org/'+row[0]+'/'})
+    from atlas_singapore import landmarks
+    for entry in landmarks():places.append({k:v for k,v in entry.items() if k not in ('pages','photo')})
     return places,STRtree([Point(p['lngLat']) for p in places])
 
 
@@ -130,7 +132,7 @@ def pick_places(geo,places,tree):
         contained=[places[i] for i in tree.query(geo.buffer(.0015),predicate='covers')]
     cities=sorted([p for p in contained if p['kind']=='city'],key=lambda p:-p['population'])
     if not cities:cities=sorted([p for p in contained if p['kind']=='town'],key=lambda p:-p['population'])
-    heritage=sorted([p for p in contained if p['kind']=='heritage'],key=lambda p:p['id'])
+    heritage=sorted([p for p in contained if p['kind'] in ('heritage','landmark')],key=lambda p:p['id'])
     unique={}
     for p in heritage:
         unique.setdefault(p['url'],p)
@@ -155,7 +157,7 @@ def record_frame(frame,grid,pack,nx,ny,places):
     payload=grid.sample(frame,nx,ny); offset=len(pack);pack.extend(payload)
     points={p['id']:xy for p in places if 0<=(xy:=frame.point(p['lngLat']))[0]<=W and 0<=xy[1]<=H}
     return {'outline':path_of(transform(frame.coords,frame.mask).simplify(.35)),'grid':[offset,len(payload),nx,ny],
-            'metresPerPixel':round(frame.metre,4),'points':points}
+            'metresPerPixel':round(frame.metre,4),'bounds':[round(n,7) for n in frame.bounds],'points':points}
 
 
 def dc_geometry(features,country_names):
@@ -186,10 +188,10 @@ def article(record,bank):
     return result
 
 
-def urban_frame(geo,frame,focus):
+def urban_frame(geo,frame,focus,radius_km=None):
     if focus:
         lon,lat=focus['lngLat']
-        radius=max(4,min(44,3+math.sqrt(focus['population'])*.017))
+        radius=radius_km or max(4,min(44,3+math.sqrt(focus['population'])*.017))
     else:
         center=frame.land.representative_point();lon,lat=center.x,center.y
         radius=max(.65,min(14,frame.metre*W/2800))
@@ -253,10 +255,11 @@ def country_book(code,country,units,places,tree,grid):
         g=unit['geo'];key=unit['id'];all_shapes[key]=g
         sites,cities=pick_places(g,places,tree); selected=select_places(sites,cities,5)
         frame=Frame(g)
-        whole=anchors(frame,100,80,selected)
+        nx,ny=(168,134) if code=='SGP' else (100,80)
+        whole=anchors(frame,nx,ny,selected)
         focus=cities[0] if cities else None
-        close=urban_frame(g,frame,focus)
-        urban=anchors(close,100,80,selected)
+        close=urban_frame(g,frame,focus,8 if code=='SGP' else None)
+        urban=anchors(close,nx,ny,selected)
         if focus:doc['places'][focus['id']]=focus
         doc['units'][key]={'title':unit['title'],'qid':unit.get('qid'),'whole':whole,'urban':urban,'focus':focus['id'] if focus else None}
         if unit.get('group'):
@@ -287,17 +290,20 @@ def build_content():
         articles={'@':article(doc,bank)}
         for k,v in {**doc['units'],**doc['places']}.items():articles[k]=article(v,bank)
         write(OUT/'articles'/path.name,articles)
+    from atlas_singapore import publish_landmark_content
+    publish_landmark_content()
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--only',nargs='*');parser.add_argument('--content',action='store_true')
+    parser.add_argument('--bounds-only', action='store_true', help='Add geographic extents to previously baked administrative views')
     args=parser.parse_args()
     if args.content:return build_content()
-    places,tree=sites_and_cities(); grid=Elevation()
     rows={r['ADM0_A3']:{'geometry':r['geometry'],'qid':r.get('WIKIDATAID'),
          'title':region_title(r['NAME_EN'] or r['NAME'],r['NAME_ZH'],r.get('NAME_ZHT'))} for r in natural_earth('countries.zip') if r['ADM0_A3']!='PSX'}
     units=dc_geometry(world_divisions(),{code:r['title'] for code,r in rows.items()})
+    rows['SGP']['geometry']=units['SGP'][0]['geo']
     rows['VNM']['geometry']=unary_union([unit['geo'] for unit in units['VNM']])
     strait_land=unary_union([make_valid(rows[c]['geometry']) for c in ('CHN','TWN','HKG','MAC')])
     for code in ('CHN','TWN','HKG','MAC'):rows[code]['neighbourhood']=strait_land
@@ -306,9 +312,29 @@ def main():
     # Include every independent map unit in both Natural Earth layers.
     for code,items in units.items():
         if code not in rows:rows[code]={'title':items[0]['title'],'geometry':unary_union([u['geo'] for u in items])}
+    if not args.bounds_only:
+        places,tree=sites_and_cities(); grid=None if args.only==['SGP'] else Elevation()
     for i,(code,row) in enumerate(rows.items(),1):
         if args.only and code not in args.only:continue
-        country_book(code,row,units.get(code),places,tree,grid)
+        if args.bounds_only:
+            path=OUT/'countries'/(code+'.json')
+            book=read(path)
+            geometries={unit['id']:unit['geo'] for unit in units.get(code,[])} or {code:row['geometry']}
+            for key,unit in book['units'].items():
+                geo=geometries[key];whole=Frame(geo)
+                urban=urban_frame(geo,whole,book['places'].get(unit['focus']),8 if code=='SGP' else None)
+                for view,frame in [('whole',whole),('urban',urban)]:
+                    current=unit[view]
+                    if abs(current['metresPerPixel']-frame.metre)>.0001:
+                        raise ValueError(f'Mismatched terrain frame: {code}/{key}/{view}')
+                    current['bounds']=[round(n,7) for n in frame.bounds]
+            write(path,book)
+            continue
+        if code=='SGP':
+            from atlas_singapore import SingaporeTerrain
+            country_book(code,row,units[code],places,tree,SingaporeTerrain())
+        else:
+            country_book(code,row,units.get(code),places,tree,grid)
         if i%20==0:print('World local landscapes',i,'/',len(rows),flush=True)
     print('Countries and territories:',len(rows),flush=True)
 
