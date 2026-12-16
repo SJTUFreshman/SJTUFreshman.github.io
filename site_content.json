@@ -26,7 +26,32 @@
         "journal_body": "Saving a page for this day.\nPhotos, little stories, and scribbles will find their way here.\n\nThis is a journal preview; the real memories are still to come.",
         "journal_caption": "Photo placeholder · a memory goes here",
         "journal_image_alt": "Hand-drawn illustration standing in for a future journal photo",
-        "journal_footer": "Little moments, kept on paper."
+        "journal_footer": "Little moments, kept on paper.",
+        "all": "All",
+        "multi": "Multi-Agent Systems",
+        "reasoning": "Reasoning",
+        "benchmark": "Benchmarks",
+        "mobile": "Mobile Agents",
+        "equal": "Equal contribution",
+        "title_research": "Research & Inventions",
+        "title_awards": "Awards & Honors",
+        "grant": "Research project",
+        "grant_desc": "A municipal research project on measuring collective intelligence in multi-agent systems and guiding agents when they fail to converge (Dec 2025).",
+        "patent": "Granted patent",
+        "patent_desc": "A method for building an on-device assistant with multiple multimodal agents.",
+        "software": "Software copyrights",
+        "software_desc": "A cross-app mobile assistant (Oct 2025) and a platform for generating educational videos (Feb 2026).",
+        "challenge": "<strong>National Grand Prize</strong>, Challenge Cup · First in track, project lead for AppCopilot",
+        "english_award": "<strong>National Third Prize</strong>, National English Competition for College Students",
+        "hero_more": "I led the <a href=\"#appcopilot\">AppCopilot</a> team in the Challenge Cup and worked on <a href=\"#teachmaster\">TeachMaster</a>, which turns lesson plans into videos. Outside the lab, I like to <a href=\"#life-portal\">photograph the night sky</a>.",
+        "nav_experience": "Experience",
+        "title_experience": "Experience",
+        "experience_role": "Research Intern",
+        "experience_org": "School of Artificial Intelligence, Shanghai Jiao Tong University",
+        "experience_present": "Present",
+        "corresponding": "Corresponding author",
+        "life_card_heading": "Keep Exploring",
+        "life_card_contact": "Get in Touch"
       },
       "zh-CN": {
         "nav_about": "关于",
@@ -48,7 +73,32 @@
         "journal_body": "先给这一天留一页。\n照片、当天的小事和随手画下的涂鸦，之后慢慢贴进来。\n\n这里是手账样式的占位演示，正式记录稍后补上。",
         "journal_caption": "照片占位 · 以后把回忆贴在这里",
         "journal_image_alt": "用于手账照片占位的手绘插画",
-        "journal_footer": "把小小的日常，收进纸页里。"
+        "journal_footer": "把小小的日常，收进纸页里。",
+        "all": "全部",
+        "multi": "多智能体",
+        "reasoning": "推理",
+        "benchmark": "评测基准",
+        "mobile": "移动智能体",
+        "equal": "共同第一作者",
+        "title_research": "科研与发明",
+        "title_awards": "荣誉奖项",
+        "grant": "科研项目",
+        "grant_desc": "市级重大科研项目「多智能体群体智能涌现强度刻画与非收敛引导技术研究」。",
+        "patent": "授权发明专利",
+        "patent_desc": "一种基于多模态多智能体驱动的端侧助理构建方法。",
+        "software": "软件著作权",
+        "software_desc": "多模态多智能体驱动的通用型跨应用端侧助理软件（2025 年 10 月）、自动化教育课程视频一站式生成平台（2026 年 2 月）。",
+        "challenge": "“挑战杯”全国大学生课外学术科技作品竞赛“揭榜挂帅”擂台赛<strong>国家级特等奖</strong>（赛道第一名，项目负责人）",
+        "english_award": "全国大学生英语竞赛<strong>国家级三等奖</strong>",
+        "hero_more": "我带领 <a href=\"#appcopilot\">AppCopilot</a> 团队参加了挑战杯，也参与了教学视频生成系统 <a href=\"#teachmaster\">TeachMaster</a> 的研发。科研之外，我喜欢<a href=\"#life-portal\">拍星空</a>。",
+        "nav_experience": "经历",
+        "title_experience": "科研经历",
+        "experience_role": "研究实习生",
+        "experience_org": "上海交通大学人工智能学院",
+        "experience_present": "至今",
+        "corresponding": "通讯作者",
+        "life_card_heading": "继续探索",
+        "life_card_contact": "联系我"
       },
       "zh-TW": {
         "nav_about": "關於",
@@ -70,25 +120,50 @@
         "journal_body": "先給這一天留一頁。\n照片、當天的小事和隨手畫下的塗鴉，之後慢慢貼進來。\n\n這裡是手帳樣式的佔位示範，正式記錄稍後補上。",
         "journal_caption": "照片佔位 · 以後把回憶貼在這裡",
         "journal_image_alt": "用於手帳照片佔位的手繪插畫",
-        "journal_footer": "把小小的日常，收進紙頁裡。"
+        "journal_footer": "把小小的日常，收進紙頁裡。",
+        "all": "全部",
+        "multi": "多智能體",
+        "reasoning": "推理",
+        "benchmark": "評測基準",
+        "mobile": "行動智能體",
+        "equal": "共同第一作者",
+        "title_research": "科研與發明",
+        "title_awards": "榮譽獎項",
+        "grant": "科研項目",
+        "grant_desc": "市級重大科研計畫「多智能體群體智慧湧現強度刻畫與非收斂引導技術研究」。",
+        "patent": "授權發明專利",
+        "patent_desc": "一種基於多模態多智能體驅動的端側助理構建方法。",
+        "software": "軟體著作權",
+        "software_desc": "多模態多智能體驅動的通用型跨應用端側助理軟體（2025 年 10 月）、自動化教育課程影片一站式生成平台（2026 年 2 月）。",
+        "challenge": "「挑戰盃」全國大學生課外學術科技作品競賽「揭榜掛帥」擂臺賽<strong>國家級特等獎</strong>（賽道第一名，專案負責人）",
+        "english_award": "全國大學生英語競賽<strong>國家級三等獎</strong>",
+        "hero_more": "我帶領 <a href=\"#appcopilot\">AppCopilot</a> 團隊參加了挑戰盃，也參與了教學影片生成系統 <a href=\"#teachmaster\">TeachMaster</a> 的研發。科研之外，我喜歡<a href=\"#life-portal\">拍星空</a>。",
+        "nav_experience": "經歷",
+        "title_experience": "科研經歷",
+        "experience_role": "研究實習生",
+        "experience_org": "上海交通大學人工智能學院",
+        "experience_present": "至今",
+        "corresponding": "通訊作者",
+        "life_card_heading": "繼續探索",
+        "life_card_contact": "聯絡我"
       }
     },
     "hero": {
       "avatar": "me_at_dorm.jpg",
       "name_html": {
-        "en": "Runde Yang <span style=\"font-weight:400;font-size:0.65em;color:var(--text-secondary);\">楊潤德</span>",
+        "en": "Runde Yang",
         "zh-CN": "杨润德",
         "zh-TW": "楊潤德"
       },
       "title": {
-        "en": "Undergraduate<span class=\"hero-title-separator\">·</span><a href=\"https://ai.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">School of AI</a>, <a href=\"https://en.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">Shanghai Jiao Tong University</a>",
-        "zh-CN": "<a href=\"https://www.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">上海交通大学</a><span class=\"hero-title-separator\">·</span><a href=\"https://ai.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">人工智能学院</a> <span class=\"hero-role\">本科生</span>",
-        "zh-TW": "<a href=\"https://www.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">上海交通大學</a><span class=\"hero-title-separator\">·</span><a href=\"https://ai.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">人工智能學院</a> <span class=\"hero-role\">本科生</span>"
+        "en": "I’m in the undergraduate honors program at the <a href=\"https://ai.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">School of Artificial Intelligence</a>, <a href=\"https://en.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">Shanghai Jiao Tong University</a> (Class of 2028).",
+        "zh-CN": "我是<a href=\"https://www.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">上海交通大学</a><a href=\"https://ai.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">人工智能学院</a>人工智能专业（拔尖英才试点班）2024 级本科生。",
+        "zh-TW": "我是<a href=\"https://www.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">上海交通大學</a><a href=\"https://ai.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">人工智慧學院</a>人工智慧專業（拔尖英才試點班）2024 級本科生。"
       },
       "bio": {
-        "en": "Class of 2028. Currently focusing on Multi-Agent Systems. Always learning, always curious.",
-        "zh-CN": "24 级本科生，目前从事多智能体系统相关工作。持续学习中。",
-        "zh-TW": "24 級本科生，目前從事多智能體系統相關工作。持續學習中。"
+        "en": "I study <strong>multi-agent systems</strong> and <strong>spatiotemporal reasoning</strong>. I’m interested in how language models can check each other’s reasoning and how agents coordinate across devices.",
+        "zh-CN": "我的研究方向是<strong>多智能体系统</strong>与<strong>时空推理</strong>。我想知道，大语言模型如何相互检查推理过程？智能体又如何跨设备协作？",
+        "zh-TW": "我的研究方向是<strong>多智能體系統</strong>與<strong>時空推理</strong>。我想知道，大型語言模型如何相互檢查推理過程？智能體又如何跨裝置協作？"
       },
       "location": {
         "en": "Shanghai, China",
@@ -106,7 +181,9 @@
           "href": "https://scholar.google.com/citations?user=uGjwKq0AAAAJ&hl=zh-TW",
           "icon": "fas fa-graduation-cap"
         }
-      ]
+      ],
+      "x_url": "",
+      "rednote_url": ""
     },
     "news": [
       {
@@ -219,58 +296,116 @@
     ],
     "publications": [
       {
+        "id": "LAMP_2026",
+        "title": "LAMP: Learning Agentic Multidimensional Planning for Image Editing",
+        "authors_html": "Yuheng Wang, Zhuohan Bao, <b>Runde Yang</b>, Qiran Zhang, Fengyuan Ran, Ruijie Shi, Qi He, Haijie Gu, Lei Xiao, Shijia E<sup>*</sup>, Chen Qian<sup>*</sup>",
+        "venue": "arXiv preprint arXiv:2612.07127",
+        "paper_url": "https://arxiv.org/abs/2612.07127",
+        "code_url": "https://github.com/Yanghuabei-design/LAMP-Tencent",
+        "citation": "@misc{wang2026lamplearningagenticmultidimensional,\n  title={LAMP: Learning Agentic Multidimensional Planning for Image Editing},\n  author={Yuheng Wang and Zhuohan Bao and Runde Yang and Qiran Zhang and Fengyuan Ran and Ruijie Shi and Qi He and Haijie Gu and Lei Xiao and Shijia E and Chen Qian},\n  year={2026},\n  eprint={2612.07127},\n  archivePrefix={arXiv},\n  primaryClass={cs.CV},\n  url={https://arxiv.org/abs/2612.07127}\n}",
+        "topics": "reasoning",
+        "image": "images/publications/lamp.webp",
+        "summary": {
+          "en": "LAMP predicts how each proposed image edit will affect text legibility, product appearance and brand consistency. It rolls back edits that damage details the user wants to keep.",
+          "zh-CN": "把广告里的文字放大，会不会遮住商品？LAMP 先预测每种修改对文字、商品外观和品牌标识的影响，编辑后再检查，必要时回退。",
+          "zh-TW": "把廣告裡的文字放大，會不會遮住商品？LAMP 先預測每種修改對文字、商品外觀和品牌標誌的影響，編輯後再檢查，必要時還原。"
+        }
+      },
+      {
         "id": "ModelSlices_2026",
         "title": "Collaborative Learning and Reasoning over Model Slices",
-        "authors_html": "<b>Yuheng Wang</b>†, <b>Runde Yang</b>†, Zhuohan Bao, Qiran Zhang, Huatao Li, Yiyang Zheng, Lin Wu, Jingru Fan, Shu Yao, Yihan Li, Zhi Li, Chen Qian",
+        "authors_html": "<b>Yuheng Wang</b><sup>†</sup>, <b>Runde Yang</b><sup>†</sup>, Zhuohan Bao, Qiran Zhang, Huatao Li, Yiyang Zheng, Lin Wu, Jingru Fan, Shu Yao, Yihan Li, Zhi Li, Chen Qian<sup>*</sup>",
         "venue": "arXiv preprint arXiv:2610.12927",
         "paper_url": "https://arxiv.org/abs/2610.12927",
         "code_url": "",
-        "citation": "@misc{wang2026collaborativelearningslices,\n  title={Collaborative Learning and Reasoning over Model Slices},\n  author={Yuheng Wang and Runde Yang and Zhuohan Bao and Qiran Zhang and Huatao Li and Yiyang Zheng and Lin Wu and Jingru Fan and Shu Yao and Yihan Li and Zhi Li and Chen Qian},\n  year={2026},\n  eprint={2610.12927},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2610.12927}\n}"
+        "citation": "@misc{wang2026collaborativelearningslices,\n  title={Collaborative Learning and Reasoning over Model Slices},\n  author={Yuheng Wang and Runde Yang and Zhuohan Bao and Qiran Zhang and Huatao Li and Yiyang Zheng and Lin Wu and Jingru Fan and Shu Yao and Yihan Li and Zhi Li and Chen Qian},\n  year={2026},\n  eprint={2610.12927},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2610.12927}\n}",
+        "topics": "multi reasoning",
+        "image": "images/publications/slices.webp",
+        "summary": {
+          "en": "We train smaller models to check one another’s reasoning while keeping the total parameter count close to that of a single large model.",
+          "zh-CN": "我们让多个小模型相互检查推理步骤，在接近单个大模型的参数预算下协作解题。",
+          "zh-TW": "我們讓多個小模型相互檢查推理過程，在接近單個大模型的參數預算下協作解題。"
+        }
       },
       {
         "id": "Generative_2025",
         "title": "Generative Teaching via Code (TeachMaster)",
-        "authors_html": "Yuheng Wang, <b>Runde Yang</b>, Lin Wu, Jie Zhang, Jingru Fan, Ruoyu Fu, Tianle Zhou, Huatao Li, Siheng Chen, Weinan E, Chen Qian",
+        "authors_html": "Yuheng Wang, <b>Runde Yang</b>, Lin Wu, Jie Zhang, Jingru Fan, Ruoyu Fu, Tianle Zhou, Huatao Li, Siheng Chen, Weinan E, Chen Qian<sup>*</sup>",
         "venue": "ACL 2026 Industry Track",
         "paper_url": "https://arxiv.org/abs/2601.04204v1",
         "code_url": "#",
-        "citation": "@misc{wang2025generativeteachingcode,\n  title={Generative Teaching via Code},\n  author={Yuheng Wang and Runde Yang and Lin Wu and Jie Zhang and Jingru Fan and Ruoyu Fu and Tianle Zhou and Huatao Li and Siheng Chen and Weinan E and Chen Qian},\n  year={2025},\n  eprint={2601.04204},\n  archivePrefix={arXiv},\n  primaryClass={cs.CY},\n  url={https://arxiv.org/abs/2601.04204}\n}"
+        "citation": "@misc{wang2025generativeteachingcode,\n  title={Generative Teaching via Code},\n  author={Yuheng Wang and Runde Yang and Lin Wu and Jie Zhang and Jingru Fan and Ruoyu Fu and Tianle Zhou and Huatao Li and Siheng Chen and Weinan E and Chen Qian},\n  year={2025},\n  eprint={2601.04204},\n  archivePrefix={arXiv},\n  primaryClass={cs.CY},\n  url={https://arxiv.org/abs/2601.04204}\n}",
+        "topics": "multi",
+        "image": "images/publications/teachmaster.webp",
+        "summary": {
+          "en": "TeachMaster uses code to turn teaching goals into videos. Agents plan the lesson, generate visuals and review the result.",
+          "zh-CN": "TeachMaster 以代码为中介，让多个智能体依次规划课程、生成演示画面、检查教学视频质量。",
+          "zh-TW": "TeachMaster 以程式碼為中介，讓多個智能體依次規劃課程、產生演示畫面、檢查教學影片品質。"
+        }
       },
       {
         "id": "PRISM_2026",
         "title": "PRISM: A Benchmark for Programmatic Spatial-Temporal Reasoning",
-        "authors_html": "Qiran Zhang, Yuheng Wang, <b>Runde Yang</b>, Lin Wu, Jingru Fan, Shu Yao, Jie Zhang, Tianle Zhou, Huatao Li, Ruijie Shi, Yihan Li, Chen Qian",
+        "authors_html": "Qiran Zhang<sup>†</sup>, Yuheng Wang<sup>†</sup>, <b>Runde Yang</b>, Lin Wu, Jingru Fan, Shu Yao, Jie Zhang, Tianle Zhou, Huatao Li, Ruijie Shi, Yihan Li, Chen Qian<sup>*</sup>",
         "venue": "NeurIPS 2026",
         "paper_url": "https://arxiv.org/abs/2605.19382",
         "code_url": "https://github.com/positionprivacy/PRISM",
-        "citation": "@misc{zhang2026prismbenchmarkprogrammaticspatialtemporal,\n      title={PRISM: A Benchmark for Programmatic Spatial-Temporal Reasoning}, \n      author={Qiran Zhang and Yuheng Wang and Runde Yang and Lin Wu and Jingru Fan and Shu Yao and Jie Zhang and Tianle Zhou and Huatao Li and Ruijie Shi and Yihan Li and Chen Qian},\n      year={2026},\n      eprint={2605.19382},\n      archivePrefix={arXiv},\n      primaryClass={cs.AI},\n      url={https://arxiv.org/abs/2605.19382}, \n}"
+        "citation": "@misc{zhang2026prismbenchmarkprogrammaticspatialtemporal,\n      title={PRISM: A Benchmark for Programmatic Spatial-Temporal Reasoning}, \n      author={Qiran Zhang and Yuheng Wang and Runde Yang and Lin Wu and Jingru Fan and Shu Yao and Jie Zhang and Tianle Zhou and Huatao Li and Ruijie Shi and Yihan Li and Chen Qian},\n      year={2026},\n      eprint={2605.19382},\n      archivePrefix={arXiv},\n      primaryClass={cs.AI},\n      url={https://arxiv.org/abs/2605.19382}, \n}",
+        "topics": "reasoning benchmark",
+        "image": "images/publications/prism.webp",
+        "summary": {
+          "en": "PRISM tests whether generated code puts objects in the right place at the right time, using 10,372 bilingual instruction–code pairs across 437 subjects.",
+          "zh-CN": "代码能运行，画面中物体的位置和运动就一定正确吗？PRISM 用 437 个学科类别的 10,372 组中英文指令与代码对来检验这一点。",
+          "zh-TW": "程式碼能執行，畫面中物體的位置和運動就一定正確嗎？PRISM 用 437 個學科類別的 10,372 組中英文指令與程式碼配對來檢驗這一點。"
+        }
       },
       {
         "id": "AgentXRay_2026",
         "title": "AgentXRay: White-Boxing Agentic Systems via Workflow Reconstruction",
-        "authors_html": "Ruijie Shi, Houbin Zhang, Yuecheng Han, Yuheng Wang, Jingru Fan, <b>Runde Yang</b>, Yufan Dang, Huatao Li, Dewen Liu, Yuan Cheng, Chen Qian",
+        "authors_html": "Ruijie Shi, Houbin Zhang, Yuecheng Han, Yuheng Wang, Jingru Fan, <b>Runde Yang</b>, Yufan Dang, Huatao Li, Dewen Liu, Yuan Cheng, Chen Qian<sup>*</sup>",
         "venue": "ICML 2026",
         "paper_url": "https://arxiv.org/abs/2602.05353",
         "code_url": "#",
-        "citation": "@misc{shi2026agentxraywhiteboxingagenticsystems,\n  title={AgentXRay: White-Boxing Agentic Systems via Workflow Reconstruction},\n  author={Ruijie Shi and Houbin Zhang and Yuecheng Han and Yuheng Wang and Jingru Fan and Runde Yang and Yufan Dang and Huatao Li and Dewen Liu and Yuan Cheng and Chen Qian},\n  year={2026},\n  eprint={2602.05353},\n  archivePrefix={arXiv},\n  primaryClass={cs.AI},\n  url={https://arxiv.org/abs/2602.05353}\n}"
+        "citation": "@misc{shi2026agentxraywhiteboxingagenticsystems,\n  title={AgentXRay: White-Boxing Agentic Systems via Workflow Reconstruction},\n  author={Ruijie Shi and Houbin Zhang and Yuecheng Han and Yuheng Wang and Jingru Fan and Runde Yang and Yufan Dang and Huatao Li and Dewen Liu and Yuan Cheng and Chen Qian},\n  year={2026},\n  eprint={2602.05353},\n  archivePrefix={arXiv},\n  primaryClass={cs.AI},\n  url={https://arxiv.org/abs/2602.05353}\n}",
+        "topics": "multi",
+        "image": "images/publications/agentxray.webp",
+        "summary": {
+          "en": "AgentXRay uses Monte Carlo tree search to reconstruct an editable agent workflow from a system’s inputs and outputs alone.",
+          "zh-CN": "AgentXRay 仅凭系统的输入与输出，通过蒙特卡洛树搜索重构出可查看、可编辑的智能体工作流。",
+          "zh-TW": "AgentXRay 僅憑系統的輸入與輸出，透過蒙地卡羅樹搜尋重建出可查看、可編輯的智能體工作流程。"
+        }
       },
       {
         "id": "DevicesWorld_2026",
         "title": "DevicesWorld: Benchmarking Cross-Device Agents in Heterogeneous Environments",
-        "authors_html": "Huatao Li, Xinwei Geng, Yuheng Wang, Yutong Li, <b>Runde Yang</b>, Hantao Chen, Shu Yao, Jingru Fan, Xuhui Ren, Yuanyuan Zhao, Fei Huang, Chen Qian",
+        "authors_html": "Huatao Li, Xinwei Geng<sup>*</sup>, Yuheng Wang, Yutong Li, <b>Runde Yang</b>, Hantao Chen, Shu Yao, Jingru Fan, Xuhui Ren, Yuanyuan Zhao, Fei Huang, Chen Qian<sup>*</sup>",
         "venue": "arXiv preprint arXiv:2607.13465",
         "paper_url": "https://arxiv.org/abs/2607.13465",
         "code_url": "https://github.com/AgenticOrgLab/DevicesWorld",
-        "citation": "@misc{li2026devicesworld,\n  title={DevicesWorld: Benchmarking Cross-Device Agents in Heterogeneous Environments},\n  author={Huatao Li and Xinwei Geng and Yuheng Wang and Yutong Li and Runde Yang and Hantao Chen and Shu Yao and Jingru Fan and Xuhui Ren and Yuanyuan Zhao and Fei Huang and Chen Qian},\n  year={2026},\n  eprint={2607.13465},\n  archivePrefix={arXiv},\n  primaryClass={cs.CL},\n  url={https://arxiv.org/abs/2607.13465}\n}"
+        "citation": "@misc{li2026devicesworld,\n  title={DevicesWorld: Benchmarking Cross-Device Agents in Heterogeneous Environments},\n  author={Huatao Li and Xinwei Geng and Yuheng Wang and Yutong Li and Runde Yang and Hantao Chen and Shu Yao and Jingru Fan and Xuhui Ren and Yuanyuan Zhao and Fei Huang and Chen Qian},\n  year={2026},\n  eprint={2607.13465},\n  archivePrefix={arXiv},\n  primaryClass={cs.CL},\n  url={https://arxiv.org/abs/2607.13465}\n}",
+        "topics": "mobile benchmark",
+        "image": "images/publications/devicesworld.webp",
+        "summary": {
+          "en": "DevicesWorld tests agents on 6,140 tasks spanning phones, desktops and IoT devices. The best of five systems completed just 12.5% of them.",
+          "zh-CN": "DevicesWorld 包含 6,140 个涉及手机、桌面与物联网设备的跨设备任务。五个参评系统中，表现最好的也只完成了 12.5%。",
+          "zh-TW": "DevicesWorld 包含 6,140 個涉及手機、桌面與物聯網裝置的跨裝置任務。五個參評系統中，表現最好的也只完成了 12.5%。"
+        }
       },
       {
         "id": "AppCopilot_2025",
         "title": "AppCopilot: Toward General, Accurate, Long-Horizon, and Efficient Mobile Agent",
-        "authors_html": "Jingru Fan, Yufan Dang, Jingyao Wu, Huatao Li, <b>Runde Yang</b>, Xiyuan Yang, Yuheng Wang, Chen Qian",
-        "venue": "arXiv preprint arXiv:2509.02444",
+        "authors_html": "Jingru Fan<sup>†</sup>, Yufan Dang<sup>†</sup>, Jingyao Wu, Huatao Li, <b>Runde Yang</b>, Xiyuan Yang, Yuheng Wang, Chen Qian<sup>*</sup>",
+        "venue": "Technical Report",
         "paper_url": "https://arxiv.org/abs/2509.02444",
         "code_url": "https://github.com/OpenBMB/AppCopilot",
-        "citation": "@misc{fan2025appcopilotgeneralaccuratelonghorizon,\n  title={AppCopilot: Toward General, Accurate, Long-Horizon, and Efficient Mobile Agent},\n  author={Jingru Fan and Yufan Dang and Jingyao Wu and Huatao Li and Runde Yang and Xiyuan Yang and Yuheng Wang and Chen Qian},\n  year={2025},\n  eprint={2509.02444},\n  archivePrefix={arXiv},\n  primaryClass={cs.AI},\n  url={https://arxiv.org/abs/2509.02444}\n}"
+        "citation": "@misc{fan2025appcopilotgeneralaccuratelonghorizon,\n  title={AppCopilot: Toward General, Accurate, Long-Horizon, and Efficient Mobile Agent},\n  author={Jingru Fan and Yufan Dang and Jingyao Wu and Huatao Li and Runde Yang and Xiyuan Yang and Yuheng Wang and Chen Qian},\n  year={2025},\n  eprint={2509.02444},\n  archivePrefix={arXiv},\n  primaryClass={cs.AI},\n  url={https://arxiv.org/abs/2509.02444}\n}",
+        "topics": "multi mobile",
+        "image": "images/publications/appcopilot.webp",
+        "summary": {
+          "en": "Technical report for AppCopilot, which won the National Grand Prize and ranked first in its track at the Challenge Cup. The assistant learns from past interactions to complete tasks across apps and devices.",
+          "zh-CN": "“挑战杯”国家级特等奖（赛道第一名）项目技术报告。AppCopilot 利用以往的交互经验，规划并执行跨应用、跨设备的多步任务。",
+          "zh-TW": "「挑戰盃」國家級特等獎（賽道第一名）專案技術報告。AppCopilot 利用以往的互動經驗，規劃並執行跨應用、跨裝置的多步任務。"
+        }
       }
     ],
     "projects": [
@@ -280,9 +415,9 @@
         "image": "images/AppCopilot.png",
         "alt": "AppCopilot",
         "desc": {
-          "en": "A multimodal multi-agent on-device assistant exploring tool-use, planning, and robust UI grounding.",
-          "zh-CN": "一个多模态多智能体设备端助手，探索工具使用、规划和鲁棒的 UI 定位。",
-          "zh-TW": "一個多模態多智能體設備端助手，探索工具使用、規劃和魯棒的 UI 定位。"
+          "en": "A multimodal assistant that plans actions, locates controls and uses tools across apps. First in its track at the Challenge Cup.",
+          "zh-CN": "多模态端侧助理，能跨应用规划任务、定位界面控件和调用工具。获挑战杯赛道第一名。",
+          "zh-TW": "多模態端側助理，能跨應用規劃任務、定位介面控制項和呼叫工具。獲挑戰盃賽道第一名。"
         },
         "paper_url": "https://arxiv.org/abs/2509.02444",
         "code_url": "https://github.com/OpenBMB/AppCopilot"
@@ -293,12 +428,13 @@
         "image": "images/TeachMaster.png",
         "alt": "TeachMaster",
         "desc": {
-          "en": "A multi-agent framework using code as intermediate representation to generate pedagogically structured educational videos.",
-          "zh-CN": "一个多智能体框架，使用代码作为中间语义表示，自动生成结构化的教育视频。",
-          "zh-TW": "一個多智能體框架，使用代碼作為中間語義表示，自動生成結構化的教育視頻。"
+          "en": "A multi-agent video production system used by over 500 people in education to generate more than 20,000 hours of lessons.",
+          "zh-CN": "多智能体教学视频生成平台，已服务 500 多位教育行业用户，累计生成超过 2 万小时的视频。",
+          "zh-TW": "多智能體教學影片生成平台，已服務 500 多位教育產業使用者，累計產生超過 2 萬小時的影片。"
         },
         "paper_url": "https://arxiv.org/abs/2601.04204v1",
-        "code_url": "#"
+        "code_url": "#",
+        "site_url": "https://www.teachmaster.cn/"
       }
     ],
     "gallery": [
@@ -386,10 +522,16 @@
         "zh-TW": "科研之外"
       },
       "desc": {
-        "en": "Footprints map, bookshelf, thoughts, and more.",
-        "zh-CN": "足迹地图、书影、随笔，以及更多。",
-        "zh-TW": "足跡地圖、書影、隨筆，以及更多。"
+        "en": "Places I’ve been, books I’ve read, and nights under the stars.",
+        "zh-CN": "走过的地方，读过的书，还有星空下的夜晚。",
+        "zh-TW": "走過的地方，讀過的書，還有星空下的夜晚。"
       }
+    },
+    "experience": {
+      "lab": "Agentic AI Lab (AAIL)",
+      "url": "https://www.aail.cn/",
+      "logo": "images/aail.svg",
+      "start": "2025-06"
     }
   },
   "life": {

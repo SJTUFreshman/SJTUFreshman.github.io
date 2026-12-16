@@ -1,0 +1,41 @@
+/* Adapted from Rongsheng Wang's academic-glass and stylesheet.
+   https://github.com/w-r-s/w-r-s.github.io */
+@media (any-hover:hover) and (any-pointer:fine) and (forced-colors:none) {
+  :root {
+    --arrow:url("cursors/arrow-light.svg") 2 2, auto;
+    --hand:url("cursors/hand-light.svg") 10 2, pointer;
+  }
+  html[data-theme="dark"],body[data-home-theme="dark"],body[data-page="life"] {
+    --arrow:url("cursors/arrow-dark.svg") 2 2, auto;
+    --hand:url("cursors/hand-dark.svg") 10 2, pointer;
+  }
+  html,body {cursor:var(--arrow)}
+  :is(p,blockquote,input,textarea,[contenteditable="true"],.pub-authors) {cursor:text}
+  body :is(a[href],button:enabled,summary,[role="button"]),
+  body :is(a[href],button:enabled,summary,[role="button"]) * {cursor:var(--hand)!important}
+}
+.pointer-orbit,.pointer-wave {
+  position:fixed;top:0;left:0;z-index:2147483646;pointer-events:none;
+  border-radius:50%;box-sizing:border-box;color:var(--ink);
+  border:1px solid currentColor;box-shadow:0 0 0 1px color-mix(in srgb,var(--page) 40%,transparent);
+}
+.pointer-orbit {
+  width:24px;height:24px;margin:-12px;opacity:.23;
+  transition:translate 95ms ease-out,scale .18s ease,opacity .16s ease;
+}
+.pointer-orbit.over-link {scale:1.5;opacity:.4;background:color-mix(in srgb,currentColor 7%,transparent)}
+.pointer-orbit[hidden] {display:none;transition:none}
+.pointer-wave {width:48px;height:48px;margin:-24px;animation:pointer-spread .46s ease-out forwards}
+@keyframes pointer-spread {from {scale:.2;opacity:.55} to {scale:1.25;opacity:0}}
+
+:is(.glass-nav,.theme-toggle,#tagFilter,.mountain-actions .mountain-cta,#backToTop,.music-dock,.music-panel)::after {
+  content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;
+  pointer-events:none;opacity:0;transition:opacity .2s;
+  background:radial-gradient(85px circle at var(--shine-x,50%) var(--shine-y,50%),#fff 5%,#8fb5d4ab 42%,transparent 100%);
+  -webkit-mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  :is(.glass-nav,.theme-toggle,#tagFilter,.mountain-actions .mountain-cta,#backToTop,.music-dock,.music-panel):hover::after {opacity:1}
+}

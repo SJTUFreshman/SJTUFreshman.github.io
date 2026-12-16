@@ -121,6 +121,11 @@ SECTION_SPECS: dict[str, dict[str, Any]] = {
             ("Title", "title", "text"),
             ("Authors HTML", "authors_html", "textarea"),
             ("Venue", "venue", "entry"),
+            ("Figure", "image", "file"),
+            ("Topics (multi reasoning benchmark mobile)", "topics", "entry"),
+            ("Summary EN", "summary.en", "textarea"),
+            ("Summary 简中", "summary.zh-CN", "textarea"),
+            ("Summary 繁中", "summary.zh-TW", "textarea"),
             ("Paper URL", "paper_url", "entry"),
             ("Code URL", "code_url", "entry"),
             ("BibTeX Citation", "citation", "textarea")
@@ -138,6 +143,7 @@ SECTION_SPECS: dict[str, dict[str, Any]] = {
             ("Description EN", "desc.en", "textarea"),
             ("Description 简中", "desc.zh-CN", "textarea"),
             ("Description 繁中", "desc.zh-TW", "textarea"),
+            ("Website URL", "site_url", "entry"),
             ("Paper URL", "paper_url", "entry"),
             ("Code URL", "code_url", "entry")
         ]
@@ -285,6 +291,8 @@ HERO_FIELDS = [
     ("Location 繁中", "home.hero.location.zh-TW", "entry"),
     ("GitHub URL", "home.hero.links.0.href", "entry"),
     ("Scholar URL", "home.hero.links.1.href", "entry"),
+    ("X URL", "home.hero.x_url", "entry"),
+    ("RedNote URL", "home.hero.rednote_url", "entry"),
     ("Email user", "site.email_user", "entry"),
     ("Email domain", "site.email_domain", "entry"),
     ("Footer HTML", "site.footer", "entry"),

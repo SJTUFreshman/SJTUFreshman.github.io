@@ -499,10 +499,24 @@ def update_site_font_versions() -> None:
     path.write_text(text, encoding='utf-8')
 
 
-def collect_home_codepoints() -> set[int]:
+def collect_home_codepoints(*, ui_only: bool = False) -> set[int]:
     page = REPO_ROOT / "index.html"
     text = page.read_text(encoding="utf-8")
-    requested = text_codepoints(text)
+    if ui_only:
+        # The display face is only used for labels. Keep paper abstracts and
+        # other long-form text in the body face and its WenKai fallback.
+        translation_block = re.search(r"const i18n = (\{.*?\});", text, re.S)
+        translations = json.loads(translation_block.group(1))
+        requested = text_codepoints("简繁" + text[translation_block.end():])
+        for data in translations.values():
+            for key, value in data.items():
+                if key.startswith(("nav_", "title_", "life_card_", "journal_", "cap_")) or key in {
+                    "all", "mobile", "benchmark", "reasoning", "multi", "equal", "corresponding", "hero_name",
+                    "other_name", "hero_location", "news_read", "grant", "patent", "software",
+                }:
+                    requested.update(text_codepoints(value))
+    else:
+        requested = text_codepoints(text)
     parser = LifeSourceReferenceParser()
     parser.feed(text)
     parser.close()
@@ -567,7 +581,9 @@ def build_home_subsets(brotli_quality: int, check_only: bool = False) -> None:
                 if sha256(source) != expected:
                     raise SystemExit(f"Source checksum mismatch: {source}")
             needed = requested
-            if family == "Site WenKai":
+            if family == "Lanmi Kai":
+                needed = collect_home_codepoints(ui_only=True)
+            elif family == "Site WenKai":
                 needed = requested - (coverage["EduKai"] & coverage["Lanmi Kai"])
             build_subset(source, output, [page], brotli_quality, cjk_only=True,
                          family_name=family if family == "Site WenKai" else None, codepoints=needed)

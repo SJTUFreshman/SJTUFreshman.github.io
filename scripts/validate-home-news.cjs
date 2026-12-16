@@ -71,13 +71,57 @@ async function run() {
             await page.goto(baseUrl + '/index.html?music=off', { waitUntil: 'networkidle' });
             await page.evaluate(() => document.fonts.ready);
             assert.equal(photoRequests.length, 0, 'Journal photos do not load before opening the album');
-            assert.equal(await page.locator('#publications .pub-item').count(), 6);
+            assert.equal(await page.locator('#publications .pub-item').count(), content.home.publications.length);
+            assert.equal(await page.locator('.hero-avatar').getAttribute('src'), content.home.hero.avatar);
+            const lamp = page.locator('.pub-item').filter({ hasText: 'LAMP:' });
+            assert.equal(await lamp.locator('a').first().getAttribute('href'), 'https://arxiv.org/abs/2612.07127');
+            assert.deepEqual(await lamp.locator('.pub-authors sup').allTextContents(), ['*', '*']);
+            const report = page.locator('.pub-item').filter({ hasText: 'AppCopilot:' });
+            assert.equal(await report.locator('.pub-venue').textContent(), 'Technical Report');
+            assert.match(await report.locator('.pub-summary').textContent(), /Grand Prize.*first.*Challenge Cup/);
             assert.deepEqual(await page.locator('#publications .pub-title-text').allTextContents(), content.home.publications.map(paper => paper.title));
+            const dock = page.locator('.portrait-dock');
+            assert.equal(await dock.locator('[href="life.html"]').count(), 0);
+            for (const [label, url] of [['X', content.home.hero.x_url], ['RedNote', content.home.hero.rednote_url]]) {
+                const link = dock.getByRole('link', { name: label, exact: true });
+                assert.equal(await link.getAttribute('href'), url || null);
+                if (!url) assert.equal(await link.getAttribute('aria-disabled'), 'true');
+            }
+            assert.equal(await page.locator('#experience time').getAttribute('datetime'), content.home.experience.start);
+            assert.equal(await page.locator('#experience a').getAttribute('href'), content.home.experience.url);
+            assert.equal(await page.locator('.mountain-footer #lifePortalLink').getAttribute('href'), 'life.html');
+            assert.equal(await page.locator('.paper-key li').count(), 2);
+            const theme = page.locator('#themeToggle');
+            await theme.click();
+            await page.reload({ waitUntil: 'networkidle' });
+            assert.equal(await theme.getAttribute('aria-pressed'), 'true', 'Dark mode survives a reload');
+            await theme.click();
+            for (const filter of await page.locator('[data-filter]').all()) {
+                const topic = await filter.getAttribute('data-filter');
+                await filter.click();
+                const expected = content.home.publications.filter(item => topic === 'all' || item.topics.split(' ').includes(topic));
+                assert.equal(await filter.getAttribute('aria-pressed'), 'true');
+                assert.deepEqual(await page.locator('.pub-item:visible .pub-title-text').allTextContents(), expected.map(paper => paper.title));
+            }
+            await page.locator('[data-filter="all"]').click();
+            const authors = page.locator('.author-toggle').first();
+            await authors.click();
+            assert.equal(await authors.getAttribute('aria-expanded'), 'true');
+            await authors.click();
+            const figure = page.locator('.pub-figure').first();
+            await figure.click();
+            await page.locator('#preview[open] img').evaluate(image => image.decode());
+            assert.equal(await page.locator('#previewTitle').textContent(), content.home.publications[0].title);
+            await page.keyboard.press('Escape');
+            await page.locator('#preview').waitFor({ state: 'hidden' });
+            assert(await figure.evaluate(el => document.activeElement === el));
             const devices = page.locator('.pub-item').filter({ hasText: 'DevicesWorld:' });
             assert.equal(await devices.locator('a').first().getAttribute('href'), 'https://arxiv.org/abs/2607.13465');
             assert.equal(await devices.locator('a').nth(1).getAttribute('href'), 'https://github.com/AgenticOrgLab/DevicesWorld');
             assert.equal(await devices.locator('.pub-authors b').textContent(), 'Runde Yang');
+            assert.deepEqual(await devices.locator('.pub-authors sup').allTextContents(), ['*', '*']);
             for (const [title, codeUrl] of [
+                ['LAMP:', 'https://github.com/Yanghuabei-design/LAMP-Tencent'],
                 ['AppCopilot:', 'https://github.com/OpenBMB/AppCopilot'],
                 ['PRISM:', 'https://github.com/positionprivacy/PRISM']
             ]) {
@@ -90,7 +134,7 @@ async function run() {
             assert.equal(await appcopilotProject.getByRole('link', { name: 'Code', exact: true }).getAttribute('href'), appcopilotConfig.code_url);
             assert.equal(await appcopilotProject.getByRole('link', { name: 'Paper', exact: true }).getAttribute('href'), appcopilotConfig.paper_url);
             if (label === 'desktop') {
-                for (const title of ['DevicesWorld:', 'AppCopilot:', 'PRISM:', 'AgentXRay:']) {
+                for (const title of ['LAMP:', 'DevicesWorld:', 'AppCopilot:', 'PRISM:', 'AgentXRay:']) {
                     await page.locator('.pub-item').filter({ hasText: title }).getByRole('button', { name: 'Cite' }).click();
                     const copiedCitation = await page.evaluate(() => navigator.clipboard.readText());
                     assert.equal(copiedCitation.replace(/\r\n/g, '\n'), content.home.publications.find(paper => paper.title.startsWith(title)).citation);
@@ -99,8 +143,13 @@ async function run() {
             }
             for (const language of ['en', 'zh-CN', 'zh-TW']) {
                 await page.evaluate(language => setLang(language), language);
+                for (const key of ['nav_experience', 'title_experience', 'experience_role', 'equal', 'corresponding']) {
+                    assert.equal(await page.locator('[data-key="' + key + '"]').textContent(), content.home.labels[language][key]);
+                }
                 assert.equal(await page.locator('[data-key="title_pubs"]').textContent(), content.home.labels[language].title_pubs);
                 assert.equal(await page.locator('[data-key="nav_pubs"]').textContent(), content.home.labels[language].nav_pubs);
+                assert.deepEqual(await page.locator('.pub-summary').allTextContents(), content.home.publications.map(paper => paper.summary[language]));
+                assert.equal(await page.locator('#honors .section-title').textContent(), content.home.labels[language].title_awards);
                 assert.equal(await page.locator('#newsList button').count(), content.home.news.length);
                 for (const entry of content.home.news) {
                     const trigger = page.locator('[data-news-entry="' + entry.id + '"]');
@@ -195,7 +244,7 @@ async function run() {
             await page.locator('#news').scrollIntoViewIfNeeded();
             await page.screenshot({ path: path.join(output, label + '-homepage.png'), fullPage: true });
             await context.close();
-            console.log('PASS ' + label + ': six papers, three languages, journal content, focus, dismissal, layout');
+            console.log('PASS ' + label + ': ' + content.home.publications.length + ' papers, three languages, journal content, focus, dismissal, layout');
         }
         assert.deepEqual(errors, [], 'No page errors or failed local assets');
     } finally {

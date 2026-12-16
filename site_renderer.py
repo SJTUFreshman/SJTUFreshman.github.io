@@ -594,6 +594,7 @@ def home_translations(content: dict[str, Any]) -> dict[str, dict[str, str]]:
 
     for lang in LANGS:
         i18n[lang]["hero_name"] = lang_value(home["hero"]["name_html"], lang)
+        i18n[lang]["other_name"] = lang_value(home["hero"]["name_html"], "zh-TW" if lang == "en" else "en")
         i18n[lang]["hero_title"] = lang_value(home["hero"]["title"], lang)
         i18n[lang]["hero_bio"] = lang_value(home["hero"]["bio"], lang)
         i18n[lang]["hero_location"] = lang_value(home["hero"]["location"], lang)
@@ -612,6 +613,10 @@ def home_translations(content: dict[str, Any]) -> dict[str, dict[str, str]]:
             for field in ("body", "caption", "image_alt"):
                 value = lang_value(journal.get(field, {}), lang)
                 i18n[lang][f"{key}_journal_{field}"] = esc(value or home["labels"][lang][f"journal_{field}"])
+
+    for item in home["publications"]:
+        for lang in LANGS:
+            i18n[lang]["summary_" + item["id"]] = esc(lang_value(item.get("summary", {}), lang))
 
     for index, item in enumerate(home["projects"]):
         key = key_for("proj", item, index)
@@ -755,32 +760,61 @@ def render_life_i18n(content: dict[str, Any]) -> str:
     return "/* ===== i18n ===== */\nconst i18n = " + json_js(i18n) + ";"
 
 
+def home_icon(name: str) -> str:
+    return f'<svg class="icon" aria-hidden="true"><use href="#icon-{esc(name)}"/></svg>'
+
+
 def render_home_hero(content: dict[str, Any]) -> str:
     hero = content["home"]["hero"]
-    links = []
+    def profile_link(label: str, icon: str, url: str) -> str:
+        attrs = (f'href="{esc(url)}" target="_blank" rel="noopener noreferrer"'
+                 if url else 'aria-disabled="true" role="link"')
+        return (f'                    <a {attrs} data-hint="{esc(label)}" '
+                f'aria-label="{esc(label)}">{home_icon(icon)}</a>')
+
+    links = [
+        profile_link("X", "x", hero.get("x_url", "")),
+        profile_link("RedNote", "rednote", hero.get("rednote_url", "")),
+    ]
     for link in hero.get("links", []):
-        links.append(
-            f'                <a href="{esc(link.get("href", "#"))}" target="_blank" class="hero-link">'
-            f'<i class="{esc(link.get("icon", "fas fa-link"))}"></i> {esc(link.get("label", "Link"))}</a>'
-        )
+        icon = {"fab fa-github": "github", "fas fa-graduation-cap": "scholar"}.get(link.get("icon"), "external")
+        links.append(profile_link(link.get("label", "Link"), icon, link.get("href", "")))
     link_html = "\n".join(links)
     return f"""    <section class="hero" id="about">
-        <img src="{esc(hero.get("avatar", ""))}" alt="Runde Yang" class="hero-avatar" fetchpriority="high" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="hero-avatar-placeholder" style="display:none;">R</div>
-        <div class="hero-info">
-            <h1 class="hero-name" id="heroName">{lang_value(hero.get("name_html", {}), "en")}</h1>
-            <p class="hero-title" data-key="hero_title">{lang_value(hero.get("title", {}), "en")}</p>
-            <p class="hero-bio" data-key="hero_bio">{lang_value(hero.get("bio", {}), "en")}</p>
-            <div class="hero-links">
-                <a class="hero-link" id="emailLink"><i class="fas fa-envelope"></i> <span id="emailText"></span></a>
+        <div class="profile">
+            <div class="portrait">
+                <img src="{esc(hero.get("avatar", ""))}" alt="Runde Yang" data-site-name-alt class="hero-avatar" fetchpriority="high" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+                <span class="hero-avatar-placeholder" hidden>RY</span>
+                <div class="hero-links portrait-dock">
+                    <a id="emailLink" data-hint="Email" aria-label="Email">{home_icon("mail")}</a>
 {link_html}
-                <span class="hero-link"><i class="fas fa-map-marker-alt"></i> <span data-key="hero_location">{lang_value(hero.get("location", {}), "en")}</span></span>
+                </div>
             </div>
-            <div class="weather-pill" id="weatherWidget" role="status" aria-live="polite" aria-busy="true">
-                <span class="weather-icon" id="weatherIcon" aria-hidden="true">🌡️</span>
-                <span class="weather-temp" id="weatherTemp"></span>
-                <span class="weather-desc" id="weatherDesc">Loading weather…</span>
-                <span class="weather-loc" id="weatherLoc">Shanghai</span>
-                <button class="weather-retry" id="weatherRetry" type="button" aria-label="Retry weather" title="Retry weather" hidden>↻</button>
+            <a id="emailText"></a>
+            <div class="nav-lang" role="group" aria-label="Language">
+                <button class="lang-btn active" data-lang="en" lang="en" onclick="setLang('en')">EN</button>
+                <button class="lang-btn" data-lang="zh-CN" lang="zh-CN" onclick="setLang('zh-CN')">简</button>
+                <button class="lang-btn" data-lang="zh-TW" lang="zh-TW" onclick="setLang('zh-TW')">繁</button>
+            </div>
+        </div>
+        <div class="identity">
+            <h1 class="hero-name" id="heroName"><button type="button" data-site-name data-site-name-hint-id="heroNameHint"><span data-site-name-text>{lang_value(hero["name_html"], "en")}</span></button></h1>
+            <span id="heroNameHint" data-site-name-hint hidden></span>
+            <span class="other-name" data-key="other_name">{lang_value(hero["name_html"], "zh-TW")}</span>
+            <button class="copy-name" type="button" aria-label="Copy name" title="Copy name">{home_icon("copy")}</button>
+        </div>
+        <div class="hero-info">
+            <p class="hero-title" data-key="hero_title">{lang_value(hero["title"], "en")}</p>
+            <p class="hero-bio" data-key="hero_bio">{lang_value(hero["bio"], "en")}</p>
+            <p data-key="hero_more">{content["home"]["labels"]["en"]["hero_more"]}</p>
+            <div class="location">
+                <span>{home_icon("pin")} <span data-key="hero_location">{lang_value(hero["location"], "en")}</span></span>
+                <div id="weatherWidget" role="status" aria-live="polite" aria-busy="true">
+                    <span id="weatherIcon" aria-hidden="true"></span>
+                    <span id="weatherTemp"></span>
+                    <span id="weatherDesc">Loading weather…</span>
+                    <button id="weatherRetry" type="button" aria-label="Retry weather" title="Retry weather" hidden>↻</button>
+                </div>
             </div>
         </div>
     </section>"""
@@ -848,8 +882,8 @@ def render_home_news(content: dict[str, Any]) -> str:
             </article>
         </template>""")
     return """    <!-- ===== News ===== -->
-    <section id="news" class="fade-in">
-        <div class="section-title" data-key="title_news">News</div>
+    <section id="news">
+        <h2 class="section-title" data-key="title_news">News</h2>
         <ul class="news-list" id="newsList">
 """ + "\n".join(rows) + """
         </ul>
@@ -857,67 +891,162 @@ def render_home_news(content: dict[str, Any]) -> str:
     </section>"""
 
 
-def render_resource_link(url: str | None, class_name: str, icon: str, label: str, label_key: str = "") -> str:
+def render_resource_link(url: str | None, class_name: str, icon: str, label: str) -> str:
     href = str(url or "").strip()
-    available = bool(href and href != "#")
-    tag = "a" if available else "button"
-    attributes = f'href="{esc(href)}"' if available else 'type="button" disabled aria-disabled="true"'
-    label_html = f'<span data-key="{esc(label_key)}">{esc(label)}</span>' if label_key else esc(label)
-    return f'<{tag} class="{esc(class_name)}" {attributes}><i class="{esc(icon)}" aria-hidden="true"></i> {label_html}</{tag}>'
+    if not href or href == "#":
+        return ""
+    return f'<a class="{class_name}" href="{esc(href)}" aria-label="{esc(label)}">{home_icon(icon)}<span>{label}</span></a>'
+
+
+def render_figure(src: str, alt: str, class_name: str) -> str:
+    if not src:
+        return ""
+    return f"""<button type="button" class="{class_name} figure" aria-haspopup="dialog" aria-label="Zoom · {esc(alt)}">
+                    <img data-deferred-src="{esc(src)}" alt="{esc(alt)}" loading="lazy" decoding="async" fetchpriority="low">
+                    <noscript><img src="{esc(src)}" alt="{esc(alt)}" loading="lazy" decoding="async"></noscript>
+                    {home_icon("expand")}
+                </button>"""
 
 
 def render_publications(content: dict[str, Any]) -> str:
+    home = content["home"]
+    labels = home["labels"]["en"]
     rows = []
-    for item in content["home"]["publications"]:
-        paper = render_resource_link(item.get("paper_url"), "pub-btn", "far fa-file-pdf", "Paper")
-        code = render_resource_link(item.get("code_url"), "pub-btn", "fab fa-github", "Code")
-        cite = item.get("id") or ""
-        cite_button = ""
+    counts = {"all": len(home["publications"])}
+    for item in home["publications"]:
+        topics = list(dict.fromkeys(item.get("topics", "").split()))
+        for topic in topics:
+            counts[topic] = counts.get(topic, 0) + 1
+        title = item["title"]
+        authors = item.get("authors_html", "")
+        avatar = home["hero"].get("avatar")
+        if avatar:
+            authors = authors.replace("<b>Runde Yang</b>", f'<img src="{esc(avatar)}" width="16" height="16" alt=""><b>Runde Yang</b>')
+        figure = render_figure(item.get("image", ""), title, "pub-figure")
+        venue = item.get("venue", "")
+        if venue.startswith("arXiv preprint"):
+            badge = f'<span class="pub-venue preprint" title="{esc(venue)}">Preprint</span>'
+        else:
+            badge = f'<span class="pub-venue">{esc(venue)}</span>' if venue else ""
+        actions = [
+            render_resource_link(item.get("paper_url"), "pub-btn", "paper", "Paper"),
+            render_resource_link(item.get("code_url"), "pub-btn", "github", "Code")
+        ]
         if item.get("citation"):
-            cite_arg = esc(json.dumps(cite, ensure_ascii=False))
-            cite_button = f'\n                    <button class="pub-btn" type="button" onclick="copyCitation({cite_arg}, this)"><i class="fas fa-quote-right"></i> Cite</button>'
-        rows.append(f"""            <div class="pub-item">
-                <div class="pub-title-text en-only">{item.get("title", "")}</div>
-                <div class="pub-authors en-only">{item.get("authors_html", "")}</div>
-                <div class="pub-venue en-only">{item.get("venue", "")}</div>
-                <div class="pub-actions">
-                    {paper}
-                    {code}{cite_button}
+            actions.append(f'<button class="pub-btn" type="button" data-citation="{esc(item["id"])}">{home_icon("cite")}<span>Cite</span></button>')
+        summary = ""
+        if item.get("summary"):
+            summary = f'<p class="pub-summary" data-key="summary_{esc(item["id"])}">{esc(lang_value(item["summary"], "en"))}</p>'
+        rows.append(f"""            <article class="pub-item" data-topics="{esc(" ".join(topics))}">
+                {figure}
+                <div class="pub-info" lang="en">
+                    <h3><span class="pub-title-text">{esc(title)}</span> {badge}</h3>
+                    <button class="author-toggle" type="button" aria-expanded="false">
+                        <span class="pub-authors">{authors}</span>{home_icon("chevron")}
+                    </button>
+                    <div class="pub-actions">{"".join(actions)}</div>
+                    {summary}
                 </div>
-            </div>""")
-    return """    <!-- ===== Publications ===== -->
-    <section id="publications" class="fade-in">
-        <div class="section-title" data-key="title_pubs">Publications</div>
-        <div class="pub-list">
+            </article>""")
+    filters = []
+    for topic, count in counts.items():
+        pressed = "true" if topic == "all" else "false"
+        filters.append(f'            <button type="button" data-filter="{esc(topic)}" aria-pressed="{pressed}"><span data-key="{esc(topic)}">{esc(labels.get(topic, topic))}</span> <small>{count}</small></button>')
+    scholar = next((link["href"] for link in home["hero"]["links"] if link.get("label") == "Scholar"), None)
+    scholar_link = render_resource_link(scholar, "scholar-link", "scholar", "Google Scholar ↗")
+    return f"""    <!-- ===== Publications ===== -->
+    <section id="publications">
+        <div class="section-heading">
+            <h2 class="section-title" id="research-heading" data-key="title_pubs">{esc(labels["title_pubs"])}</h2>
+            {scholar_link}
+        </div>
+        <ul class="paper-key" aria-label="Publication symbols">
+            <li><svg viewBox="0 0 24 24" role="img" aria-label="†"><path pathLength="1" d="M12 3v18M5.5 9h13"/></svg><span data-key="equal">{esc(labels["equal"])}</span></li>
+            <li><svg viewBox="0 0 24 24" role="img" aria-label="*"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg><span data-key="corresponding">{esc(labels["corresponding"])}</span></li>
+        </ul>
+        <div class="filters glass" id="tagFilter" role="group" aria-label="Filter publications">
+""" + "\n".join(filters) + """
+        </div>
+        <div class="pub-list" aria-live="polite">
 """ + "\n".join(rows) + """
         </div>
+    </section>"""
+
+
+def render_experience(content: dict[str, Any]) -> str:
+    lab = content["home"]["experience"]
+    labels = content["home"]["labels"]["en"]
+    return f"""    <section id="experience">
+        <h2 class="section-title" data-key="title_experience">{esc(labels["title_experience"])}</h2>
+        <ol class="experience-list">
+            <li class="experience-item">
+                <img class="experience-logo" src="{esc(lab["logo"])}" alt="" width="56" height="56" loading="lazy">
+                <div class="experience-details">
+                    <div class="experience-header">
+                        <h3><a href="{esc(lab["url"])}" data-site-preview target="_blank" rel="noopener noreferrer">{esc(lab["lab"])} {home_icon("external")}</a></h3>
+                        <span class="experience-date"><time datetime="{esc(lab["start"])}">{esc(lab["start"].replace("-", "."))}</time> – <span data-key="experience_present">{esc(labels["experience_present"])}</span></span>
+                    </div>
+                    <p class="experience-role"><strong data-key="experience_role">{esc(labels["experience_role"])}</strong> · <span data-key="experience_org">{esc(labels["experience_org"])}</span></p>
+                </div>
+            </li>
+        </ol>
     </section>"""
 
 
 def render_projects(content: dict[str, Any]) -> str:
     cards = []
     for index, item in enumerate(content["home"]["projects"]):
-        key = f"proj_{key_for('project', item, index)}"
-        cards.append(f"""            <div class="project-card">
-                <div class="project-img-wrap">
-                    <img data-deferred-src="{esc(item.get("image", ""))}" alt="{esc(item.get("alt", item.get("name", "")))}" loading="lazy" decoding="async" fetchpriority="low">
-                    <noscript><img src="{esc(item.get("image", ""))}" alt="{esc(item.get("alt", item.get("name", "")))}" loading="lazy" decoding="async"></noscript>
-                </div>
+        key = key_for("project", item, index)
+        name = esc(item.get("name", ""))
+        url = item.get("site_url") or item.get("code_url")
+        if not url or url == "#":
+            url = item.get("paper_url")
+        if url and url != "#":
+            name = f'<a href="{esc(url)}">{name}</a>'
+        links = [
+            render_resource_link(item.get("paper_url"), "project-link", "paper", "Paper"),
+            render_resource_link(item.get("code_url"), "project-link", "github", "Code"),
+            render_resource_link(item.get("site_url"), "project-link", "external", "Website"),
+        ]
+        cards.append(f"""            <article class="project-card" id="{esc(key)}">
+                {render_figure(item.get("image", ""), item.get("alt", item["name"]), "project-img-wrap")}
                 <div class="project-body">
-                    <div class="project-name en-only">{esc(item.get("name", ""))}</div>
-                    <div class="project-desc" data-key="{esc(key)}">{lang_value(item.get("desc", {}), "en")}</div>
-                    <div class="project-links">
-                        {render_resource_link(item.get("paper_url"), "project-link", "far fa-file-alt", "Paper")}
-                        {render_resource_link(item.get("code_url"), "project-link", "fab fa-github", "Code")}
-                    </div>
+                    <h3 class="project-name">{name}</h3>
+                    <p class="project-desc" data-key="proj_{esc(key)}">{lang_value(item.get("desc", {}), "en")}</p>
                 </div>
-            </div>""")
+                <div class="project-links">{"".join(links)}</div>
+            </article>""")
     return """    <!-- ===== Projects ===== -->
-    <section id="projects" class="fade-in">
-        <div class="section-title" data-key="title_projects">Projects</div>
+    <section id="projects">
+        <h2 class="section-title" id="projects-heading" data-key="title_projects">Projects</h2>
         <div class="project-grid">
 """ + "\n".join(cards) + """
         </div>
+    </section>"""
+
+
+def render_home_highlights(content: dict[str, Any]) -> str:
+    labels = content["home"]["labels"]["en"]
+    rows = []
+    for key, icon in (("grant", "research"), ("patent", "patent"), ("software", "code")):
+        rows.append(f"""            <div>
+                <dt>{home_icon(icon)}<span data-key="{key}">{esc(labels[key])}</span></dt>
+                <dd data-key="{key}_desc">{esc(labels[key + "_desc"])}</dd>
+            </div>""")
+    records = "\n".join(rows)
+    return f"""    <section id="inventions">
+        <h2 class="section-title" data-key="title_research">{esc(labels["title_research"])}</h2>
+        <dl class="research-list">
+{records}
+        </dl>
+    </section>
+
+    <section id="honors">
+        <h2 class="section-title" data-key="title_awards">{esc(labels["title_awards"])}</h2>
+        <ul class="awards-list">
+            <li><time datetime="2025-11">2025/11</time><span aria-hidden="true">🥇</span><span data-key="challenge">{labels["challenge"]}</span></li>
+            <li><time datetime="2025-06">2025/06</time><span aria-hidden="true">🥉</span><span data-key="english_award">{labels["english_award"]}</span></li>
+        </ul>
     </section>"""
 
 
@@ -1788,10 +1917,10 @@ def render_home_updates(root: Path, content: dict[str, Any], write: bool) -> str
     translations = home_translations(content)
     current_translations = json.loads(re.search(r'const i18n = (\{.*?\});', text, re.S).group(1))
     news_keys = {key_for("news", item, index) for index, item in enumerate(content["home"]["news"])}
-    label_keys = {"nav_pubs", "title_pubs", "news_read"}
+    label_keys = {"nav_pubs", "title_pubs", "news_read", "equal", "corresponding"}
     for lang in LANGS:
         for key, value in translations[lang].items():
-            if key in label_keys or key in news_keys or key.startswith("journal_") or "_journal_" in key:
+            if key in label_keys or key in news_keys or key.startswith(("journal_", "summary_")) or "_journal_" in key:
                 current_translations[lang][key] = value
     translation_script = "/* ===== i18n Content ===== */\nconst i18n = " + json_js(current_translations) + ";"
     text = replace_code_region(text, "HOME_I18N", translation_script, r'/\* ===== i18n Content ===== \*/\s*const i18n = \{.*?\};')
@@ -1829,7 +1958,9 @@ def render_home(root: Path, content: dict[str, Any], write: bool) -> str:
     text = replace_region(text, "HOME_HERO", render_home_hero(content), r'<section class="hero" id="about">.*?</section>')
     text = replace_region(text, "HOME_NEWS", render_home_news(content), r'<!-- ===== News ===== -->\s*<section id="news".*?</section>')
     text = replace_region(text, "HOME_PUBLICATIONS", render_publications(content), r'<!-- ===== Publications ===== -->\s*<section id="publications".*?</section>')
+    text = replace_region(text, "HOME_EXPERIENCE", render_experience(content), r'<section id="experience">.*?</section>')
     text = replace_region(text, "HOME_PROJECTS", render_projects(content), r'<!-- ===== Projects ===== -->\s*<section id="projects".*?</section>')
+    text = replace_region(text, "HOME_HIGHLIGHTS", render_home_highlights(content), r'<section id="inventions">.*?<section id="honors">.*?</section>')
     portal = re.search(r'<section\b[^>]*\bid="life-portal"[^>]*>.*?</section>', text, re.S)
     if portal:
         english = home_translations(content)["en"]
@@ -1842,7 +1973,8 @@ def render_home(root: Path, content: dict[str, Any], write: bool) -> str:
         text = text[:portal.start()] + updated + text[portal.end():]
     else:
         text = replace_region(text, "HOME_GALLERY", render_home_gallery(content), r'<!-- ===== Gallery ===== -->\s*<section id="gallery".*?</section>')
-    text = replace_region(text, "HOME_FOOTER", f'<footer class="footer">\n    {content["site"]["footer"]}\n</footer>', r'<footer class="footer">.*?</footer>')
+    footer = content["site"]["footer"].replace("Runde Yang", '<span data-site-name-text>Runde Yang</span>')
+    text = replace_region(text, "HOME_FOOTER", f'<footer class="footer">\n    <span>{footer}</span>\n    <span>UI inspired by <a href="https://w-r-s.github.io/" target="_blank" rel="noopener noreferrer">Rongsheng Wang</a> · <a href="https://github.com/w-r-s/w-r-s.github.io" target="_blank" rel="noopener noreferrer">Template ↗</a></span>\n</footer>', r'<footer class="footer">.*?</footer>')
     text = replace_code_region(text, "HOME_I18N", render_home_i18n(content), r'/\* ===== i18n Content ===== \*/\s*const i18n = \{.*?\};')
     text = replace_code_region(text, "HOME_CITATIONS", render_citations(content), r'/\* ===== Citations ===== \*/\s*const citations = \{.*?\};')
 

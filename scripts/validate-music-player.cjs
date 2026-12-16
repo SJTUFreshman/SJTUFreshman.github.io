@@ -59,9 +59,27 @@ async function startPlayback(page) {
     });
 }
 
+async function openDuringPlayback(page) {
+    const onHome = await page.locator('body').getAttribute('data-page') === 'index';
+    await page.locator(onHome ? '#musicToggle' : '#musicRestore').click();
+}
+
+async function checkHomeDock(page) {
+    const dock = await page.locator('.music-dock').boundingBox();
+    const theme = await contentFrame(page).locator('#themeToggle').boundingBox();
+    const links = await contentFrame(page).locator('#navLinks').boundingBox();
+    const gap = theme.x - dock.x - dock.width;
+    assert(gap >= 4 && gap <= 12 && dock.x >= links.x + links.width, 'Home player fits between navigation and theme');
+    assert(Math.abs(dock.y + dock.height / 2 - theme.y - theme.height / 2) < 1);
+    assert(await page.locator('#musicDrag').isHidden());
+    assert(await page.locator('.music-dock').isVisible());
+}
+
 async function checkPlaybackOverlay(page, label) {
     await page.locator('#musicOverlay').waitFor();
-    assert(await page.locator('.music-dock').isHidden(), 'The full entry yields its space during playback');
+    const onHome = await page.locator('body').getAttribute('data-page') === 'index';
+    if (onHome) await checkHomeDock(page);
+    else assert(await page.locator('.music-dock').isHidden(), 'The full entry yields its space during playback on Life');
     const lyric = page.locator('#musicLyric');
     assert((await lyric.textContent()).trim(), 'The overlay shows the current line or the song details');
     if (label === 'desktop') {
@@ -73,7 +91,7 @@ async function checkPlaybackOverlay(page, label) {
             await page.waitForFunction(text => document.getElementById('musicLyric').textContent === text, expected);
         }
     }
-    for (const selector of ['.music-dock', '#musicLyric']) {
+    for (const selector of onHome ? ['#musicLyric'] : ['.music-dock', '#musicLyric']) {
         assert(await page.locator(selector).evaluate(element => {
             const box = element.getBoundingClientRect();
             return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === document.getElementById('sitePage');
@@ -88,7 +106,7 @@ async function checkPlaybackOverlay(page, label) {
             'The playback control leaves the star-map controls clickable');
     }
     await page.screenshot({ path: path.join(output, `${label}-lyrics.png`), animations: 'disabled' });
-    await page.locator('#musicRestore').click();
+    await openDuringPlayback(page);
     assert(await page.locator('#musicPanel').isVisible());
     assert(await page.locator('#siteAudio').evaluate(audio => !audio.paused), 'Opening controls keeps the song playing');
 }
@@ -185,7 +203,6 @@ async function continuity(page, action, destination) {
     await page.evaluate(() => {
         window.musicBefore = {
             node: document.getElementById('siteAudio'),
-            dock: document.querySelector('.music-dock').getBoundingClientRect().toJSON(),
             time: document.getElementById('siteAudio').currentTime,
             clock: performance.now(), events: []
         };
@@ -198,11 +215,15 @@ async function continuity(page, action, destination) {
         const audio = document.getElementById('siteAudio');
         const previous = window.musicBefore;
         for (const name of ['pause', 'emptied', 'loadstart', 'waiting']) audio.removeEventListener(name, window.musicListener);
-        const dock = document.querySelector('.music-dock').getBoundingClientRect();
-        return { same: audio === previous.node, samePosition: Math.abs(dock.left - previous.dock.left) < 1 && Math.abs(dock.top - previous.dock.top) < 1, elapsed: (performance.now() - previous.clock) / 1000, advanced: audio.currentTime - previous.time, paused: audio.paused, events: previous.events };
+        return { same: audio === previous.node, elapsed: (performance.now() - previous.clock) / 1000, advanced: audio.currentTime - previous.time, paused: audio.paused, events: previous.events };
     });
     assert(result.same && !result.paused, `${destination}: audio node stays alive and playing`);
-    assert(result.samePosition, `${destination}: player stays where it was dragged`);
+    if (destination === 'index.html') await checkHomeDock(page);
+    else assert(await page.evaluate(() => {
+        const saved = JSON.parse(localStorage.getItem('runde:music:position:v1'));
+        const dock = document.querySelector('.music-dock').getBoundingClientRect();
+        return saved && Math.abs(dock.left - saved.left) < 1 && Math.abs(dock.top - saved.top) < 1;
+    }), 'Life restores the last dragged position');
     assert.deepEqual(result.events, [], `${destination}: no interruption or media reload`);
     assert(result.advanced >= result.elapsed - 0.6, `${destination}: playback clock progresses throughout navigation: ${JSON.stringify(result)}`);
 }
@@ -247,9 +268,12 @@ async function run() {
             await page.locator('#musicQuickPlay').waitFor();
             await settled(page, route);
             const dock = await page.locator('.music-dock').boundingBox();
-            const navigation = await contentFrame(page).locator(route === 'life.html' ? '.language-switch' : '.nav').boundingBox();
-            assert(dock.y >= navigation.y + navigation.height && dock.y < 125, `${label}: player sits at the top right below page navigation`);
-            assert(dock.x + dock.width >= width - 26 && dock.x + dock.width <= width, `${label}: player aligns to the right edge`);
+            if (route === 'index.html') await checkHomeDock(page);
+            else {
+                const navigation = await contentFrame(page).locator('.language-switch').boundingBox();
+                assert(dock.y >= navigation.y + navigation.height && dock.y < 125);
+                assert(dock.x + dock.width >= width - 26 && dock.x + dock.width <= width);
+            }
             await page.screenshot({ path: path.join(output, `${label}-collapsed.png`), animations: 'disabled' });
             assert.equal(mediaRequests.length, 0, 'Audio is not downloaded before the first play');
             assert(await page.locator('#siteAudio').evaluate(audio => audio.paused), 'First visit never autoplays');
@@ -276,7 +300,25 @@ async function run() {
             await checkPlaybackOverlay(page, label);
             await page.locator('#musicPlay').click();
             await page.locator('#musicClose').click();
+            const visit = async route => {
+                await contentFrame(page).evaluate(route => window.SiteMusicNavigation(new URL(route, location.href).href), route);
+                await settled(page, route);
+            };
+            if (route === 'index.html') await visit('life.html');
+            const lifeDefault = await page.locator('.music-dock').boundingBox();
             await checkDragging(page, label);
+            const stored = () => page.evaluate(() => localStorage.getItem('runde:music:position:v1'));
+            const lifePosition = await stored();
+            await visit('index.html');
+            await checkHomeDock(page);
+            await dragPlayer(page, '#musicToggle', -50, 90, label !== 'desktop');
+            await checkHomeDock(page);
+            await page.locator('#musicToggle').click();
+            await dragPlayer(page, '.music-heading > div', -20, 60, label !== 'desktop');
+            await checkHomeDock(page);
+            await page.locator('#musicClose').click();
+            assert.equal(await stored(), lifePosition, 'Dragging on Home cannot overwrite the Life position');
+            if (route === 'life.html') await visit('life.html');
             await startPlayback(page);
             await page.evaluate(() => { document.getElementById('siteAudio').currentTime = 12; });
             await page.waitForFunction(() => document.getElementById('siteAudio').currentTime >= 12.2);
@@ -293,7 +335,7 @@ async function run() {
                 assert(new URL(page.url()).pathname.startsWith('/preview/'), 'Navigation keeps the project subdirectory');
             }
 
-            await page.locator('#musicRestore').click();
+            await openDuringPlayback(page);
             await page.locator('#musicQuickPlay').click();
             await page.locator('#musicClose').click();
             const pausedTime = await page.locator('#siteAudio').evaluate(audio => audio.currentTime);
@@ -320,7 +362,7 @@ async function run() {
             await page.locator('#musicMode').click();
             await page.locator('#musicTracks button').nth(2).click();
             await page.waitForFunction(() => !document.getElementById('siteAudio').paused && document.getElementById('siteAudio').currentTime > 0.1);
-            await page.locator('#musicRestore').click();
+            await openDuringPlayback(page);
             await page.locator('#musicPlay').click();
             await page.locator('#musicSeek').fill('22');
             const title = await page.locator('#musicTitle').textContent();
@@ -328,12 +370,12 @@ async function run() {
             await page.reload({ waitUntil: 'domcontentloaded' });
             await settled(page, 'index.html');
             const restoredDock = await page.locator('.music-dock').boundingBox();
-            assert(Math.abs(savedDock.x - restoredDock.x) < 1 && Math.abs(savedDock.y - restoredDock.y) < 1, 'Reload restores the dragged position');
+            assert(Math.abs(savedDock.x - restoredDock.x) < 1 && Math.abs(savedDock.y - restoredDock.y) < 1, 'Reload preserves the fixed home position');
             await page.waitForFunction(expected => document.getElementById('musicTitle')?.textContent === expected, title);
             assert(await page.locator('#siteAudio').evaluate(audio => audio.paused), 'Reload preserves paused state');
             await startPlayback(page);
             assert(await page.locator('#siteAudio').evaluate(audio => audio.currentTime >= 22), 'Reload restores playback position');
-            await page.locator('#musicRestore').click();
+            await openDuringPlayback(page);
             await page.screenshot({ path: path.join(output, `${label}-playing.png`), animations: 'disabled' });
             if (label === 'desktop') {
                 await page.locator('#musicMode').click();
@@ -345,14 +387,14 @@ async function run() {
                 await page.waitForFunction(previous => document.getElementById('musicTitle').textContent !== previous && !document.getElementById('siteAudio').paused, title);
                 await page.locator('#musicMode').click();
                 await page.locator('#musicTracks button').last().click();
-                await page.locator('#musicRestore').click();
+                await openDuringPlayback(page);
                 await page.waitForFunction(() => document.getElementById('siteAudio').readyState >= 3);
                 await page.evaluate(() => { const audio = document.getElementById('siteAudio'); audio.currentTime = audio.duration - 0.25; });
                 await page.waitForFunction(expected => document.getElementById('musicTitle').textContent === expected && !document.getElementById('siteAudio').paused, library.tracks[0].title);
             }
             await page.keyboard.press('Escape');
             assert.equal(await page.locator('#musicToggle').getAttribute('aria-expanded'), 'false');
-            assert(await page.locator('#musicRestore').evaluate(button => document.activeElement === button), 'Escape restores focus to the visible playback control');
+            assert(await page.locator('#musicToggle').evaluate(button => document.activeElement === button), 'Escape restores focus to the visible playback control');
             if (label === 'desktop') {
                 await continuity(page, () => contentFrame(page).locator('a.nav-link[href="#publications"]').click(), 'index.html');
                 assert.equal(new URL(page.url()).hash, '#publications', 'Page anchors stay visible in the address bar');
@@ -371,10 +413,12 @@ async function run() {
                 if (await page.locator('#siteAudio').evaluate(audio => audio.paused)) await startPlayback(page);
                 assert(await page.locator('#siteAudio').evaluate(audio => audio.currentTime) >= beforeReload - 0.5, 'Reload during playback resumes at the saved position');
             }
-            await page.locator('#musicRestore').click();
+            await visit('life.html');
+            await openDuringPlayback(page);
             await page.locator('#musicDrag').dblclick();
             const resetDock = await page.locator('.music-dock').boundingBox();
-            assert(Math.abs(resetDock.x - dock.x) < 1 && Math.abs(resetDock.y - dock.y) < 1, 'Double-clicking the handle restores the default position');
+            assert(Math.abs(resetDock.x - lifeDefault.x) < 1 && Math.abs(resetDock.y - lifeDefault.y) < 1,
+                'Double-clicking the handle restores the default top-right anchor');
             await context.close();
             console.log(`${label}: dragging, position persistence, playback, continuous navigation, history, pause, seeking, playlist, volume, modes, reload and layout passed`);
         }

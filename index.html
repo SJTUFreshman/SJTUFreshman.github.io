@@ -73,38 +73,34 @@
     <script src="assets/stellar-transit.js?v=20261108-music" defer onerror="document.documentElement.classList.remove('stellar-arrival-pending')"></script>
     <script src="assets/music/page-bridge.js?v=20261108-music" defer></script>
 
-    <!-- Font Awesome -->
-    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+    <script>
+        try {
+            if (localStorage.getItem('runde:theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+        } catch {}
+    </script>
+    <link rel="preload" as="font" href="fonts/outfit-latin.woff2" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="assets/pet-summon.css?v=20261129-motion-v1">
     <link rel="stylesheet" href="assets/site-identity.css?v=20261028-name-cycle">
     <script src="assets/site-identity.js?v=20261028-name-cycle" defer></script>
     <link rel="stylesheet" href="assets/news-journal.css?v=20261123-bound-journal">
-    <script src="assets/news-journal.js?v=20261123-bound-journal" defer></script>
-</head>
-<body class="lang-en">
-
-<noscript><style>.fade-in{opacity:1!important;transform:none!important}img[data-deferred-src]{display:none!important}</style></noscript>
-
     <style>
-        /* ========== Custom Font ========== */
         @font-face {
             font-family: 'Lanmi Kai';
-            src: url('fonts/lanmi-home-subset.woff2?v=b82abdd1f2aa') format('woff2');
+            src: url('fonts/lanmi-home-subset.woff2?v=b382e8b5b3fb') format('woff2');
             size-adjust: 120%;
             font-weight: 400;
             font-style: normal;
             font-display: swap;
-            unicode-range: U+3001-3002, U+4E00, U+4E07, U+4E0A-4E0B, U+4E0D-4E0E, U+4E2A, U+4E2D, U+4E3A-4E3B, U+4E3E, U+4E49, U+4E4B, U+4E60, U+4E66, U+4E8B, U+4E8E, U+4E91, U+4EA4, U+4EAC, U+4EBA, U+4ECD-4ECE, U+4EE3, U+4EE5, U+4F4D, U+4F53, U+4F5C, U+4F7F, U+4F86, U+4FDD, U+500B, U+5099, U+5148-5149, U+5165, U+5173, U+5177, U+51B0, U+51C7, U+5212, U+5236, U+524D, U+5283, U+52A0, U+52A8-52A9, U+52D5, U+5316, U+5340, U+5343, U+5357, U+5360, U+5386, U+53CA-53CB, U+53D1, U+53D6, U+53E6, U+53EF, U+5408, U+540D-540E, U+543E, U+548C, U+54C9, U+5566, U+56DE, U+56F4, U+56FD-56FE, U+570B, U+570D, U+5716, U+5723, U+5728, U+5730, U+584A, U+5857, U+586B, U+5907, U+5916, U+591A, U+5927, U+5929, U+5934, U+59D3, U+5B50, U+5B57, U+5B66, U+5B78, U+5B83, U+5B8C, U+5B9A, U+5BB6, U+5BF9, U+5C0D, U+5C0F, U+5C40, U+5C71, U+5C9B, U+5CF6, U+5DE5, U+5DEB, U+5E08, U+5E2B, U+5E33, U+5E38, U+5E3D, U+5E7D, U+5EA7, U+5F00, U+5F0F, U+5F20, U+5F35, U+5F53, U+5F55, U+5F71, U+5F85, U+5F8C, U+5F97, U+5F9E, U+5FB7, U+5FC6, U+6001, U+614B, U+6162, U+61B6, U+6210, U+6216, U+6234, U+6237, U+624B, U+626E, U+628A, U+6295, U+62CD, U+6301, U+6392, U+63A2, U+63D2, U+6536, U+6559, U+6587, U+65B0, U+65BC, U+65C1, U+65E5, U+661F, U+662F, U+6674, U+667A, U+6682, U+66AB, U+66B4, U+66F4, U+66F8, U+670B, U+6717, U+671F, U+672B-672C, U+6765, U+6768, U+676F, U+6784, U+67B6, U+6821, U+6837, U+6846, U+684C, U+68D2, U+690D, U+694A, U+69CB, U+6A21, U+6A23, U+6A59, U+6B63, U+6B77, U+6BD4, U+6BDB, U+6C14, U+6C23, U+6D3E, U+6D77, U+6D82, U+6DA6, U+6E56, U+6EE1, U+6EFF, U+6F14, U+6F64, U+7075, U+70B9, U+70D8, U+7119, U+7167, U+71DF, U+7247, U+730E, U+7375, U+7406, U+74DC, U+74F6, U+751F, U+7528, U+753B, U+7559, U+756B, U+7576, U+767C-767D, U+7684, U+76EE, U+76F8, U+7740, U+7801, U+7814, U+78BA, U+78BC, U+793A, U+793E, U+79D1, U+7A0D, U+7A7A, U+7A97, U+7AEF, U+7B14, U+7B46, U+7B80, U+7B8D, U+7BC0, U+7BC4, U+7C92, U+7CD5, U+7CFB, U+7D14, U+7D19-7D1A, U+7D22, U+7D2B, U+7D50, U+7D66, U+7D71, U+7D93, U+7E41, U+7E6A, U+7E8C, U+7EA7, U+7EB8, U+7ECF, U+7ED3, U+7ED8-7ED9, U+7EDF, U+7EED, U+7EFF, U+7F6E, U+7F8E, U+7FA9, U+7FD2, U+7FFB, U+8003, U+8036, U+8056, U+80B2, U+80FD, U+81EA, U+8207, U+8209, U+8272, U+8282, U+82F1, U+8349, U+8393, U+83B7, U+8425, U+842C, U+843D, U+8457, U+86CB, U+8865, U+8868, U+88C5, U+88DC-88DD, U+8981, U+898F, U+8996, U+89C0, U+89C2, U+89C4, U+89C6, U+8A08, U+8A18, U+8A2D, U+8A66, U+8A9E, U+8AD6, U+8B6F, U+8BB0, U+8BBA, U+8BBE, U+8BD5, U+8BED, U+8CBC, U+8D26, U+8D34, U+8D70, U+8D77, U+8DB3, U+8DEF, U+8F09, U+8F49, U+8F6C, U+8F7D, U+8FB9, U+8FD9, U+8FDB, U+8FF9, U+9019-901A, U+9032, U+908A, U+90E8, U+91CC-91CD, U+91D1, U+93E1, U+955C, U+958B, U+9593, U+95DC, U+95F4, U+9634-9635, U+9662-9664, U+9670, U+968F, U+96A8, U+96C6, U+96E8, U+96EA, U+96F2, U+96F7, U+96F9, U+96FE, U+9727, U+9748, U+9762, U+9801-9802, U+9805, U+982D, U+983B, U+9875-9876, U+9879, U+9891, U+98FE, U+9910, U+9970, U+9AB7, U+9AC5, U+9ACF, U+9AD4, U+9B6F, U+9C81, U+9D09, U+9E26, U+9EDE, U+FF01, U+FF0C;
+            unicode-range: U+3001-3002, U+4E00, U+4E0A-4E0B, U+4E0D-4E0E, U+4E13, U+4E2A, U+4E2D, U+4E4B, U+4E66, U+4E8B, U+4E8E, U+4E91, U+4EAC, U+4EE5, U+4EF6, U+4F4D, U+4F53, U+4F5C, U+4F86, U+500B, U+5148-5149, U+5165, U+5168, U+5171, U+5173, U+51B0, U+51C6-51C7, U+5229, U+5230, U+5236, U+52A0, U+52A8, U+52D5, U+5343, U+5357, U+5360, U+5386, U+53D1, U+53D6, U+53EF, U+5408, U+540C-540E, U+543E, U+548C, U+54C9, U+56DE, U+56FD, U+570B, U+5728, U+5730, U+57FA, U+5857, U+586B, U+590D, U+5916, U+591A, U+591C, U+5927, U+5929, U+5956, U+59D3, U+5BA0, U+5BF5, U+5C08, U+5C0F, U+5C40, U+5C71, U+5C9B, U+5CF6, U+5DF2, U+5E33, U+5E38, U+5EA7, U+5F00, U+5F0F, U+5F53, U+5F55, U+5F71, U+5F85, U+5F8C, U+5F97, U+5FB7, U+5FC6, U+6001, U+614B, U+6162, U+61B6, U+6211, U+6237, U+624B, U+628A, U+62E9, U+6388, U+63A2, U+63A8, U+63D2, U+64C7, U+6536, U+6587, U+65B0, U+65B9, U+65BC, U+65E0, U+65E5, U+660E, U+661F, U+662F, U+665A, U+6674, U+667A, U+6682, U+66AB, U+66B4, U+66F8, U+6709, U+6717, U+6743, U+6765, U+6768, U+6821, U+6837, U+684C, U+694A, U+69AE, U+6A21, U+6A23, U+6B0A, U+6B63, U+6B77, U+6BDB, U+6C14, U+6C23, U+6CD5, U+6D4B, U+6D77, U+6D82, U+6DA6, U+6DF1, U+6E2C, U+6E56, U+6EE1, U+6EFF, U+6F14, U+6F64, U+70B9, U+70D8, U+7119, U+7121, U+7167, U+71DF, U+7247, U+730E, U+7375, U+7406, U+7528, U+753B, U+7559, U+756B, U+7576, U+767C, U+7684, U+76EE, U+7814, U+793A, U+793E, U+79D1, U+79FB, U+7A0D, U+7A7A, U+7B2C, U+7B80, U+7BC4, U+7C92, U+7CD5, U+7CFB, U+7D19, U+7D22, U+7D2B, U+7D61, U+7D66, U+7D93, U+7E41, U+7E6A, U+7E7C, U+7E8C, U+7EB8, U+7ECF, U+7ED8-7ED9, U+7EE7, U+7EED, U+7F6E, U+7F8E, U+7FFB, U+8005, U+8054, U+806F, U+80FD, U+8207, U+8272, U+8349, U+8363, U+8393, U+83B7, U+8425, U+843D, U+8457, U+86CB, U+884C, U+8865, U+8868, U+88DC, U+89C0, U+89C2, U+8A0A, U+8A18, U+8A55, U+8A89, U+8AD6, U+8B7D, U+8B80, U+8BAF-8BB0, U+8BBA, U+8BC4, U+8BFB, U+8CBC, U+8D26, U+8D34, U+8D70, U+8DEF, U+8EDF, U+8F09, U+8F49, U+8F6C, U+8F6F, U+8F7D, U+8FC7, U+8FD8-8FD9, U+8FDB, U+9009, U+9019-901A, U+9032, U+904E, U+9078, U+9084, U+90E8, U+91CC-91CD, U+91D1, U+958B, U+95DC, U+9634-9635, U+9663, U+9670, U+968F, U+96A8, U+96E8, U+96EA, U+96F2, U+96F7, U+96F9, U+96FE, U+9727, U+9801-9802, U+9805, U+9875-9876, U+9879, U+9AD4, U+9D09, U+9E26, U+9EDE, U+FF0C;
         }
 
         @font-face {
             font-family: 'EduKai';
-            src: url('fonts/edukai-home-subset.woff2?v=26e211310a3b') format('woff2');
+            src: url('fonts/edukai-home-subset.woff2?v=15db978a09c0') format('woff2');
             font-weight: 400;
             font-style: normal;
             font-display: swap;
-            unicode-range: U+3001-3002, U+4E00, U+4E07, U+4E0A-4E0B, U+4E0D-4E0E, U+4E2D, U+4E3B, U+4E4B, U+4E8B, U+4E8E, U+4E91, U+4EA4, U+4EAC, U+4EBA, U+4ECD, U+4EE3, U+4EE5, U+4F4D, U+4F53-4F54, U+4F5C, U+4F7F, U+4F86, U+4FDD, U+500B, U+5099, U+5148-5149, U+5165, U+5177, U+51B0, U+5212, U+5236, U+524D, U+5283, U+52A0, U+52A9, U+52D5, U+5316, U+5340, U+5343, U+5357, U+5360, U+53CA-53CB, U+53D6, U+53E6, U+53EF, U+5408, U+540D-540E, U+543E, U+548C, U+54C9, U+5566, U+56DE, U+570B, U+570D, U+5716, U+5723, U+5728, U+5730, U+584A, U+5857, U+586B, U+5916, U+591A, U+5927, U+5929, U+59D3, U+5B50, U+5B57, U+5B78, U+5B83, U+5B8C, U+5B9A, U+5BB6, U+5C0D, U+5C0F, U+5C40, U+5C71, U+5CF6, U+5DE5, U+5DEB, U+5E2B, U+5E33, U+5E38, U+5E3D, U+5E7D, U+5EA7, U+5F0F, U+5F35, U+5F37, U+5F71, U+5F85, U+5F8C, U+5F97, U+5F9E, U+5FB7, U+614B, U+6162, U+61B6, U+6210, U+6216, U+6234, U+6236, U+624B, U+626E, U+628A, U+6295, U+62CD, U+6301, U+6392, U+63A2, U+63D2, U+6536, U+6559, U+6587, U+65B0, U+65BC, U+65C1, U+65E5, U+661F, U+662F, U+6674, U+667A, U+66AB, U+66B4, U+66F4, U+66F8, U+670B, U+6717, U+671F, U+672B-672C, U+676F, U+6784, U+67B6, U+6821, U+6846, U+684C, U+68D2, U+690D, U+694A, U+69CB, U+6A21, U+6A23, U+6A59, U+6B63, U+6B77, U+6BD4, U+6BDB, U+6C14, U+6C23, U+6D3E, U+6D77, U+6D82, U+6E56, U+6EFF, U+6F14, U+6F64, U+70BA, U+70D8, U+7119, U+7167, U+71DF, U+7247, U+7375, U+7406, U+74DC, U+74F6, U+751F, U+7528, U+7559, U+756B, U+7576, U+767C-767D, U+7684, U+76EE, U+76F8, U+7814, U+78BA, U+78BC, U+793A, U+793E, U+79D1, U+7A0D, U+7A7A, U+7A97, U+7AEF, U+7B46, U+7B8D, U+7BC0, U+7BC4, U+7C92, U+7CD5, U+7CFB, U+7D14, U+7D19-7D1A, U+7D22, U+7D2B, U+7D50, U+7D66, U+7D71, U+7D93, U+7DA0, U+7E41, U+7E6A, U+7E8C, U+7F6E, U+7F8E, U+7FA9, U+7FD2, U+7FFB, U+8003, U+8036, U+8056, U+80B2, U+80FD, U+81EA, U+8207, U+8209, U+8272, U+82F1, U+8349, U+8393, U+842C, U+843D, U+8457, U+86CB, U+8868, U+88DC-88DD, U+88E1, U+8981, U+898F, U+8996, U+89C0, U+8A08, U+8A18, U+8A2D, U+8A66, U+8A9E, U+8AD6, U+8B6F, U+8CBC, U+8D70, U+8D77, U+8DB3, U+8DE1, U+8DEF, U+8F09, U+8F49, U+9019-901A, U+9032, U+908A, U+90E8, U+91CC-91CD, U+91D1, U+9304, U+93E1, U+958B, U+9593, U+95DC, U+9662-9664, U+9670, U+96A8, U+96C6, U+96E8, U+96EA, U+96F2, U+96F7, U+96F9, U+9727, U+9748, U+9762, U+9801-9802, U+9805, U+982D, U+983B, U+98FE, U+9910, U+9AB7, U+9ACF, U+9AD4, U+9AEE, U+9B6F, U+9D09, U+9EDE, U+FF01, U+FF0C;
+            unicode-range: U+3001-3002, U+300C-300D, U+4E00, U+4E07, U+4E09-4E0B, U+4E0D-4E0E, U+4E26, U+4E2D, U+4E4B, U+4E5F, U+4E86, U+4E8B, U+4E8E, U+4E91-4E92, U+4E94, U+4EA4, U+4EAC, U+4EBA, U+4ECA-4ECB, U+4EE3-4EE5, U+4EF6, U+4EFB, U+4F4D, U+4F4F, U+4F53-4F55, U+4F5C, U+4F7F, U+4F86, U+4F9D, U+4FEE, U+500B, U+5011, U+5074, U+50C5, U+5148-5149, U+5165, U+5168, U+5171, U+5177, U+518D, U+51B0, U+51C6, U+51FA, U+5212, U+5225, U+5229, U+5230, U+5236, U+523B, U+5283, U+52A0, U+52A9, U+52D5, U+52D9, U+5305, U+5316, U+5343, U+5354, U+5357, U+5360-5361, U+539F, U+53C3, U+53C8, U+53CA-53CB, U+53D6, U+53E6, U+53EA-53EB, U+53EF-53F0, U+5408, U+540C-540E, U+5411, U+542B, U+543E, U+544A, U+547C, U+548C, U+54C1, U+54C9, U+5546, U+5566, U+559C, U+55AE, U+55CE, U+56DE, U+570B, U+570D, U+5718, U+5723, U+5728, U+5730, U+578B, U+57F7, U+57FA, U+5831, U+5857, U+586B, U+590D, U+5916, U+591A, U+591C, U+5927, U+5929, U+597D, U+5982, U+59D3, U+5B50, U+5B57, U+5B78, U+5B8C, U+5B9A, U+5BB6, U+5BE6, U+5BF5, U+5C08, U+5C0B, U+5C0D-5C0F, U+5C16, U+5C31, U+5C40, U+5C71, U+5CF6, U+5DE5, U+5DEB, U+5DF2, U+5E02, U+5E25, U+5E2B, U+5E33, U+5E36, U+5E38, U+5E3D, U+5E73-5E74, U+5E76, U+5E7D, U+5E7F, U+5EA6-5EA7, U+5EE3, U+5EFA, U+5F0F, U+5F15, U+5F35, U+5F37, U+5F71, U+5F80, U+5F85, U+5F8C, U+5F97, U+5FB7, U+5FC5, U+60F3, U+614B, U+6162, U+6167, U+6191, U+61B6, U+61C9, U+6210-6211, U+6230, U+6234, U+6236, U+624B, U+624D, U+626E, U+6280, U+628A, U+6295, U+62CD, U+62D4, U+6302, U+6307, U+6311, U+6388, U+639B, U+63A2, U+63A5, U+63A7-63A8, U+63D2, U+63ED, U+641C, U+64C2, U+64C7, U+6536, U+6539, U+653E, U+6559, U+6578, U+6582, U+6587, U+65B0, U+65B9, U+65BC, U+65C1, U+65E5, U+660E, U+661F, U+662F, U+6642, U+665A, U+6674, U+667A, U+66AB, U+66B4, U+66F8, U+6700, U+6703, U+6708-6709, U+670B, U+670D, U+6717, U+671F, U+672B-672C, U+673A, U+676F, U+6784, U+67E5, U+6821, U+6848, U+684C, U+690D, U+694A, U+696D, U+699C, U+69AE, U+69CB, U+6A19, U+6A21, U+6A23, U+6A39, U+6A59, U+6A5F, U+6AA2, U+6B0A, U+6B21, U+6B61, U+6B63, U+6B65, U+6B77, U+6BCF, U+6BD4, U+6BDB, U+6C14, U+6C23, U+6CD5, U+6D1B, U+6D3E, U+6D41, U+6D77, U+6D82, U+6D89, U+6D8C, U+6DF1, U+6E2C, U+6E56, U+6E67, U+6E96, U+6EFF, U+6F14, U+6F64, U+70BA, U+70D8, U+7119, U+7121, U+7167, U+71DF, U+7247, U+724C, U+7269, U+7279, U+734E, U+7372, U+7375, U+73ED, U+73FE, U+7406, U+74DC, U+74F6, U+751F, U+7522, U+7528, U+754C, U+7559, U+756B, U+7576, U+767C-767D, U+7684, U+76C3, U+76EE, U+76F8, U+770B, U+77E5, U+7814, U+786E, U+78BA, U+78BC, U+793A, U+793E, U+79CD, U+79D1, U+79FB, U+7A0B, U+7A0D, U+7A2E, U+7A76, U+7A7A, U+7A97, U+7AD9, U+7AEF, U+7AF6, U+7B2C, U+7B49, U+7B8D, U+7B97, U+7BC0, U+7BC4, U+7C92, U+7CD5, U+7CFB, U+7D19-7D1A, U+7D22, U+7D2B, U+7D2F, U+7D44, U+7D61, U+7D66, U+7D71, U+7D93, U+7DA0, U+7DB2, U+7DE8, U+7E41, U+7E6A, U+7E7C, U+7E8C, U+7F51, U+7F6E, U+7F85, U+7F8E, U+7FA4, U+7FD2, U+7FFB, U+8003, U+8005, U+8036, U+8056, U+806F, U+80B2, U+80FD, U+81EA, U+81F3, U+81FA, U+8207, U+8209, U+8272, U+82F1, U+8349, U+8393, U+842C, U+843D, U+8457, U+8499, U+86CB, U+884C, U+8853, U+8868, U+88DC-88DD, U+88E1, U+88FD, U+8907, U+8981, U+898F, U+89C0, U+89E3, U+8A00, U+8A08, U+8A0A, U+8A18, U+8A55, U+8A66, U+8A8C, U+8A9E, U+8AB2, U+8AD6, U+8B7D, U+8B80, U+8B93, U+8CA0, U+8CAC, U+8CBC, U+8CEA, U+8CFD, U+8D70, U+8D77, U+8D85, U+8DE8, U+8DEF, U+8EDF, U+8F09, U+8F2F, U+8F38, U+8F49, U+8FD1, U+9000, U+900F, U+9019-901A, U+9032, U+904B, U+904E, U+9053, U+906E, U+9078, U+9084, U+908A, U+90E8, U+914D, U+91CC-91CD, U+91CF, U+91D1, U+9304, U+93E1, U+958B, U+95DC, U+9662-9663, U+9670, U+968A, U+96A8, U+96C6, U+96E8, U+96EA, U+96F2, U+96F7, U+96F9, U+9727, U+9748, U+975E, U+9762, U+97FF, U+9801-9802, U+9805, U+9810, U+9818, U+982D, U+984C, U+985E, U+98FE, U+9910, U+9A45, U+9A57, U+9AB7, U+9ACF, U+9AD4, U+9AEE, U+9D09, U+9EDE, U+FF01, U+FF08-FF09, U+FF0C, U+FF1F;
         }
 
         @font-face {
@@ -118,863 +114,155 @@
 
         @font-face {
             font-family: 'Site WenKai';
-            src: url('fonts/wenkai-home-subset.woff2?v=2f9bcd218af7') format('woff2');
+            src: url('fonts/wenkai-home-subset.woff2?v=dbe4ac44ca7e') format('woff2');
             font-weight: 400;
             font-style: normal;
             font-display: swap;
-            unicode-range: U+4E2A, U+4E3A, U+4E3E, U+4E49, U+4E60, U+4E66, U+4ECE, U+4F54, U+5173, U+51C7, U+52A8, U+5386, U+53D1, U+56F4, U+56FD-56FE, U+5907, U+5934, U+5B66, U+5BF9, U+5C9B, U+5E08, U+5F00, U+5F20, U+5F37, U+5F53, U+5F55, U+5FC6, U+6001, U+6236-6237, U+6682, U+6765, U+6768, U+6837, U+6DA6, U+6EE1, U+7075, U+70B9-70BA, U+730E, U+753B, U+7740, U+7801, U+7B14, U+7B80, U+7DA0, U+7EA7, U+7EB8, U+7ECF, U+7ED3, U+7ED8-7ED9, U+7EDF, U+7EED, U+7EFF, U+8282, U+83B7, U+8425, U+8865, U+88C5, U+88E1, U+89C2, U+89C4, U+89C6, U+8BB0, U+8BBA, U+8BBE, U+8BD5, U+8BED, U+8D26, U+8D34, U+8DE1, U+8F6C, U+8F7D, U+8FB9, U+8FD9, U+8FDB, U+8FF9, U+9304, U+955C, U+95F4, U+9634-9635, U+968F, U+96FE, U+9875-9876, U+9879, U+9891, U+9970, U+9AC5, U+9AEE, U+9C81, U+9E26;
+            unicode-range: U+300C-300D, U+4E07, U+4E09, U+4E13, U+4E1A, U+4E26, U+4E2A, U+4E3A, U+4E3E, U+4E5F-4E60, U+4E66, U+4E86, U+4E92, U+4E94, U+4EA4, U+4EBA, U+4EC5, U+4ECA-4ECB, U+4EE3-4EE4, U+4EEC, U+4EFB, U+4F1A, U+4F4F, U+4F54-4F55, U+4F7F, U+4F9D, U+4FA7, U+4FEE, U+5011, U+5074, U+50C5, U+5173, U+5177, U+518D, U+51C7, U+51ED, U+51FA, U+5212, U+5225, U+522B, U+523B, U+5283, U+52A1, U+52A8-52A9, U+52D9, U+5305, U+5316, U+534F, U+5354-5355, U+5361, U+5386, U+539F, U+53C2-53C3, U+53C8, U+53CA-53CB, U+53D1, U+53E6, U+53EA-53EB, U+53F0, U+5411, U+5417, U+542B, U+544A, U+547C, U+54C1, U+54CD, U+5546, U+5566, U+559C, U+55AE, U+55CE, U+56E2, U+56F4, U+56FD, U+570D, U+5718, U+5723, U+578B, U+57F7, U+5831, U+5907, U+5934, U+5956, U+597D, U+5982, U+5B50, U+5B57, U+5B66, U+5B78, U+5B8C, U+5B9A, U+5B9E, U+5BA0, U+5BB6, U+5BE6, U+5BF9, U+5BFC, U+5C0B, U+5C0D-5C0E, U+5C16, U+5C31, U+5C9B, U+5DE5, U+5DEB, U+5E02, U+5E05, U+5E08, U+5E25-5E26, U+5E2B, U+5E36, U+5E3D, U+5E73-5E74, U+5E76, U+5E7D, U+5E7F, U+5E94, U+5EA6, U+5EE3, U+5EFA, U+5F00, U+5F15, U+5F20, U+5F35, U+5F37, U+5F3A, U+5F53, U+5F55, U+5F80, U+5FC5-5FC6, U+6001, U+60F3, U+6167, U+6191, U+61C9, U+6210, U+6218, U+6230, U+6234, U+6236-6237, U+624D, U+6267, U+626E, U+6280, U+6295, U+62A5, U+62CD, U+62D4, U+62E9, U+6302, U+6307, U+6311, U+639B, U+63A5, U+63A7, U+63ED, U+641C, U+64C2, U+6539, U+653E, U+6559, U+655B, U+6570, U+6578, U+6582, U+65C1, U+65E0, U+65F6, U+6642, U+6682, U+6700, U+6703, U+6708, U+670B, U+670D, U+671F, U+672B-672C, U+672F, U+673A, U+6743, U+6765, U+6768, U+676F, U+6784, U+67E5, U+6807, U+6811, U+6837, U+6848, U+68C0, U+690D, U+696D, U+699C, U+69CB, U+6A19, U+6A39, U+6A59, U+6A5F, U+6AA2, U+6B21-6B22, U+6B61, U+6B65, U+6BCF, U+6BD4, U+6D1B, U+6D3E, U+6D41, U+6D4B, U+6D89, U+6D8C, U+6DA6, U+6E67, U+6E96, U+6EE1, U+7075, U+70B9-70BA, U+724C, U+7269, U+7279, U+730E, U+734E, U+7372, U+73B0, U+73ED, U+73FE, U+74DC, U+74F6, U+751F, U+7522, U+753B, U+754C, U+767D, U+76C3, U+76F8, U+770B, U+7740, U+77E5, U+7801, U+786E, U+78BA, U+78BC, U+79CD, U+7A0B, U+7A2E, U+7A76, U+7A97, U+7AD9, U+7ADE, U+7AEF, U+7AF6, U+7B49, U+7B80, U+7B8D, U+7B97, U+7BC0, U+7C7B, U+7D1A, U+7D2F, U+7D44, U+7D71, U+7DA0, U+7DB2, U+7DE8, U+7EA7, U+7EB8, U+7EC4, U+7ECF, U+7ED8-7ED9, U+7EDF, U+7EE7, U+7EED, U+7EFF, U+7F16, U+7F51, U+7F85, U+7FA4, U+7FD2, U+8003, U+8036, U+8054, U+8056, U+80B2, U+81EA, U+81F3, U+81FA, U+8209, U+8282, U+82F1, U+8363, U+83B7, U+8425, U+842C, U+8499, U+8853, U+8865, U+88C5, U+88DD, U+88E1, U+88FD, U+8907, U+8981, U+898F, U+89C2, U+89C4, U+89C6, U+89E3, U+8A00, U+8A08, U+8A66, U+8A89, U+8A8C, U+8A9E, U+8AB2, U+8B93, U+8BA1, U+8BA9, U+8BAF-8BB0, U+8BBA, U+8BBE, U+8BC4, U+8BC6, U+8BD5, U+8BED, U+8BFB, U+8BFE, U+8C03, U+8CA0, U+8CAC, U+8CEA, U+8CFD, U+8D1F, U+8D23, U+8D26, U+8D28, U+8D34, U+8D5B, U+8D77, U+8D85, U+8DE8, U+8F2F, U+8F38, U+8F6C, U+8F6F, U+8F7D, U+8F91, U+8F93, U+8FB9, U+8FC7, U+8FD0-8FD1, U+8FD8-8FD9, U+8FDB, U+9000, U+9009, U+900F, U+904B, U+9053, U+906E, U+908A, U+914D, U+91CF, U+9304, U+93E1, U+955C, U+961F, U+9634-9635, U+9662, U+968A, U+968F, U+96C6, U+96FE, U+9748, U+975E, U+9762, U+97FF, U+9810, U+9818, U+982D, U+984C, U+985E, U+9875-9876, U+9879, U+9884, U+9886, U+9891, U+9898, U+98FE, U+9910, U+9970, U+9A45, U+9A57, U+9A71, U+9A8C, U+9AA4, U+9AB7, U+9AC5, U+9ACF, U+9AEE, U+9E26, U+FF01, U+FF08-FF09, U+FF1F;
         }
-
-        @font-face {
-            font-family: 'Newsreader';
-            src: url('fonts/newsreader-latin.woff2') format('woff2');
-            font-weight: 400 600;
-            font-style: normal;
-            font-display: swap;
-        }
-
-        @font-face {
-            font-family: 'Newsreader';
-            src: url('fonts/newsreader-italic-latin.woff2') format('woff2');
-            font-weight: 400 600;
-            font-style: italic;
-            font-display: swap;
-        }
-
-        @font-face {
-            font-family: 'IBM Plex Sans';
-            src: url('fonts/ibm-plex-sans-latin.woff2') format('woff2');
-            font-weight: 100 700;
-            font-style: normal;
-            font-display: swap;
-        }
-
-        @font-face {
-            font-family: 'IBM Plex Mono';
-            src: url('fonts/ibm-plex-mono-latin.woff2') format('woff2');
-            font-weight: 400;
-            font-style: normal;
-            font-display: swap;
-        }
-
-        /* ========== CSS Variables ========== */
-        :root {
-            --bg: #fffdfd;
-            --bg-alt: #ffffff;
-            --text: #30384b;
-            --text-secondary: #667189;
-            --text-muted: #a2aabd;
-            --accent: #6d8ed0;
-            --accent-light: #a7bce8;
-            --accent-pink: #d474aa;
-            --accent-pink-soft: #fff0f7;
-            --accent-blue-soft: #eef3ff;
-            --border: #e4e8f2;
-            --border-light: #f1f0f7;
-            --radius: 8px;
-            --radius-lg: 16px;
-            --shadow: 0 1px 3px rgba(88,103,157,0.04), 0 8px 24px rgba(190,132,166,0.045);
-            --shadow-hover: 0 10px 30px rgba(98,119,183,0.12);
-            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            --font-cn: 'Newsreader', 'EduKai', 'DFKai-SB', 'KaiTi', 'Site KaiTi', 'Site WenKai', serif;
-            --font-en: 'Newsreader', 'EduKai', 'DFKai-SB', 'KaiTi', 'Site KaiTi', 'Site WenKai', 'Iowan Old Style', 'Baskerville', 'Georgia', serif;
-            --font-ui: 'IBM Plex Sans', 'Lanmi Kai', 'Site WenKai', 'Aptos', 'Segoe UI', 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Microsoft JhengHei UI', sans-serif;
-            --font-mono: 'IBM Plex Mono', 'Lanmi Kai', 'Site WenKai', 'SFMono-Regular', 'Cascadia Mono', 'Consolas', monospace;
-            --max-width: 1040px;
-            --page-gutter: clamp(20px, 4vw, 40px);
-            --section-label-width: 128px;
-            --section-gap: 36px;
-            --nav-height: 56px;
-        }
-
-        /* ========== Reset & Base ========== */
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-        html {
-            scroll-behavior: smooth;
-            scroll-padding-top: calc(var(--nav-height) + 24px);
-        }
-
-        body {
-            background:
-                radial-gradient(circle at 5% 0%, rgba(255,226,240,0.24), transparent 29%),
-                radial-gradient(circle at 96% 10%, rgba(225,235,255,0.26), transparent 32%),
-                var(--bg);
-            color: var(--text);
-            font-family: var(--font-en);
-            line-height: 1.75;
-            letter-spacing: 0.01em;
-            -webkit-font-smoothing: antialiased;
-            padding-top: var(--nav-height);
-        }
-
-        /* Chinese font class */
-        body.lang-zh-CN, body.lang-zh-TW {
-            font-family: var(--font-cn);
-        }
-        
-        /* 強制以下純英文或主要為英文的區塊使用英文設計字體 */
-        body.lang-zh-CN .en-only, body.lang-zh-TW .en-only,
-        body.lang-zh-CN .hero-link, body.lang-zh-TW .hero-link,
-        body.lang-zh-CN .pub-authors, body.lang-zh-TW .pub-authors {
-            font-family: var(--font-en);
-        }
-
-        /* 排除 hero-link 中的地理位置，確保它在翻譯後仍使用中文字體 */
-        body.lang-zh-CN [data-key="hero_location"], 
-        body.lang-zh-TW [data-key="hero_location"] {
-            font-family: var(--font-cn);
-        }
-        ::selection {
-            background: rgba(212,116,170,0.18);
-        }
-
-        a {
-            color: var(--accent);
-            text-decoration: none;
-            transition: color var(--transition);
-        }
-        a:hover { color: var(--accent-pink); }
-
-        img { display: block; max-width: 100%; }
-
-        /* ========== Navigation ========== */
-        .nav {
-            position: fixed;
-            top: 0; left: 0; right: 0;
-            height: var(--nav-height);
-            background: rgba(255,255,255,0.9);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border-light);
-            z-index: 1000;
-            display: flex;
-            justify-content: center;
-        }
-
-        .nav-inner {
-            width: 100%;
-            max-width: var(--max-width);
-            padding: 0 var(--page-gutter);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .nav-brand {
-            flex: 0 0 auto;
-            font-family: var(--font-en);
-            font-size: 1.05rem;
-            font-weight: 400;
-            color: var(--text);
-            letter-spacing: 0.04em;
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            margin-left: auto;
-        }
-
-        .nav-link {
-            font-size: 0.88rem;
-            color: var(--text-secondary);
-            padding: 6px 12px;
-            border-radius: 6px;
-            transition: all var(--transition);
-            font-weight: 500;
-        }
-        .nav-link:not([href="#news"]):hover {
-            color: var(--accent);
-            background: var(--accent-pink-soft);
-        }
-        .nav-link[href="#news"] {
-            color: var(--text-secondary);
-            transition: none;
-        }
-
-        .nav-lang {
-            position: relative;
-            z-index: 1010;
-            display: flex;
-            align-items: center;
-            flex: 0 0 auto;
-            gap: 2px;
-            margin-left: 16px;
-            border-left: 1px solid var(--border);
-            padding-left: 16px;
-        }
-
-        .lang-btn {
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-family: var(--font-en);
-            font-size: 0.82rem;
-            color: var(--text-muted);
-            padding: 4px 8px;
-            border-radius: 4px;
-            transition: all var(--transition);
-        }
-        .lang-btn:hover { color: var(--accent); background: var(--accent-pink-soft); }
-        .lang-btn.active {
-            color: var(--accent);
-            font-weight: 600;
-            background: var(--accent-blue-soft);
-        }
-
-        /* Mobile nav toggle */
-        .nav-toggle {
-            display: none;
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-size: 1.2rem;
-            color: var(--accent);
-            padding: 4px;
-        }
-
-        /* ========== Main Layout ========== */
-        .container {
-            max-width: var(--max-width);
-            margin: 0 auto;
-            padding: 0 var(--page-gutter);
-        }
-
-        section {
-            padding: 36px 0;
-        }
-
-        #news,
-        #publications,
-        #projects {
-            display: grid;
-            grid-template-columns: var(--section-label-width) minmax(0, 1fr);
-            column-gap: var(--section-gap);
-            align-items: start;
-        }
-        #news { padding-top: 24px; padding-bottom: 28px; }
-        #life-portal { padding-top: 40px; padding-bottom: 24px; }
-
-        .section-title {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: var(--accent-pink);
-            margin: 14px 0 0;
-            font-family: var(--font-en);
-        }
-        .section-title::after {
-            content: "";
-            flex: 1;
-            height: 1px;
-            background: var(--border);
-        }
-
-        /* ========== Hero Section ========== */
-        .hero {
-            padding: 64px 0 40px;
-            display: flex;
-            align-items: flex-start;
-            gap: var(--section-gap);
-        }
-
-        .hero-avatar {
-            width: var(--section-label-width);
-            height: var(--section-label-width);
-            margin-top: 6px;
-            border-radius: 50%;
-            object-fit: cover;
-            flex-shrink: 0;
-            filter: grayscale(10%);
-            transition: filter var(--transition);
-        }
-        .hero-avatar:hover { filter: grayscale(0%); }
-        .hero-avatar-placeholder {
-            width: var(--section-label-width);
-            height: var(--section-label-width);
-            margin-top: 6px;
-            border-radius: 50%;
-            flex-shrink: 0;
-            background: linear-gradient(135deg, #e8e8e8 0%, #d0d0d0 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2.4rem;
-            color: var(--text-muted);
-            font-family: var(--font-en);
-            font-weight: 600;
-        }
-
-        .hero-info {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .hero-name {
-            font-size: clamp(1.875rem, 2.8vw, 2.125rem);
-            font-weight: 500;
-            margin-bottom: 8px;
-            line-height: 1.3;
-        }
-
-        .hero-title {
-            font-size: 1rem;
-            color: var(--accent);
-            margin-bottom: 16px;
-            font-weight: 400;
-        }
-        .hero-title a {
-            white-space: nowrap;
-            text-decoration: underline;
-            text-decoration-color: rgba(109,142,208,0.32);
-            text-decoration-thickness: 1px;
-            text-underline-offset: 0.2em;
-            transition: color var(--transition), text-decoration-color var(--transition);
-        }
-        .hero-title a:hover,
-        .hero-title a:focus-visible {
-            color: var(--accent-pink);
-            text-decoration-color: currentColor;
-        }
-        .hero-title-separator {
-            margin-inline: 0.22em;
-            font-family: var(--font-ui);
-        }
-        .hero-role { white-space: nowrap; }
-
-        .hero-bio {
-            font-size: 0.95rem;
-            color: var(--text-secondary);
-            line-height: 1.8;
-            margin-bottom: 20px;
-        }
-
-        .hero-links {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px 18px;
-            font-size: 0.88rem;
-        }
-
-        .hero-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            color: var(--text-secondary);
-            transition: color var(--transition);
-        }
-        .hero-link:hover { color: var(--accent-pink); }
-        .hero-link i { font-size: 0.95rem; width: 16px; text-align: center; color: var(--accent); }
-
-        /* Weather widget */
-        .weather-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: var(--bg-alt);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 5px 14px 5px 10px;
-            font-size: 0.82rem;
-            color: var(--text-secondary);
-            margin-top: 16px;
-            transition: all var(--transition);
-        }
-        .weather-pill:hover {
-            border-color: #c8c8c8;
-            box-shadow: var(--shadow);
-        }
-        .weather-icon { font-size: 1.1rem; }
-        .weather-temp { font-weight: 600; color: var(--text); font-family: var(--font-en); }
-        .weather-desc { color: var(--text-muted); }
-        .weather-loc { color: var(--text-muted); font-size: 0.78rem; }
-        .weather-pill { flex-wrap: wrap; max-width: 100%; }
-        .weather-retry {
-            display: inline-grid;
-            place-items: center;
-            width: 28px;
-            height: 28px;
-            padding: 0;
-            border: 0;
-            border-radius: 4px;
-            background: transparent;
-            color: var(--accent);
-            font: inherit;
-            cursor: pointer;
-        }
-        .weather-retry:hover { background: var(--accent-blue-soft); }
-        .weather-retry[hidden] { display: none; }
-
-        /* ========== News Section ========== */
-        .news-list {
-            display: grid;
-            gap: 10px;
-            list-style: none;
-        }
-        .news-item {
-            display: flex;
-            gap: 16px;
-            padding: 12px 18px;
-            font-size: 0.92rem;
-            align-items: baseline;
-            background: linear-gradient(110deg, rgba(238,243,255,0.88), rgba(255,241,248,0.9));
-            border: 1px solid var(--border-light);
-            border-radius: 12px;
-        }
-        .news-date {
-            font-family: var(--font-en);
-            font-size: 0.82rem;
-            color: var(--accent-light);
-            flex-shrink: 0;
-            min-width: 80px;
-        }
-        .news-text {
-            color: var(--text-secondary);
-        }
-
-        /* ========== Publications ========== */
-        .pub-list { display: flex; flex-direction: column; gap: 12px; }
-
-        .pub-item {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            gap: 6px 18px;
-            padding: 20px 22px;
-            background: var(--bg-alt);
-            border: 1px solid var(--border-light);
-            border-radius: 12px;
-            transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
-        }
-        .pub-item:hover {
-            border-color: #d5dfec;
-            box-shadow: var(--shadow);
-            transform: translateX(2px);
-        }
-
-        .pub-title-text {
-            grid-column: 1 / -1;
-            font-size: 1.0625rem;
-            font-weight: 600;
-            color: var(--text);
-            line-height: 1.5;
-            margin-bottom: 0;
-        }
-
-        .pub-authors {
-            grid-column: 1 / -1;
-            font-size: 0.88rem;
-            color: var(--text-secondary);
-            line-height: 1.65;
-            margin-bottom: 4px;
-        }
-        .pub-authors b { font-weight: 600; color: var(--text); }
-
-        .pub-venue {
-            align-self: center;
-            font-size: 0.85rem;
-            font-style: italic;
-            color: var(--accent-pink);
-            margin-bottom: 0;
-        }
-
-        .pub-actions {
-            display: flex;
-            flex-wrap: wrap;
-            align-self: center;
-            gap: 8px;
-        }
-
-        .pub-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 0.82rem;
-            color: var(--accent);
-            background: var(--accent-blue-soft);
-            border: 1px solid transparent;
-            cursor: pointer;
-            font-family: var(--font-en);
-            padding: 3px 9px;
-            border-radius: 999px;
-            transition: color var(--transition), background var(--transition), border-color var(--transition);
-        }
-        .pub-btn:hover:not(:disabled) {
-            color: var(--accent-pink);
-            background: var(--accent-pink-soft);
-            border-color: rgba(209,111,159,0.18);
-        }
-        .pub-btn i { font-size: 0.85rem; }
-
-        /* ========== Projects ========== */
-        .project-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 20px;
-        }
-
-        .project-card {
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
-            background: var(--bg-alt);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            overflow: hidden;
-            transition: all var(--transition);
-        }
-        .project-card:hover {
-            border-color: #b8cbe1;
-            box-shadow: var(--shadow-hover);
-            transform: translateY(-2px);
-        }
-
-        .project-img-wrap {
-            width: 100%;
-            height: 176px;
-            padding: 18px;
-            background: linear-gradient(130deg, var(--accent-blue-soft), var(--accent-pink-soft));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-        .project-img-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-
-        .project-body {
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-            padding: 20px;
-        }
-
-        .project-name {
-            font-size: 1.0625rem;
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: var(--text);
-            line-height: 1.4;
-        }
-
-        .project-desc {
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-            line-height: 1.6;
-            margin-bottom: 12px;
-        }
-
-        .project-links {
-            display: flex;
-            gap: 10px;
-            margin-top: auto;
-            padding-top: 4px;
-        }
-
-        .project-link {
-            font-family: var(--font-en);
-            font-size: 0.8rem;
-            padding: 4px 10px;
-            border: 1px solid var(--border);
-            border-radius: 999px;
-            color: var(--accent);
-            background: var(--accent-blue-soft);
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            transition: all var(--transition);
-        }
-        .project-link:hover:not(:disabled) {
-            border-color: var(--accent-light);
-            color: var(--text);
-            background: var(--accent-pink-soft);
-        }
-
-        .pub-btn:disabled,
-        .project-link:disabled {
-            opacity: 0.48;
-            cursor: not-allowed;
-        }
-
-        /* ========== Visitor Map ========== */
-        .visitor-section {
-            text-align: center;
-            padding: 24px 0 8px;
-        }
-        .visitor-section:not(:has(.clustrmaps-wrap canvas, .clustrmaps-wrap iframe, .clustrmaps-wrap object, .clustrmaps-wrap embed, .clustrmaps-wrap img)) {
-            padding: 0;
-            height: 0;
-            overflow: hidden;
-        }
-        .clustrmaps-wrap {
-            width: min(200px, 100%);
-            aspect-ratio: 1;
-            margin: 0 auto;
-            overflow: hidden;
-        }
-        .clustrmaps-wrap canvas,
-        .clustrmaps-wrap iframe,
-        .clustrmaps-wrap object,
-        .clustrmaps-wrap embed {
-            width: 100% !important;
-            height: 100% !important;
-            display: block !important;
-        }
-
-        /* ========== Footer ========== */
-        .footer {
-            text-align: center;
-            padding: 24px var(--page-gutter) 32px;
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            font-family: var(--font-en);
-        }
-
-        /* ========== Responsive ========== */
-        @media (max-width: 900px) {
-            :root {
-                --section-label-width: 104px;
-                --section-gap: 24px;
-            }
-            #news,
-            #publications,
-            #projects { grid-template-columns: minmax(0, 1fr); }
-            .section-title { margin: 0 0 22px; }
-            .hero { padding-top: 48px; }
-        }
-
-        @media (max-width: 768px) {
-            .nav-links { display: none; }
-            .nav-links.open {
-                display: flex;
-                flex-direction: column;
-                position: absolute;
-                top: var(--nav-height);
-                left: 0; right: 0;
-                background: rgba(250,250,248,0.98);
-                backdrop-filter: blur(12px);
-                border-bottom: 1px solid var(--border);
-                padding: 12px 24px;
-                gap: 4px;
-            }
-            .nav-links.open .nav-lang {
-                border-left: none;
-                padding-left: 0;
-                margin-left: 0;
-                border-top: 1px solid var(--border-light);
-                padding-top: 8px;
-                margin-top: 4px;
-            }
-            .nav-toggle { display: block; }
-
-            .hero {
-                padding: 40px 0 28px;
-            }
-            section { padding: 28px 0; }
-            #news { padding-top: 20px; padding-bottom: 24px; }
-            #life-portal { padding-top: 28px; }
-        }
-
-        @media (max-width: 600px) {
-            .hero {
-                flex-direction: column;
-                align-items: center;
-                gap: 20px;
-                text-align: center;
-            }
-            .hero-avatar,
-            .hero-avatar-placeholder {
-                width: 100px;
-                height: 100px;
-                margin-top: 0;
-            }
-            .hero-avatar-placeholder { font-size: 2rem; }
-            .hero-info { width: 100%; }
-            .hero-title { margin-bottom: 12px; }
-            .hero-bio { margin: 0 auto 16px; text-wrap: balance; }
-            .hero-links { justify-content: center; gap: 10px 16px; }
-            .weather-pill { margin-top: 14px; }
-            .pub-item { grid-template-columns: minmax(0, 1fr); padding: 18px; }
-            .pub-actions { margin-top: 4px; }
-            .project-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-            .news-item { gap: 12px; padding: 12px 14px; }
-            .news-date { min-width: 0; }
-        }
-
-        /* ========== Animations ========== */
-        .fade-in {
-            opacity: 0;
-            transform: translateY(16px);
-            transition: opacity 0.6s ease, transform 0.6s ease;
-        }
-        .fade-in.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .fade-in {
-                opacity: 1;
-                transform: none;
-                transition: none;
-            }
-
-        }
-
-        /* Functional typography: bilingual UI stays crisp while reading copy remains editorial. */
-        .nav-link,
-        .lang-btn,
-        .section-title,
-        .news-date,
-        .pub-btn,
-        .footer {
-            font-family: var(--font-ui);
-        }
-
-        html:lang(zh) .hero-title { font-size: 1.125rem; }
-        html:lang(zh) .hero-bio {
-            font-size: 1.0625rem;
-            line-height: 1.85;
-        }
-        html:lang(zh) .news-item { font-size: 1rem; }
-        html:lang(zh) .project-desc {
-            font-size: 0.96875rem;
-            line-height: 1.75;
-        }
-        html:lang(zh) .section-title {
-            font-size: 0.875rem;
-            letter-spacing: 0.08em;
-        }
-        html:lang(zh) .nav-link { font-size: 0.9375rem; }
-        html:lang(zh) [data-key="hero_location"] { font-size: 0.96875rem; }
-        html:lang(zh) .weather-desc,
-        html:lang(zh) .weather-loc { font-size: 0.875rem; }
-
-        /* Scrollbar */
-        html { overflow-x: hidden; }
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #ddd; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #bbb; }
     </style>
-    <link rel="stylesheet" href="assets/lanmi-ui.css?v=20261108-font-roles">
-    <link rel="stylesheet" href="assets/site-typography.css?v=20261115-original-companion-type">
-    <link rel="stylesheet" href="assets/home-typography.css?v=20261115-restored-name-companion">
-    <link rel="stylesheet" href="assets/home-refinement.css?v=20261123-original-type-cta">
-<!-- ===== Navigation ===== -->
-<nav class="nav">
-    <div class="nav-inner">
-        <a href="index.html" class="nav-brand en-only">Runde Yang</a>
+    <link rel="stylesheet" href="assets/home.css">
+    <link rel="stylesheet" href="assets/glass.css">
+    <script src="assets/glass.js" defer></script>
+    <script src="assets/home.js" defer></script>
+    <script src="assets/ascii-ocean.js" defer></script>
+    <script src="assets/news-journal.js?v=20261123-bound-journal" defer></script>
+    <noscript><style>img[data-deferred-src],.filters,.nav-lang,.copy-name,#weatherWidget,#themeToggle,[data-citation],.news-read{display:none!important}.author-toggle .pub-authors{white-space:normal}</style></noscript>
+</head>
+<body class="lang-en">
+<svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-x" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M18.9 2.5h3.4l-7.4 8.5 8.7 11.5h-6.8l-5.3-7-6.1 7H2l7.9-9L1.6 2.5h7l4.8 6.4 5.5-6.4Zm-1.2 18h1.9L7.6 4.4h-2l12.1 16.1Z"></path></symbol>
+    <symbol id="icon-rednote" viewBox="0 0 24 24"><path d="M6 6h1.2l1.4-2.1A2 2 0 0 1 10.3 3h3.4a2 2 0 0 1 1.7.9L16.8 6H18a4 4 0 0 1 4 4v6.5a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4Z"/>
+                    <path fill="currentColor" stroke="none" d="M12 17.6c-1.2-1-5-3.4-5-6a2.8 2.8 0 0 1 5-1.7 2.8 2.8 0 0 1 5 1.7c0 2.6-3.8 5-5 6Z"/></symbol>
+    <symbol id="icon-mail" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></symbol>
+    <symbol id="icon-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.55v-2.17c-3.21.7-3.89-1.36-3.89-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.11-.75.41-1.26.74-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.25.45-2.29 1.19-3.1-.12-.3-.52-1.47.11-3.06 0 0 .97-.31 3.16 1.19a11 11 0 0 1 5.76 0c2.19-1.5 3.16-1.19 3.16-1.19.64 1.59.24 2.76.12 3.06a4.48 4.48 0 0 1 1.18 3.1c0 4.43-2.69 5.41-5.26 5.7.42.36.79 1.06.79 2.14v3.16c0 .3.21.66.79.55A11.5 11.5 0 0 0 12 .7Z"/></symbol>
+    <symbol id="icon-scholar" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m12 3 12 6-12 6L0 9Zm-7 10.2 7 3.5 7-3.5v4.5q-7 5.4-14 0Z"/><path d="M22 10v6"/></symbol>
+    <symbol id="icon-camera" viewBox="0 0 24 24"><path d="M9 4h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3Z"/><circle cx="12" cy="13" r="3.8"/></symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="14" rx="2"/><path d="M15 5V4q0-2-2-2H4Q2 2 2 4v10q0 2 2 2h1"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M21 13.3A9.2 9.2 0 0 1 10.7 3 9.1 9.1 0 1 0 21 13.3Z"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.1 2.1M18 18l2 2M4 20l2-2M18 6l2-2"/></symbol>
+    <symbol id="icon-paper" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5ZM14 2v6h5m-10 5h6m-6 4h5"/></symbol>
+    <symbol id="icon-cite" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M3 5h8v8l-4 6H3l3-6H3Zm11 0h8v8l-4 6h-4l3-6h-3Z"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6" stroke-width="2.5"/></symbol>
+    <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M4 13v7h7M4 20l6-6m10-3V4h-7m7 0-6 6"/></symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24"><path d="M11 5H4v15h15v-7M13 3h8v8m0-8L10 14"/></symbol>
+    <symbol id="icon-research" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 4v14q5-1 10 2 5-3 10-2V4q-5-1-10 2v14"/></symbol>
+    <symbol id="icon-patent" viewBox="0 0 24 24"><circle cx="12" cy="9" r="7"/><path d="m8 15-1 7 5-3 5 3-1-7M9 9l2 2 4-4"/></symbol>
+    <symbol id="icon-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 3l-4 18"/></symbol>
+</svg>
+<canvas id="whale-water" aria-hidden="true"></canvas>
+<div class="progress" aria-hidden="true"></div>
+<nav class="nav" aria-label="Main navigation">
+    <div class="nav-links glass-nav" id="navLinks">
+        <span class="glass-nav-indicator" aria-hidden="true"></span>
+        <a href="#about" class="nav-link" data-key="nav_about" aria-current="location">About</a>
+        <a href="#news" class="nav-link" data-key="nav_news">News</a>
+        <a href="#publications" class="nav-link" data-key="nav_pubs">Publications</a>
+        <a href="#experience" class="nav-link" data-key="nav_experience">Experience</a>
+        <a href="#projects" class="nav-link" data-key="nav_projects">Projects</a>
+    </div>
+    <button id="themeToggle" class="theme-toggle round" type="button" aria-label="Dark mode" aria-pressed="false">
+        <svg class="icon moon" aria-hidden="true"><use href="#icon-moon"/></svg>
+        <svg class="icon sun" aria-hidden="true"><use href="#icon-sun"/></svg>
+    </button>
 
-        <div class="nav-links" id="navLinks">
-            <a href="#about" class="nav-link" data-key="nav_about">About</a>
-            <a href="#news" class="nav-link" data-key="nav_news">News</a>
-            <a href="#publications" class="nav-link" data-key="nav_pubs">Publications</a>
-            <a href="#projects" class="nav-link" data-key="nav_projects">Projects</a>
-            <div class="nav-lang">
-                <button class="lang-btn active" data-lang="en" onclick="setLang('en')">EN</button>
-                <button class="lang-btn" data-lang="zh-CN" onclick="setLang('zh-CN')">简</button>
-                <button class="lang-btn" data-lang="zh-TW" onclick="setLang('zh-TW')">繁</button>
+    <div class="pet-summon-control">
+        <button class="pet-summon-btn glass-monogram" id="summonBtn" type="button"
+                title="Choose a companion" aria-label="Choose a companion"
+                aria-haspopup="menu" aria-controls="summonMenu" aria-expanded="false">
+            <canvas width="96" height="96" aria-hidden="true"></canvas>
+        </button>
+        <div class="summon-menu" id="summonMenu" role="menu"
+             aria-label="Choose your companion" aria-hidden="true">
+            <div class="summon-menu-heading">
+                <span class="summon-menu-kicker">Companion drop</span>
+                <span class="summon-menu-title">Choose your buddy</span>
             </div>
-        </div>
-
-        <div class="nav-actions">
-            <div class="pet-summon-control">
-                <button class="pet-summon-btn" id="summonBtn" type="button"
-                        title="Choose a companion" aria-label="Choose a companion"
-                        aria-haspopup="menu" aria-controls="summonMenu" aria-expanded="false">
-                    <span class="pet-launch-portal" aria-hidden="true"></span>
-                    <span class="pet-launch-label">Companion</span>
-                    <span class="pet-launch-spark one" aria-hidden="true"></span>
-                    <span class="pet-launch-spark two" aria-hidden="true"></span>
-                </button>
-                <div class="summon-menu" id="summonMenu" role="menu"
-                     aria-label="Choose your companion" aria-hidden="true">
-                    <div class="summon-menu-heading">
-                        <span class="summon-menu-kicker">Companion drop</span>
-                        <span class="summon-menu-title">Choose your buddy</span>
-                    </div>
-                    <button class="summon-option" type="button" role="menuitem" data-char="mochi">
-                        <span class="summon-option-mark" aria-hidden="true"></span>
-                        <span class="summon-option-copy">
-                            <span class="summon-option-name">Mochi</span>
-                            <span class="summon-option-note">Bouncy explorer</span>
-                        </span>
-                        <span class="summon-option-arrow" aria-hidden="true">→</span>
-                    </button>
-                    <button class="summon-option" type="button" role="menuitem" data-char="appcopilot">
-                        <span class="summon-option-mark" aria-hidden="true"></span>
-                        <span class="summon-option-copy">
-                            <span class="summon-option-name">AppCopilot</span>
-                            <span class="summon-option-note">Tiny task runner</span>
-                        </span>
-                        <span class="summon-option-arrow" aria-hidden="true">→</span>
-                    </button>
-                    <button class="summon-option" type="button" role="menuitem" data-char="timo">
-                        <span class="summon-option-mark" aria-hidden="true"></span>
-                        <span class="summon-option-copy">
-                            <span class="summon-option-name">Timo</span>
-                            <span class="summon-option-note">Pocket study pal</span>
-                        </span>
-                        <span class="summon-option-arrow" aria-hidden="true">→</span>
-                    </button>
-                    <button class="summon-option dismiss" type="button" role="menuitem"
-                            data-char="hide" hidden>Dismiss current companion</button>
-                </div>
-            </div>
-
-            <button class="nav-toggle" type="button" onclick="toggleNav()" aria-label="Menu" aria-controls="navLinks" aria-expanded="false">
-                <span class="nav-toggle-icon" aria-hidden="true"></span>
+            <button class="summon-option" type="button" role="menuitem" data-char="mochi">
+                <span class="summon-option-mark" aria-hidden="true"></span>
+                <span class="summon-option-copy">
+                    <span class="summon-option-name">Mochi</span>
+                    <span class="summon-option-note">Bouncy explorer</span>
+                </span>
+                <span class="summon-option-arrow" aria-hidden="true">→</span>
             </button>
-        </div>
-
-        <div class="pet-wrapper" id="pixelPet">
-            <div class="pet-bubble" id="petBubble"></div>
-            <img id="mochiSprite" class="mochi-sprite"
-                 src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Companion"
-                 decoding="async" draggable="false">
-            <div class="pet-menu" id="petInteractMenu" role="menu" aria-hidden="true"></div>
+            <button class="summon-option" type="button" role="menuitem" data-char="appcopilot">
+                <span class="summon-option-mark" aria-hidden="true"></span>
+                <span class="summon-option-copy">
+                    <span class="summon-option-name">AppCopilot</span>
+                    <span class="summon-option-note">Tiny task runner</span>
+                </span>
+                <span class="summon-option-arrow" aria-hidden="true">→</span>
+            </button>
+            <button class="summon-option" type="button" role="menuitem" data-char="timo">
+                <span class="summon-option-mark" aria-hidden="true"></span>
+                <span class="summon-option-copy">
+                    <span class="summon-option-name">Timo</span>
+                    <span class="summon-option-note">Pocket study pal</span>
+                </span>
+                <span class="summon-option-arrow" aria-hidden="true">→</span>
+            </button>
+            <button class="summon-option dismiss" type="button" role="menuitem"
+                    data-char="hide" hidden>Dismiss current companion</button>
         </div>
     </div>
 </nav>
+<div class="pet-wrapper" id="pixelPet">
+    <div class="pet-bubble" id="petBubble"></div>
+    <img id="mochiSprite" class="mochi-sprite"
+         src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Companion"
+         decoding="async" draggable="false">
+    <div class="pet-menu" id="petInteractMenu" role="menu" aria-hidden="true"></div>
+</div>
 
 <!-- ===== Hero / About ===== -->
-<div class="container">
+<main class="container">
     <section class="hero" id="about">
-        <img src="me_at_dorm.jpg" alt="Runde Yang" data-site-name-alt class="hero-avatar" width="174" height="218" fetchpriority="high" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="hero-avatar-placeholder" style="display:none;">R</div>
-        <div class="hero-info">
-            <h1 class="hero-name" id="heroName"><button type="button" data-site-name data-site-name-hint-id="heroNameHint"><span data-site-name-text>Runde Yang</span></button></h1>
-            <p id="heroNameHint" data-site-name-hint hidden></p>
-            <p class="hero-title" data-key="hero_title">Undergraduate<span class="hero-title-separator">·</span><a href="https://ai.sjtu.edu.cn/" target="_blank" rel="noopener noreferrer">School of AI</a>, <a href="https://en.sjtu.edu.cn/" target="_blank" rel="noopener noreferrer">Shanghai Jiao Tong University</a></p>
-            <p class="hero-bio" data-key="hero_bio">Class of 2028. Currently focusing on Multi-Agent Systems. Always learning, always curious.</p>
-            <div class="hero-links">
-                <a class="hero-link" id="emailLink"><i class="fas fa-envelope"></i> <span id="emailText"></span></a>
-                <a href="https://github.com/SJTUFreshman" target="_blank" class="hero-link"><i class="fab fa-github"></i> GitHub</a>
-                <a href="https://scholar.google.com/citations?user=uGjwKq0AAAAJ&amp;hl=zh-TW" target="_blank" class="hero-link"><i class="fas fa-graduation-cap"></i> Scholar</a>
-                <span class="hero-link"><i class="fas fa-map-marker-alt"></i> <span data-key="hero_location">Shanghai, China</span></span>
+        <div class="profile">
+            <div class="portrait">
+                <img src="me_at_dorm.jpg" alt="Runde Yang" data-site-name-alt class="hero-avatar" fetchpriority="high" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+                <span class="hero-avatar-placeholder" hidden>RY</span>
+                <div class="hero-links portrait-dock">
+                    <a id="emailLink" data-hint="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="#icon-mail"/></svg></a>
+                    <a aria-disabled="true" role="link" data-hint="X" aria-label="X"><svg class="icon" aria-hidden="true"><use href="#icon-x"/></svg></a>
+                    <a aria-disabled="true" role="link" data-hint="RedNote" aria-label="RedNote"><svg class="icon" aria-hidden="true"><use href="#icon-rednote"/></svg></a>
+                    <a href="https://github.com/SJTUFreshman" target="_blank" rel="noopener noreferrer" data-hint="GitHub" aria-label="GitHub"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg></a>
+                    <a href="https://scholar.google.com/citations?user=uGjwKq0AAAAJ&amp;hl=zh-TW" target="_blank" rel="noopener noreferrer" data-hint="Scholar" aria-label="Scholar"><svg class="icon" aria-hidden="true"><use href="#icon-scholar"/></svg></a>
+                </div>
             </div>
-            <div class="weather-pill" id="weatherWidget" role="status" aria-live="polite" aria-busy="true">
-                <span class="weather-icon" id="weatherIcon" aria-hidden="true">🌡️</span>
-                <span class="weather-temp" id="weatherTemp"></span>
-                <span class="weather-desc" id="weatherDesc">Loading weather…</span>
-                <span class="weather-loc" id="weatherLoc">Shanghai</span>
-                <button class="weather-retry" id="weatherRetry" type="button" aria-label="Retry weather" title="Retry weather" hidden>↻</button>
+            <a id="emailText"></a>
+            <div class="nav-lang" role="group" aria-label="Language">
+                <button class="lang-btn active" data-lang="en" lang="en" onclick="setLang('en')">EN</button>
+                <button class="lang-btn" data-lang="zh-CN" lang="zh-CN" onclick="setLang('zh-CN')">简</button>
+                <button class="lang-btn" data-lang="zh-TW" lang="zh-TW" onclick="setLang('zh-TW')">繁</button>
+            </div>
+        </div>
+        <div class="identity">
+            <h1 class="hero-name" id="heroName"><button type="button" data-site-name data-site-name-hint-id="heroNameHint"><span data-site-name-text>Runde Yang</span></button></h1>
+            <span id="heroNameHint" data-site-name-hint hidden></span>
+            <span class="other-name" data-key="other_name">楊潤德</span>
+            <button class="copy-name" type="button" aria-label="Copy name" title="Copy name"><svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg></button>
+        </div>
+        <div class="hero-info">
+            <p class="hero-title" data-key="hero_title">I’m in the undergraduate honors program at the <a href="https://ai.sjtu.edu.cn/" target="_blank" rel="noopener noreferrer">School of Artificial Intelligence</a>, <a href="https://en.sjtu.edu.cn/" target="_blank" rel="noopener noreferrer">Shanghai Jiao Tong University</a> (Class of 2028).</p>
+            <p class="hero-bio" data-key="hero_bio">I study <strong>multi-agent systems</strong> and <strong>spatiotemporal reasoning</strong>. I’m interested in how language models can check each other’s reasoning and how agents coordinate across devices.</p>
+            <p data-key="hero_more">I led the <a href="#appcopilot">AppCopilot</a> team in the Challenge Cup and worked on <a href="#teachmaster">TeachMaster</a>, which turns lesson plans into videos. Outside the lab, I like to <a href="#life-portal">photograph the night sky</a>.</p>
+            <div class="location">
+                <span><svg class="icon" aria-hidden="true"><use href="#icon-pin"/></svg> <span data-key="hero_location">Shanghai, China</span></span>
+                <div id="weatherWidget" role="status" aria-live="polite" aria-busy="true">
+                    <span id="weatherIcon" aria-hidden="true"></span>
+                    <span id="weatherTemp"></span>
+                    <span id="weatherDesc">Loading weather…</span>
+                    <button id="weatherRetry" type="button" aria-label="Retry weather" title="Retry weather" hidden>↻</button>
+                </div>
             </div>
         </div>
     </section>
 
     <!-- ===== News ===== -->
-    <section id="news" class="fade-in">
-        <div class="section-title" data-key="title_news">News</div>
+    <section id="news">
+        <h2 class="section-title" data-key="title_news">News</h2>
         <ul class="news-list" id="newsList">
             <li>
                 <button class="news-item" type="button" data-news-entry="news_halloween_2026" aria-haspopup="dialog" aria-controls="newsJournal">
@@ -1051,142 +339,242 @@ This is a journal preview; the real memories are still to come.</p>
     </section>
 
     <!-- ===== Publications ===== -->
-    <section id="publications" class="fade-in">
-        <div class="section-title" data-key="title_pubs">Publications</div>
-        <div class="pub-list">
-            <div class="pub-item">
-                <div class="pub-title-text en-only">Collaborative Learning and Reasoning over Model Slices</div>
-                <div class="pub-authors en-only"><b>Yuheng Wang</b>†, <b>Runde Yang</b>†, Zhuohan Bao, Qiran Zhang, Huatao Li, Yiyang Zheng, Lin Wu, Jingru Fan, Shu Yao, Yihan Li, Zhi Li, Chen Qian</div>
-                <div class="pub-venue en-only">arXiv preprint arXiv:2610.12927</div>
-                <div class="pub-actions">
-                    <a class="pub-btn" href="https://arxiv.org/abs/2610.12927"><i class="far fa-file-pdf" aria-hidden="true"></i> Paper</a>
-                    <button class="pub-btn" type="button" disabled aria-disabled="true"><i class="fab fa-github" aria-hidden="true"></i> Code</button>
-                    <button class="pub-btn" type="button" onclick="copyCitation(&quot;ModelSlices_2026&quot;, this)"><i class="fas fa-quote-right"></i> Cite</button>
-                </div>
-            </div>
-            <div class="pub-item">
-                <div class="pub-title-text en-only">Generative Teaching via Code (TeachMaster)</div>
-                <div class="pub-authors en-only">Yuheng Wang, <b>Runde Yang</b>, Lin Wu, Jie Zhang, Jingru Fan, Ruoyu Fu, Tianle Zhou, Huatao Li, Siheng Chen, Weinan E, Chen Qian</div>
-                <div class="pub-venue en-only">ACL 2026 Industry Track</div>
-                <div class="pub-actions">
-                    <a class="pub-btn" href="https://arxiv.org/abs/2601.04204v1"><i class="far fa-file-pdf" aria-hidden="true"></i> Paper</a>
-                    <button class="pub-btn" type="button" disabled aria-disabled="true"><i class="fab fa-github" aria-hidden="true"></i> Code</button>
-                    <button class="pub-btn" type="button" onclick="copyCitation(&quot;Generative_2025&quot;, this)"><i class="fas fa-quote-right"></i> Cite</button>
-                </div>
-            </div>
-            <div class="pub-item">
-                <div class="pub-title-text en-only">PRISM: A Benchmark for Programmatic Spatial-Temporal Reasoning</div>
-                <div class="pub-authors en-only">Qiran Zhang, Yuheng Wang, <b>Runde Yang</b>, Lin Wu, Jingru Fan, Shu Yao, Jie Zhang, Tianle Zhou, Huatao Li, Ruijie Shi, Yihan Li, Chen Qian</div>
-                <div class="pub-venue en-only">NeurIPS 2026</div>
-                <div class="pub-actions">
-                    <a class="pub-btn" href="https://arxiv.org/abs/2605.19382"><i class="far fa-file-pdf" aria-hidden="true"></i> Paper</a>
-                    <a class="pub-btn" href="https://github.com/positionprivacy/PRISM"><i class="fab fa-github" aria-hidden="true"></i> Code</a>
-                    <button class="pub-btn" type="button" onclick="copyCitation(&quot;PRISM_2026&quot;, this)"><i class="fas fa-quote-right"></i> Cite</button>
-                </div>
-            </div>
-            <div class="pub-item">
-                <div class="pub-title-text en-only">AgentXRay: White-Boxing Agentic Systems via Workflow Reconstruction</div>
-                <div class="pub-authors en-only">Ruijie Shi, Houbin Zhang, Yuecheng Han, Yuheng Wang, Jingru Fan, <b>Runde Yang</b>, Yufan Dang, Huatao Li, Dewen Liu, Yuan Cheng, Chen Qian</div>
-                <div class="pub-venue en-only">ICML 2026</div>
-                <div class="pub-actions">
-                    <a class="pub-btn" href="https://arxiv.org/abs/2602.05353"><i class="far fa-file-pdf" aria-hidden="true"></i> Paper</a>
-                    <button class="pub-btn" type="button" disabled aria-disabled="true"><i class="fab fa-github" aria-hidden="true"></i> Code</button>
-                    <button class="pub-btn" type="button" onclick="copyCitation(&quot;AgentXRay_2026&quot;, this)"><i class="fas fa-quote-right"></i> Cite</button>
-                </div>
-            </div>
-            <div class="pub-item">
-                <div class="pub-title-text en-only">DevicesWorld: Benchmarking Cross-Device Agents in Heterogeneous Environments</div>
-                <div class="pub-authors en-only">Huatao Li, Xinwei Geng, Yuheng Wang, Yutong Li, <b>Runde Yang</b>, Hantao Chen, Shu Yao, Jingru Fan, Xuhui Ren, Yuanyuan Zhao, Fei Huang, Chen Qian</div>
-                <div class="pub-venue en-only">arXiv preprint arXiv:2607.13465</div>
-                <div class="pub-actions">
-                    <a class="pub-btn" href="https://arxiv.org/abs/2607.13465"><i class="far fa-file-pdf" aria-hidden="true"></i> Paper</a>
-                    <a class="pub-btn" href="https://github.com/AgenticOrgLab/DevicesWorld"><i class="fab fa-github" aria-hidden="true"></i> Code</a>
-                    <button class="pub-btn" type="button" onclick="copyCitation(&quot;DevicesWorld_2026&quot;, this)"><i class="fas fa-quote-right"></i> Cite</button>
-                </div>
-            </div>
-            <div class="pub-item">
-                <div class="pub-title-text en-only">AppCopilot: Toward General, Accurate, Long-Horizon, and Efficient Mobile Agent</div>
-                <div class="pub-authors en-only">Jingru Fan, Yufan Dang, Jingyao Wu, Huatao Li, <b>Runde Yang</b>, Xiyuan Yang, Yuheng Wang, Chen Qian</div>
-                <div class="pub-venue en-only">arXiv preprint arXiv:2509.02444</div>
-                <div class="pub-actions">
-                    <a class="pub-btn" href="https://arxiv.org/abs/2509.02444"><i class="far fa-file-pdf" aria-hidden="true"></i> Paper</a>
-                    <a class="pub-btn" href="https://github.com/OpenBMB/AppCopilot"><i class="fab fa-github" aria-hidden="true"></i> Code</a>
-                    <button class="pub-btn" type="button" onclick="copyCitation(&quot;AppCopilot_2025&quot;, this)"><i class="fas fa-quote-right"></i> Cite</button>
-                </div>
-            </div>
+    <section id="publications">
+        <div class="section-heading">
+            <h2 class="section-title" id="research-heading" data-key="title_pubs">Publications</h2>
+            <a class="scholar-link" href="https://scholar.google.com/citations?user=uGjwKq0AAAAJ&amp;hl=zh-TW" aria-label="Google Scholar ↗"><svg class="icon" aria-hidden="true"><use href="#icon-scholar"/></svg><span>Google Scholar ↗</span></a>
         </div>
+        <ul class="paper-key" aria-label="Publication symbols">
+            <li><svg viewBox="0 0 24 24" role="img" aria-label="†"><path pathLength="1" d="M12 3v18M5.5 9h13"/></svg><span data-key="equal">Equal contribution</span></li>
+            <li><svg viewBox="0 0 24 24" role="img" aria-label="*"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg><span data-key="corresponding">Corresponding author</span></li>
+        </ul>
+        <div class="filters glass" id="tagFilter" role="group" aria-label="Filter publications">
+            <button type="button" data-filter="all" aria-pressed="true"><span data-key="all">All</span> <small>7</small></button>
+            <button type="button" data-filter="reasoning" aria-pressed="false"><span data-key="reasoning">Reasoning</span> <small>3</small></button>
+            <button type="button" data-filter="multi" aria-pressed="false"><span data-key="multi">Multi-Agent Systems</span> <small>4</small></button>
+            <button type="button" data-filter="benchmark" aria-pressed="false"><span data-key="benchmark">Benchmarks</span> <small>2</small></button>
+            <button type="button" data-filter="mobile" aria-pressed="false"><span data-key="mobile">Mobile Agents</span> <small>2</small></button>
+        </div>
+        <div class="pub-list" aria-live="polite">
+            <article class="pub-item" data-topics="reasoning">
+                <button type="button" class="pub-figure figure" aria-haspopup="dialog" aria-label="Zoom · LAMP: Learning Agentic Multidimensional Planning for Image Editing">
+                    <img data-deferred-src="images/publications/lamp.webp" alt="LAMP: Learning Agentic Multidimensional Planning for Image Editing" loading="lazy" decoding="async" fetchpriority="low">
+                    <noscript><img src="images/publications/lamp.webp" alt="LAMP: Learning Agentic Multidimensional Planning for Image Editing" loading="lazy" decoding="async"></noscript>
+                    <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
+                </button>
+                <div class="pub-info" lang="en">
+                    <h3><span class="pub-title-text">LAMP: Learning Agentic Multidimensional Planning for Image Editing</span> <span class="pub-venue preprint" title="arXiv preprint arXiv:2612.07127">Preprint</span></h3>
+                    <button class="author-toggle" type="button" aria-expanded="false">
+                        <span class="pub-authors">Yuheng Wang, Zhuohan Bao, <img src="me_at_dorm.jpg" width="16" height="16" alt=""><b>Runde Yang</b>, Qiran Zhang, Fengyuan Ran, Ruijie Shi, Qi He, Haijie Gu, Lei Xiao, Shijia E<sup>*</sup>, Chen Qian<sup>*</sup></span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
+                    </button>
+                    <div class="pub-actions"><a class="pub-btn" href="https://arxiv.org/abs/2612.07127" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><a class="pub-btn" href="https://github.com/Yanghuabei-design/LAMP-Tencent" aria-label="Code"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg><span>Code</span></a><button class="pub-btn" type="button" data-citation="LAMP_2026"><svg class="icon" aria-hidden="true"><use href="#icon-cite"/></svg><span>Cite</span></button></div>
+                    <p class="pub-summary" data-key="summary_LAMP_2026">LAMP predicts how each proposed image edit will affect text legibility, product appearance and brand consistency. It rolls back edits that damage details the user wants to keep.</p>
+                </div>
+            </article>
+            <article class="pub-item" data-topics="multi reasoning">
+                <button type="button" class="pub-figure figure" aria-haspopup="dialog" aria-label="Zoom · Collaborative Learning and Reasoning over Model Slices">
+                    <img data-deferred-src="images/publications/slices.webp" alt="Collaborative Learning and Reasoning over Model Slices" loading="lazy" decoding="async" fetchpriority="low">
+                    <noscript><img src="images/publications/slices.webp" alt="Collaborative Learning and Reasoning over Model Slices" loading="lazy" decoding="async"></noscript>
+                    <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
+                </button>
+                <div class="pub-info" lang="en">
+                    <h3><span class="pub-title-text">Collaborative Learning and Reasoning over Model Slices</span> <span class="pub-venue preprint" title="arXiv preprint arXiv:2610.12927">Preprint</span></h3>
+                    <button class="author-toggle" type="button" aria-expanded="false">
+                        <span class="pub-authors"><b>Yuheng Wang</b><sup>†</sup>, <img src="me_at_dorm.jpg" width="16" height="16" alt=""><b>Runde Yang</b><sup>†</sup>, Zhuohan Bao, Qiran Zhang, Huatao Li, Yiyang Zheng, Lin Wu, Jingru Fan, Shu Yao, Yihan Li, Zhi Li, Chen Qian<sup>*</sup></span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
+                    </button>
+                    <div class="pub-actions"><a class="pub-btn" href="https://arxiv.org/abs/2610.12927" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><button class="pub-btn" type="button" data-citation="ModelSlices_2026"><svg class="icon" aria-hidden="true"><use href="#icon-cite"/></svg><span>Cite</span></button></div>
+                    <p class="pub-summary" data-key="summary_ModelSlices_2026">We train smaller models to check one another’s reasoning while keeping the total parameter count close to that of a single large model.</p>
+                </div>
+            </article>
+            <article class="pub-item" data-topics="multi">
+                <button type="button" class="pub-figure figure" aria-haspopup="dialog" aria-label="Zoom · Generative Teaching via Code (TeachMaster)">
+                    <img data-deferred-src="images/publications/teachmaster.webp" alt="Generative Teaching via Code (TeachMaster)" loading="lazy" decoding="async" fetchpriority="low">
+                    <noscript><img src="images/publications/teachmaster.webp" alt="Generative Teaching via Code (TeachMaster)" loading="lazy" decoding="async"></noscript>
+                    <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
+                </button>
+                <div class="pub-info" lang="en">
+                    <h3><span class="pub-title-text">Generative Teaching via Code (TeachMaster)</span> <span class="pub-venue">ACL 2026 Industry Track</span></h3>
+                    <button class="author-toggle" type="button" aria-expanded="false">
+                        <span class="pub-authors">Yuheng Wang, <img src="me_at_dorm.jpg" width="16" height="16" alt=""><b>Runde Yang</b>, Lin Wu, Jie Zhang, Jingru Fan, Ruoyu Fu, Tianle Zhou, Huatao Li, Siheng Chen, Weinan E, Chen Qian<sup>*</sup></span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
+                    </button>
+                    <div class="pub-actions"><a class="pub-btn" href="https://arxiv.org/abs/2601.04204v1" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><button class="pub-btn" type="button" data-citation="Generative_2025"><svg class="icon" aria-hidden="true"><use href="#icon-cite"/></svg><span>Cite</span></button></div>
+                    <p class="pub-summary" data-key="summary_Generative_2025">TeachMaster uses code to turn teaching goals into videos. Agents plan the lesson, generate visuals and review the result.</p>
+                </div>
+            </article>
+            <article class="pub-item" data-topics="reasoning benchmark">
+                <button type="button" class="pub-figure figure" aria-haspopup="dialog" aria-label="Zoom · PRISM: A Benchmark for Programmatic Spatial-Temporal Reasoning">
+                    <img data-deferred-src="images/publications/prism.webp" alt="PRISM: A Benchmark for Programmatic Spatial-Temporal Reasoning" loading="lazy" decoding="async" fetchpriority="low">
+                    <noscript><img src="images/publications/prism.webp" alt="PRISM: A Benchmark for Programmatic Spatial-Temporal Reasoning" loading="lazy" decoding="async"></noscript>
+                    <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
+                </button>
+                <div class="pub-info" lang="en">
+                    <h3><span class="pub-title-text">PRISM: A Benchmark for Programmatic Spatial-Temporal Reasoning</span> <span class="pub-venue">NeurIPS 2026</span></h3>
+                    <button class="author-toggle" type="button" aria-expanded="false">
+                        <span class="pub-authors">Qiran Zhang<sup>†</sup>, Yuheng Wang<sup>†</sup>, <img src="me_at_dorm.jpg" width="16" height="16" alt=""><b>Runde Yang</b>, Lin Wu, Jingru Fan, Shu Yao, Jie Zhang, Tianle Zhou, Huatao Li, Ruijie Shi, Yihan Li, Chen Qian<sup>*</sup></span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
+                    </button>
+                    <div class="pub-actions"><a class="pub-btn" href="https://arxiv.org/abs/2605.19382" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><a class="pub-btn" href="https://github.com/positionprivacy/PRISM" aria-label="Code"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg><span>Code</span></a><button class="pub-btn" type="button" data-citation="PRISM_2026"><svg class="icon" aria-hidden="true"><use href="#icon-cite"/></svg><span>Cite</span></button></div>
+                    <p class="pub-summary" data-key="summary_PRISM_2026">PRISM tests whether generated code puts objects in the right place at the right time, using 10,372 bilingual instruction–code pairs across 437 subjects.</p>
+                </div>
+            </article>
+            <article class="pub-item" data-topics="multi">
+                <button type="button" class="pub-figure figure" aria-haspopup="dialog" aria-label="Zoom · AgentXRay: White-Boxing Agentic Systems via Workflow Reconstruction">
+                    <img data-deferred-src="images/publications/agentxray.webp" alt="AgentXRay: White-Boxing Agentic Systems via Workflow Reconstruction" loading="lazy" decoding="async" fetchpriority="low">
+                    <noscript><img src="images/publications/agentxray.webp" alt="AgentXRay: White-Boxing Agentic Systems via Workflow Reconstruction" loading="lazy" decoding="async"></noscript>
+                    <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
+                </button>
+                <div class="pub-info" lang="en">
+                    <h3><span class="pub-title-text">AgentXRay: White-Boxing Agentic Systems via Workflow Reconstruction</span> <span class="pub-venue">ICML 2026</span></h3>
+                    <button class="author-toggle" type="button" aria-expanded="false">
+                        <span class="pub-authors">Ruijie Shi, Houbin Zhang, Yuecheng Han, Yuheng Wang, Jingru Fan, <img src="me_at_dorm.jpg" width="16" height="16" alt=""><b>Runde Yang</b>, Yufan Dang, Huatao Li, Dewen Liu, Yuan Cheng, Chen Qian<sup>*</sup></span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
+                    </button>
+                    <div class="pub-actions"><a class="pub-btn" href="https://arxiv.org/abs/2602.05353" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><button class="pub-btn" type="button" data-citation="AgentXRay_2026"><svg class="icon" aria-hidden="true"><use href="#icon-cite"/></svg><span>Cite</span></button></div>
+                    <p class="pub-summary" data-key="summary_AgentXRay_2026">AgentXRay uses Monte Carlo tree search to reconstruct an editable agent workflow from a system’s inputs and outputs alone.</p>
+                </div>
+            </article>
+            <article class="pub-item" data-topics="mobile benchmark">
+                <button type="button" class="pub-figure figure" aria-haspopup="dialog" aria-label="Zoom · DevicesWorld: Benchmarking Cross-Device Agents in Heterogeneous Environments">
+                    <img data-deferred-src="images/publications/devicesworld.webp" alt="DevicesWorld: Benchmarking Cross-Device Agents in Heterogeneous Environments" loading="lazy" decoding="async" fetchpriority="low">
+                    <noscript><img src="images/publications/devicesworld.webp" alt="DevicesWorld: Benchmarking Cross-Device Agents in Heterogeneous Environments" loading="lazy" decoding="async"></noscript>
+                    <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
+                </button>
+                <div class="pub-info" lang="en">
+                    <h3><span class="pub-title-text">DevicesWorld: Benchmarking Cross-Device Agents in Heterogeneous Environments</span> <span class="pub-venue preprint" title="arXiv preprint arXiv:2607.13465">Preprint</span></h3>
+                    <button class="author-toggle" type="button" aria-expanded="false">
+                        <span class="pub-authors">Huatao Li, Xinwei Geng<sup>*</sup>, Yuheng Wang, Yutong Li, <img src="me_at_dorm.jpg" width="16" height="16" alt=""><b>Runde Yang</b>, Hantao Chen, Shu Yao, Jingru Fan, Xuhui Ren, Yuanyuan Zhao, Fei Huang, Chen Qian<sup>*</sup></span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
+                    </button>
+                    <div class="pub-actions"><a class="pub-btn" href="https://arxiv.org/abs/2607.13465" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><a class="pub-btn" href="https://github.com/AgenticOrgLab/DevicesWorld" aria-label="Code"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg><span>Code</span></a><button class="pub-btn" type="button" data-citation="DevicesWorld_2026"><svg class="icon" aria-hidden="true"><use href="#icon-cite"/></svg><span>Cite</span></button></div>
+                    <p class="pub-summary" data-key="summary_DevicesWorld_2026">DevicesWorld tests agents on 6,140 tasks spanning phones, desktops and IoT devices. The best of five systems completed just 12.5% of them.</p>
+                </div>
+            </article>
+            <article class="pub-item" data-topics="multi mobile">
+                <button type="button" class="pub-figure figure" aria-haspopup="dialog" aria-label="Zoom · AppCopilot: Toward General, Accurate, Long-Horizon, and Efficient Mobile Agent">
+                    <img data-deferred-src="images/publications/appcopilot.webp" alt="AppCopilot: Toward General, Accurate, Long-Horizon, and Efficient Mobile Agent" loading="lazy" decoding="async" fetchpriority="low">
+                    <noscript><img src="images/publications/appcopilot.webp" alt="AppCopilot: Toward General, Accurate, Long-Horizon, and Efficient Mobile Agent" loading="lazy" decoding="async"></noscript>
+                    <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
+                </button>
+                <div class="pub-info" lang="en">
+                    <h3><span class="pub-title-text">AppCopilot: Toward General, Accurate, Long-Horizon, and Efficient Mobile Agent</span> <span class="pub-venue">Technical Report</span></h3>
+                    <button class="author-toggle" type="button" aria-expanded="false">
+                        <span class="pub-authors">Jingru Fan<sup>†</sup>, Yufan Dang<sup>†</sup>, Jingyao Wu, Huatao Li, <img src="me_at_dorm.jpg" width="16" height="16" alt=""><b>Runde Yang</b>, Xiyuan Yang, Yuheng Wang, Chen Qian<sup>*</sup></span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
+                    </button>
+                    <div class="pub-actions"><a class="pub-btn" href="https://arxiv.org/abs/2509.02444" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><a class="pub-btn" href="https://github.com/OpenBMB/AppCopilot" aria-label="Code"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg><span>Code</span></a><button class="pub-btn" type="button" data-citation="AppCopilot_2025"><svg class="icon" aria-hidden="true"><use href="#icon-cite"/></svg><span>Cite</span></button></div>
+                    <p class="pub-summary" data-key="summary_AppCopilot_2025">Technical report for AppCopilot, which won the National Grand Prize and ranked first in its track at the Challenge Cup. The assistant learns from past interactions to complete tasks across apps and devices.</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section id="experience">
+        <h2 class="section-title" data-key="title_experience">Experience</h2>
+        <ol class="experience-list">
+            <li class="experience-item">
+                <img class="experience-logo" src="images/aail.svg" alt="" width="56" height="56" loading="lazy">
+                <div class="experience-details">
+                    <div class="experience-header">
+                        <h3><a href="https://www.aail.cn/" data-site-preview target="_blank" rel="noopener noreferrer">Agentic AI Lab (AAIL) <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a></h3>
+                        <span class="experience-date"><time datetime="2025-06">2025.06</time> – <span data-key="experience_present">Present</span></span>
+                    </div>
+                    <p class="experience-role"><strong data-key="experience_role">Research Intern</strong> · <span data-key="experience_org">School of Artificial Intelligence, Shanghai Jiao Tong University</span></p>
+                </div>
+            </li>
+        </ol>
     </section>
 
     <!-- ===== Projects ===== -->
-    <section id="projects" class="fade-in">
-        <div class="section-title" data-key="title_projects">Projects</div>
+    <section id="projects">
+        <h2 class="section-title" id="projects-heading" data-key="title_projects">Projects</h2>
         <div class="project-grid">
-            <div class="project-card">
-                <div class="project-img-wrap">
-                    <img data-deferred-src="images/AppCopilot.png" alt="AppCopilot" width="2104" height="1772" loading="lazy" decoding="async" fetchpriority="low">
-                    <noscript><img src="images/AppCopilot.png" alt="AppCopilot" width="2104" height="1772" loading="lazy" decoding="async"></noscript>
-                </div>
+            <article class="project-card" id="appcopilot">
+                <button type="button" class="project-img-wrap figure" aria-haspopup="dialog" aria-label="Zoom · AppCopilot">
+                    <img data-deferred-src="images/AppCopilot.png" alt="AppCopilot" loading="lazy" decoding="async" fetchpriority="low">
+                    <noscript><img src="images/AppCopilot.png" alt="AppCopilot" loading="lazy" decoding="async"></noscript>
+                    <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
+                </button>
                 <div class="project-body">
-                    <div class="project-name en-only">AppCopilot</div>
-                    <div class="project-desc" data-key="proj_appcopilot">A multimodal multi-agent on-device assistant exploring tool-use, planning, and robust UI grounding.</div>
-                    <div class="project-links">
-                        <a class="project-link" href="https://arxiv.org/abs/2509.02444"><i class="far fa-file-alt" aria-hidden="true"></i> Paper</a>
-                        <a class="project-link" href="https://github.com/OpenBMB/AppCopilot"><i class="fab fa-github" aria-hidden="true"></i> Code</a>
-                    </div>
+                    <h3 class="project-name"><a href="https://github.com/OpenBMB/AppCopilot">AppCopilot</a></h3>
+                    <p class="project-desc" data-key="proj_appcopilot">A multimodal assistant that plans actions, locates controls and uses tools across apps. First in its track at the Challenge Cup.</p>
                 </div>
-            </div>
-            <div class="project-card">
-                <div class="project-img-wrap">
-                    <img data-deferred-src="images/TeachMaster.png" alt="TeachMaster" width="4778" height="3922" loading="lazy" decoding="async" fetchpriority="low">
-                    <noscript><img src="images/TeachMaster.png" alt="TeachMaster" width="4778" height="3922" loading="lazy" decoding="async"></noscript>
-                </div>
+                <div class="project-links"><a class="project-link" href="https://arxiv.org/abs/2509.02444" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><a class="project-link" href="https://github.com/OpenBMB/AppCopilot" aria-label="Code"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg><span>Code</span></a></div>
+            </article>
+            <article class="project-card" id="teachmaster">
+                <button type="button" class="project-img-wrap figure" aria-haspopup="dialog" aria-label="Zoom · TeachMaster">
+                    <img data-deferred-src="images/TeachMaster.png" alt="TeachMaster" loading="lazy" decoding="async" fetchpriority="low">
+                    <noscript><img src="images/TeachMaster.png" alt="TeachMaster" loading="lazy" decoding="async"></noscript>
+                    <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
+                </button>
                 <div class="project-body">
-                    <div class="project-name en-only">TeachMaster</div>
-                    <div class="project-desc" data-key="proj_teachmaster">A multi-agent framework using code as intermediate representation to generate pedagogically structured educational videos.</div>
-                    <div class="project-links">
-                        <a class="project-link" href="https://arxiv.org/abs/2601.04204v1"><i class="far fa-file-alt" aria-hidden="true"></i> Paper</a>
-                        <button class="project-link" type="button" disabled aria-disabled="true"><i class="fab fa-github" aria-hidden="true"></i> Code</button>
-                    </div>
+                    <h3 class="project-name"><a href="https://www.teachmaster.cn/">TeachMaster</a></h3>
+                    <p class="project-desc" data-key="proj_teachmaster">A multi-agent video production system used by over 500 people in education to generate more than 20,000 hours of lessons.</p>
                 </div>
-            </div>
+                <div class="project-links"><a class="project-link" href="https://arxiv.org/abs/2601.04204v1" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><a class="project-link" href="https://www.teachmaster.cn/" aria-label="Website"><svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span>Website</span></a></div>
+            </article>
         </div>
     </section>
 
-    <!-- ===== Life Portal ===== -->
-    <section id="life-portal" class="fade-in">
-        <a class="life-card" id="lifePortalLink" href="life.html"
-           aria-labelledby="lifePortalTitle" aria-describedby="lifePortalDesc">
-            <figure class="life-plate">
-                <img data-deferred-src="images/meteor.jpg" alt="" width="1684" height="1122" loading="lazy" decoding="async" fetchpriority="low">
-                <noscript><img src="images/meteor.jpg" alt="" width="1684" height="1122" loading="lazy" decoding="async"></noscript>
-                <span class="life-plate-dial" aria-hidden="true"></span>
-                <figcaption class="life-plate-caption">
-                    <span class="life-plate-id">M42</span>
-                    <span data-key="cap_meteor">Orion Nebula, 2025</span>
-                </figcaption>
-            </figure>
-            <div class="life-card-content">
-                <h2 class="life-card-title" id="lifePortalTitle" data-key="life_card_title">Beyond Research</h2>
-                <p class="life-card-desc" id="lifePortalDesc" data-key="life_card_desc">Footprints map, bookshelf, thoughts, and more.</p>
-                <span class="life-card-cta" aria-hidden="true">
-                    <span data-key="life_card_cta">Enter the night sky</span>
-                    <span class="life-card-cta-line"></span>
-                    <span class="life-card-cta-arrow">→</span>
-                </span>
+    <section id="inventions">
+        <h2 class="section-title" data-key="title_research">Research &amp; Inventions</h2>
+        <dl class="research-list">
+            <div>
+                <dt><svg class="icon" aria-hidden="true"><use href="#icon-research"/></svg><span data-key="grant">Research project</span></dt>
+                <dd data-key="grant_desc">A municipal research project on measuring collective intelligence in multi-agent systems and guiding agents when they fail to converge (Dec 2025).</dd>
             </div>
-        </a>
+            <div>
+                <dt><svg class="icon" aria-hidden="true"><use href="#icon-patent"/></svg><span data-key="patent">Granted patent</span></dt>
+                <dd data-key="patent_desc">A method for building an on-device assistant with multiple multimodal agents.</dd>
+            </div>
+            <div>
+                <dt><svg class="icon" aria-hidden="true"><use href="#icon-code"/></svg><span data-key="software">Software copyrights</span></dt>
+                <dd data-key="software_desc">A cross-app mobile assistant (Oct 2025) and a platform for generating educational videos (Feb 2026).</dd>
+            </div>
+        </dl>
+    </section>
+
+    <section id="honors">
+        <h2 class="section-title" data-key="title_awards">Awards &amp; Honors</h2>
+        <ul class="awards-list">
+            <li><time datetime="2025-11">2025/11</time><span aria-hidden="true">🥇</span><span data-key="challenge"><strong>National Grand Prize</strong>, Challenge Cup · First in track, project lead for AppCopilot</span></li>
+            <li><time datetime="2025-06">2025/06</time><span aria-hidden="true">🥉</span><span data-key="english_award"><strong>National Third Prize</strong>, National English Competition for College Students</span></li>
+        </ul>
     </section>
 
     <!-- ===== Visitor Map ===== -->
     <div class="visitor-section">
         <div class="clustrmaps-wrap"></div>
     </div>
-</div>
+</main>
 
-<!-- ===== Footer ===== -->
+<section class="mountain-footer life-card" id="life-portal" aria-labelledby="lifePortalTitle">
+    <div class="mountain-stage">
+        <picture>
+            <img class="mountain-img" data-deferred-src="images/千島湖.jpg" alt="" width="4096" height="3072" loading="lazy" decoding="async" fetchpriority="low">
+            <noscript><img class="mountain-img" src="images/千島湖.jpg" alt="" loading="lazy"></noscript>
+        </picture>
+        <div class="mountain-content">
+            <h2 id="lifePortalTitle" data-key="life_card_heading">Keep Exploring</h2>
+            <p class="mountain-sub" data-key="life_card_desc">Places I’ve been, books I’ve read, and nights under the stars.</p>
+            <div class="mountain-actions">
+                <a class="mountain-cta" id="footerContact">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-mail"/></svg>
+                    <span data-key="life_card_contact">Get in Touch</span>
+                </a>
+                <a class="mountain-cta" id="lifePortalLink" href="life.html">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-camera"/></svg>
+                    <span data-key="life_card_title">Beyond Research</span>
+                </a>
+            </div>
+        </div>
+    </div>
 <footer class="footer">
-    &copy; 2025–2026 <span data-site-name><span data-site-name-text>Runde Yang</span></span>. Built with care.
+    <span>&copy; 2025–2026 <span data-site-name-text>Runde Yang</span>. Built with care.</span>
+    <span>UI inspired by <a href="https://w-r-s.github.io/" target="_blank" rel="noopener noreferrer">Rongsheng Wang</a> · <a href="https://github.com/w-r-s/w-r-s.github.io" target="_blank" rel="noopener noreferrer">Template ↗</a></span>
 </footer>
+</section>
+
+<a id="backToTop" class="to-top round" hidden href="#about" aria-label="Back to top"><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></a>
+<dialog id="preview" aria-labelledby="previewTitle">
+    <form method="dialog"><h2 id="previewTitle"></h2><button type="submit" aria-label="Close" autofocus>×</button></form>
+    <img alt="">
+</dialog>
 
 <dialog class="news-journal" id="newsJournal" aria-labelledby="newsJournalTitle">
     <div class="journal-toolbar">
@@ -1212,22 +600,6 @@ const i18n = {
         "title_projects": "Projects",
         "title_gallery": "Gallery",
         "weather_loc": "Shanghai",
-        "hero_name": "Runde Yang",
-        "hero_title": "Undergraduate<span class=\"hero-title-separator\">·</span><a href=\"https://ai.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">School of AI</a>, <a href=\"https://en.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">Shanghai Jiao Tong University</a>",
-        "hero_bio": "Class of 2028. Currently focusing on Multi-Agent Systems. Always learning, always curious.",
-        "hero_location": "Shanghai, China",
-        "life_card_title": "Beyond Research",
-        "life_card_desc": "Footprints map, bookshelf, thoughts, and more.",
-        "news_1": "25-26 Spring Finals finished.",
-        "proj_appcopilot": "A multimodal multi-agent on-device assistant exploring tool-use, planning, and robust UI grounding.",
-        "proj_teachmaster": "A multi-agent framework using code as intermediate representation to generate pedagogically structured educational videos.",
-        "cap_meteor": "Orion Nebula, 2025",
-        "cap_nari": "Stargazing camp",
-        "cap_qiandaohu": "Qiandao Lake sunset",
-        "cap_road": "On the road to Qiandao Lake",
-        "cap_campus": "SJTU Campus in spring",
-        "cap_zijinshan": "Zijin Mountain, Nanjing",
-        "cap_cake": "Baking club strawberry cake",
         "news_read": "Open journal",
         "journal_close": "Close journal",
         "journal_kicker": "A page from my journal",
@@ -1237,10 +609,39 @@ const i18n = {
         "journal_caption": "Photo placeholder · a memory goes here",
         "journal_image_alt": "Hand-drawn illustration standing in for a future journal photo",
         "journal_footer": "Little moments, kept on paper.",
+        "all": "All",
+        "multi": "Multi-Agent Systems",
+        "reasoning": "Reasoning",
+        "benchmark": "Benchmarks",
+        "mobile": "Mobile Agents",
+        "equal": "Equal contribution",
+        "title_research": "Research & Inventions",
+        "title_awards": "Awards & Honors",
+        "grant": "Research project",
+        "grant_desc": "A municipal research project on measuring collective intelligence in multi-agent systems and guiding agents when they fail to converge (Dec 2025).",
+        "patent": "Granted patent",
+        "patent_desc": "A method for building an on-device assistant with multiple multimodal agents.",
+        "software": "Software copyrights",
+        "software_desc": "A cross-app mobile assistant (Oct 2025) and a platform for generating educational videos (Feb 2026).",
+        "challenge": "<strong>National Grand Prize</strong>, Challenge Cup · First in track, project lead for AppCopilot",
+        "english_award": "<strong>National Third Prize</strong>, National English Competition for College Students",
+        "hero_more": "I led the <a href=\"#appcopilot\">AppCopilot</a> team in the Challenge Cup and worked on <a href=\"#teachmaster\">TeachMaster</a>, which turns lesson plans into videos. Outside the lab, I like to <a href=\"#life-portal\">photograph the night sky</a>.",
+        "nav_experience": "Experience",
+        "title_experience": "Experience",
+        "experience_role": "Research Intern",
+        "experience_org": "School of Artificial Intelligence, Shanghai Jiao Tong University",
+        "experience_present": "Present",
+        "corresponding": "Corresponding author",
+        "life_card_heading": "Keep Exploring",
+        "life_card_contact": "Get in Touch",
+        "hero_name": "Runde Yang",
+        "other_name": "楊潤德",
+        "hero_title": "I’m in the undergraduate honors program at the <a href=\"https://ai.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">School of Artificial Intelligence</a>, <a href=\"https://en.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">Shanghai Jiao Tong University</a> (Class of 2028).",
+        "hero_bio": "I study <strong>multi-agent systems</strong> and <strong>spatiotemporal reasoning</strong>. I’m interested in how language models can check each other’s reasoning and how agents coordinate across devices.",
+        "hero_location": "Shanghai, China",
+        "life_card_title": "Beyond Research",
+        "life_card_desc": "Places I’ve been, books I’ve read, and nights under the stars.",
         "news_halloween_2026": "Halloween party! 👻",
-        "news_1_journal_body": "Saving a page for this day.\nPhotos, little stories, and scribbles will find their way here.\n\nThis is a journal preview; the real memories are still to come.",
-        "news_1_journal_caption": "Photo placeholder · a memory goes here",
-        "news_1_journal_image_alt": "Hand-drawn illustration standing in for a future journal photo",
         "news_halloween_2026_journal_photo_0_alt": "A group selfie at the Halloween party, with a witch hat and Halloween headbands",
         "news_halloween_2026_journal_photo_1_alt": "A friend wearing a skull headband and posing with two peace signs",
         "news_halloween_2026_journal_photo_2_alt": "Friends at the party, with an orange witch hat",
@@ -1248,7 +649,27 @@ const i18n = {
         "news_halloween_2026_journal_photo_4_alt": "Everyone raising their drinks together above the party table",
         "news_halloween_2026_journal_photo_5_alt": "A little jack-o&#x27;-lantern decoration on a bottle on the table",
         "news_halloween_2026_journal_photo_6_alt": "Pumpkin decorations tucked into the plants by the window",
-        "news_halloween_2026_journal_photo_7_alt": "A friend in a witch hat beside the projected party video"
+        "news_halloween_2026_journal_photo_7_alt": "A friend in a witch hat beside the projected party video",
+        "news_1": "25-26 Spring Finals finished.",
+        "news_1_journal_body": "Saving a page for this day.\nPhotos, little stories, and scribbles will find their way here.\n\nThis is a journal preview; the real memories are still to come.",
+        "news_1_journal_caption": "Photo placeholder · a memory goes here",
+        "news_1_journal_image_alt": "Hand-drawn illustration standing in for a future journal photo",
+        "summary_LAMP_2026": "LAMP predicts how each proposed image edit will affect text legibility, product appearance and brand consistency. It rolls back edits that damage details the user wants to keep.",
+        "summary_ModelSlices_2026": "We train smaller models to check one another’s reasoning while keeping the total parameter count close to that of a single large model.",
+        "summary_Generative_2025": "TeachMaster uses code to turn teaching goals into videos. Agents plan the lesson, generate visuals and review the result.",
+        "summary_PRISM_2026": "PRISM tests whether generated code puts objects in the right place at the right time, using 10,372 bilingual instruction–code pairs across 437 subjects.",
+        "summary_AgentXRay_2026": "AgentXRay uses Monte Carlo tree search to reconstruct an editable agent workflow from a system’s inputs and outputs alone.",
+        "summary_DevicesWorld_2026": "DevicesWorld tests agents on 6,140 tasks spanning phones, desktops and IoT devices. The best of five systems completed just 12.5% of them.",
+        "summary_AppCopilot_2025": "Technical report for AppCopilot, which won the National Grand Prize and ranked first in its track at the Challenge Cup. The assistant learns from past interactions to complete tasks across apps and devices.",
+        "proj_appcopilot": "A multimodal assistant that plans actions, locates controls and uses tools across apps. First in its track at the Challenge Cup.",
+        "proj_teachmaster": "A multi-agent video production system used by over 500 people in education to generate more than 20,000 hours of lessons.",
+        "cap_meteor": "Orion Nebula, 2025",
+        "cap_nari": "Stargazing camp",
+        "cap_qiandaohu": "Qiandao Lake sunset",
+        "cap_road": "On the road to Qiandao Lake",
+        "cap_campus": "SJTU Campus in spring",
+        "cap_zijinshan": "Zijin Mountain, Nanjing",
+        "cap_cake": "Baking club strawberry cake"
     },
     "zh-CN": {
         "nav_about": "关于",
@@ -1262,22 +683,6 @@ const i18n = {
         "title_projects": "项目经历",
         "title_gallery": "光影",
         "weather_loc": "上海",
-        "hero_name": "杨润德",
-        "hero_title": "<a href=\"https://www.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">上海交通大学</a><span class=\"hero-title-separator\">·</span><a href=\"https://ai.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">人工智能学院</a> <span class=\"hero-role\">本科生</span>",
-        "hero_bio": "24 级本科生，目前从事多智能体系统相关工作。持续学习中。",
-        "hero_location": "中国 上海",
-        "life_card_title": "科研之外",
-        "life_card_desc": "足迹地图、书影、随笔，以及更多。",
-        "news_1": "期末考试考完啦！",
-        "proj_appcopilot": "一个多模态多智能体设备端助手，探索工具使用、规划和鲁棒的 UI 定位。",
-        "proj_teachmaster": "一个多智能体框架，使用代码作为中间语义表示，自动生成结构化的教育视频。",
-        "cap_meteor": "猎户座大星云，2025",
-        "cap_nari": "观星营地",
-        "cap_qiandaohu": "千岛湖日落",
-        "cap_road": "千岛湖路上",
-        "cap_campus": "美哉吾校",
-        "cap_zijinshan": "紫金山，南京",
-        "cap_cake": "烘焙社草莓蛋糕",
         "news_read": "翻开手账",
         "journal_close": "合上手账",
         "journal_kicker": "日常手账 · 记下一点小事",
@@ -1287,10 +692,39 @@ const i18n = {
         "journal_caption": "照片占位 · 以后把回忆贴在这里",
         "journal_image_alt": "用于手账照片占位的手绘插画",
         "journal_footer": "把小小的日常，收进纸页里。",
+        "all": "全部",
+        "multi": "多智能体",
+        "reasoning": "推理",
+        "benchmark": "评测基准",
+        "mobile": "移动智能体",
+        "equal": "共同第一作者",
+        "title_research": "科研与发明",
+        "title_awards": "荣誉奖项",
+        "grant": "科研项目",
+        "grant_desc": "市级重大科研项目「多智能体群体智能涌现强度刻画与非收敛引导技术研究」。",
+        "patent": "授权发明专利",
+        "patent_desc": "一种基于多模态多智能体驱动的端侧助理构建方法。",
+        "software": "软件著作权",
+        "software_desc": "多模态多智能体驱动的通用型跨应用端侧助理软件（2025 年 10 月）、自动化教育课程视频一站式生成平台（2026 年 2 月）。",
+        "challenge": "“挑战杯”全国大学生课外学术科技作品竞赛“揭榜挂帅”擂台赛<strong>国家级特等奖</strong>（赛道第一名，项目负责人）",
+        "english_award": "全国大学生英语竞赛<strong>国家级三等奖</strong>",
+        "hero_more": "我带领 <a href=\"#appcopilot\">AppCopilot</a> 团队参加了挑战杯，也参与了教学视频生成系统 <a href=\"#teachmaster\">TeachMaster</a> 的研发。科研之外，我喜欢<a href=\"#life-portal\">拍星空</a>。",
+        "nav_experience": "经历",
+        "title_experience": "科研经历",
+        "experience_role": "研究实习生",
+        "experience_org": "上海交通大学人工智能学院",
+        "experience_present": "至今",
+        "corresponding": "通讯作者",
+        "life_card_heading": "继续探索",
+        "life_card_contact": "联系我",
+        "hero_name": "杨润德",
+        "other_name": "Runde Yang",
+        "hero_title": "我是<a href=\"https://www.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">上海交通大学</a><a href=\"https://ai.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">人工智能学院</a>人工智能专业（拔尖英才试点班）2024 级本科生。",
+        "hero_bio": "我的研究方向是<strong>多智能体系统</strong>与<strong>时空推理</strong>。我想知道，大语言模型如何相互检查推理过程？智能体又如何跨设备协作？",
+        "hero_location": "中国 上海",
+        "life_card_title": "科研之外",
+        "life_card_desc": "走过的地方，读过的书，还有星空下的夜晚。",
         "news_halloween_2026": "万圣节party！👻",
-        "news_1_journal_body": "先给这一天留一页。\n照片、当天的小事和随手画下的涂鸦，之后慢慢贴进来。\n\n这里是手账样式的占位演示，正式记录稍后补上。",
-        "news_1_journal_caption": "照片占位 · 以后把回忆贴在这里",
-        "news_1_journal_image_alt": "用于手账照片占位的手绘插画",
         "news_halloween_2026_journal_photo_0_alt": "万圣节派对上的集体自拍，大家戴着巫师帽和万圣节发箍",
         "news_halloween_2026_journal_photo_1_alt": "戴着骷髅发箍的朋友对镜头比耶",
         "news_halloween_2026_journal_photo_2_alt": "派对上的朋友与橙色巫师帽",
@@ -1298,7 +732,27 @@ const i18n = {
         "news_halloween_2026_journal_photo_4_alt": "大家围着餐桌一起举杯",
         "news_halloween_2026_journal_photo_5_alt": "餐桌上瓶子顶端的小南瓜装饰",
         "news_halloween_2026_journal_photo_6_alt": "窗边绿植里的南瓜装饰",
-        "news_halloween_2026_journal_photo_7_alt": "戴着巫师帽的朋友与派对上的投影画面"
+        "news_halloween_2026_journal_photo_7_alt": "戴着巫师帽的朋友与派对上的投影画面",
+        "news_1": "期末考试考完啦！",
+        "news_1_journal_body": "先给这一天留一页。\n照片、当天的小事和随手画下的涂鸦，之后慢慢贴进来。\n\n这里是手账样式的占位演示，正式记录稍后补上。",
+        "news_1_journal_caption": "照片占位 · 以后把回忆贴在这里",
+        "news_1_journal_image_alt": "用于手账照片占位的手绘插画",
+        "summary_LAMP_2026": "把广告里的文字放大，会不会遮住商品？LAMP 先预测每种修改对文字、商品外观和品牌标识的影响，编辑后再检查，必要时回退。",
+        "summary_ModelSlices_2026": "我们让多个小模型相互检查推理步骤，在接近单个大模型的参数预算下协作解题。",
+        "summary_Generative_2025": "TeachMaster 以代码为中介，让多个智能体依次规划课程、生成演示画面、检查教学视频质量。",
+        "summary_PRISM_2026": "代码能运行，画面中物体的位置和运动就一定正确吗？PRISM 用 437 个学科类别的 10,372 组中英文指令与代码对来检验这一点。",
+        "summary_AgentXRay_2026": "AgentXRay 仅凭系统的输入与输出，通过蒙特卡洛树搜索重构出可查看、可编辑的智能体工作流。",
+        "summary_DevicesWorld_2026": "DevicesWorld 包含 6,140 个涉及手机、桌面与物联网设备的跨设备任务。五个参评系统中，表现最好的也只完成了 12.5%。",
+        "summary_AppCopilot_2025": "“挑战杯”国家级特等奖（赛道第一名）项目技术报告。AppCopilot 利用以往的交互经验，规划并执行跨应用、跨设备的多步任务。",
+        "proj_appcopilot": "多模态端侧助理，能跨应用规划任务、定位界面控件和调用工具。获挑战杯赛道第一名。",
+        "proj_teachmaster": "多智能体教学视频生成平台，已服务 500 多位教育行业用户，累计生成超过 2 万小时的视频。",
+        "cap_meteor": "猎户座大星云，2025",
+        "cap_nari": "观星营地",
+        "cap_qiandaohu": "千岛湖日落",
+        "cap_road": "千岛湖路上",
+        "cap_campus": "美哉吾校",
+        "cap_zijinshan": "紫金山，南京",
+        "cap_cake": "烘焙社草莓蛋糕"
     },
     "zh-TW": {
         "nav_about": "關於",
@@ -1312,22 +766,6 @@ const i18n = {
         "title_projects": "項目經歷",
         "title_gallery": "光影",
         "weather_loc": "上海",
-        "hero_name": "楊潤德",
-        "hero_title": "<a href=\"https://www.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">上海交通大學</a><span class=\"hero-title-separator\">·</span><a href=\"https://ai.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">人工智能學院</a> <span class=\"hero-role\">本科生</span>",
-        "hero_bio": "24 級本科生，目前從事多智能體系統相關工作。持續學習中。",
-        "hero_location": "中國 上海",
-        "life_card_title": "科研之外",
-        "life_card_desc": "足跡地圖、書影、隨筆，以及更多。",
-        "news_1": "期末考試考完啦！",
-        "proj_appcopilot": "一個多模態多智能體設備端助手，探索工具使用、規劃和魯棒的 UI 定位。",
-        "proj_teachmaster": "一個多智能體框架，使用代碼作為中間語義表示，自動生成結構化的教育視頻。",
-        "cap_meteor": "獵戶座大星雲，2025",
-        "cap_nari": "觀星營地",
-        "cap_qiandaohu": "千島湖日落",
-        "cap_road": "千島湖路上",
-        "cap_campus": "美哉吾校",
-        "cap_zijinshan": "紫金山，南京",
-        "cap_cake": "烘焙社草莓蛋糕",
         "news_read": "翻開手帳",
         "journal_close": "合上手帳",
         "journal_kicker": "日常手帳 · 記下一點小事",
@@ -1337,10 +775,39 @@ const i18n = {
         "journal_caption": "照片佔位 · 以後把回憶貼在這裡",
         "journal_image_alt": "用於手帳照片佔位的手繪插畫",
         "journal_footer": "把小小的日常，收進紙頁裡。",
+        "all": "全部",
+        "multi": "多智能體",
+        "reasoning": "推理",
+        "benchmark": "評測基準",
+        "mobile": "行動智能體",
+        "equal": "共同第一作者",
+        "title_research": "科研與發明",
+        "title_awards": "榮譽獎項",
+        "grant": "科研項目",
+        "grant_desc": "市級重大科研計畫「多智能體群體智慧湧現強度刻畫與非收斂引導技術研究」。",
+        "patent": "授權發明專利",
+        "patent_desc": "一種基於多模態多智能體驅動的端側助理構建方法。",
+        "software": "軟體著作權",
+        "software_desc": "多模態多智能體驅動的通用型跨應用端側助理軟體（2025 年 10 月）、自動化教育課程影片一站式生成平台（2026 年 2 月）。",
+        "challenge": "「挑戰盃」全國大學生課外學術科技作品競賽「揭榜掛帥」擂臺賽<strong>國家級特等獎</strong>（賽道第一名，專案負責人）",
+        "english_award": "全國大學生英語競賽<strong>國家級三等獎</strong>",
+        "hero_more": "我帶領 <a href=\"#appcopilot\">AppCopilot</a> 團隊參加了挑戰盃，也參與了教學影片生成系統 <a href=\"#teachmaster\">TeachMaster</a> 的研發。科研之外，我喜歡<a href=\"#life-portal\">拍星空</a>。",
+        "nav_experience": "經歷",
+        "title_experience": "科研經歷",
+        "experience_role": "研究實習生",
+        "experience_org": "上海交通大學人工智能學院",
+        "experience_present": "至今",
+        "corresponding": "通訊作者",
+        "life_card_heading": "繼續探索",
+        "life_card_contact": "聯絡我",
+        "hero_name": "楊潤德",
+        "other_name": "Runde Yang",
+        "hero_title": "我是<a href=\"https://www.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">上海交通大學</a><a href=\"https://ai.sjtu.edu.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">人工智慧學院</a>人工智慧專業（拔尖英才試點班）2024 級本科生。",
+        "hero_bio": "我的研究方向是<strong>多智能體系統</strong>與<strong>時空推理</strong>。我想知道，大型語言模型如何相互檢查推理過程？智能體又如何跨裝置協作？",
+        "hero_location": "中國 上海",
+        "life_card_title": "科研之外",
+        "life_card_desc": "走過的地方，讀過的書，還有星空下的夜晚。",
         "news_halloween_2026": "萬聖節party！👻",
-        "news_1_journal_body": "先給這一天留一頁。\n照片、當天的小事和隨手畫下的塗鴉，之後慢慢貼進來。\n\n這裡是手帳樣式的佔位示範，正式記錄稍後補上。",
-        "news_1_journal_caption": "照片佔位 · 以後把回憶貼在這裡",
-        "news_1_journal_image_alt": "用於手帳照片佔位的手繪插畫",
         "news_halloween_2026_journal_photo_0_alt": "萬聖節派對上的集體自拍，大家戴著巫師帽和萬聖節髮箍",
         "news_halloween_2026_journal_photo_1_alt": "戴著骷髏髮箍的朋友對鏡頭比耶",
         "news_halloween_2026_journal_photo_2_alt": "派對上的朋友與橙色巫師帽",
@@ -1348,26 +815,45 @@ const i18n = {
         "news_halloween_2026_journal_photo_4_alt": "大家圍著餐桌一起舉杯",
         "news_halloween_2026_journal_photo_5_alt": "餐桌上瓶子頂端的小南瓜裝飾",
         "news_halloween_2026_journal_photo_6_alt": "窗邊綠植裡的南瓜裝飾",
-        "news_halloween_2026_journal_photo_7_alt": "戴著巫師帽的朋友與派對上的投影畫面"
+        "news_halloween_2026_journal_photo_7_alt": "戴著巫師帽的朋友與派對上的投影畫面",
+        "news_1": "期末考試考完啦！",
+        "news_1_journal_body": "先給這一天留一頁。\n照片、當天的小事和隨手畫下的塗鴉，之後慢慢貼進來。\n\n這裡是手帳樣式的佔位示範，正式記錄稍後補上。",
+        "news_1_journal_caption": "照片佔位 · 以後把回憶貼在這裡",
+        "news_1_journal_image_alt": "用於手帳照片佔位的手繪插畫",
+        "summary_LAMP_2026": "把廣告裡的文字放大，會不會遮住商品？LAMP 先預測每種修改對文字、商品外觀和品牌標誌的影響，編輯後再檢查，必要時還原。",
+        "summary_ModelSlices_2026": "我們讓多個小模型相互檢查推理過程，在接近單個大模型的參數預算下協作解題。",
+        "summary_Generative_2025": "TeachMaster 以程式碼為中介，讓多個智能體依次規劃課程、產生演示畫面、檢查教學影片品質。",
+        "summary_PRISM_2026": "程式碼能執行，畫面中物體的位置和運動就一定正確嗎？PRISM 用 437 個學科類別的 10,372 組中英文指令與程式碼配對來檢驗這一點。",
+        "summary_AgentXRay_2026": "AgentXRay 僅憑系統的輸入與輸出，透過蒙地卡羅樹搜尋重建出可查看、可編輯的智能體工作流程。",
+        "summary_DevicesWorld_2026": "DevicesWorld 包含 6,140 個涉及手機、桌面與物聯網裝置的跨裝置任務。五個參評系統中，表現最好的也只完成了 12.5%。",
+        "summary_AppCopilot_2025": "「挑戰盃」國家級特等獎（賽道第一名）專案技術報告。AppCopilot 利用以往的互動經驗，規劃並執行跨應用、跨裝置的多步任務。",
+        "proj_appcopilot": "多模態端側助理，能跨應用規劃任務、定位介面控制項和呼叫工具。獲挑戰盃賽道第一名。",
+        "proj_teachmaster": "多智能體教學影片生成平台，已服務 500 多位教育產業使用者，累計產生超過 2 萬小時的影片。",
+        "cap_meteor": "獵戶座大星雲，2025",
+        "cap_nari": "觀星營地",
+        "cap_qiandaohu": "千島湖日落",
+        "cap_road": "千島湖路上",
+        "cap_campus": "美哉吾校",
+        "cap_zijinshan": "紫金山，南京",
+        "cap_cake": "烘焙社草莓蛋糕"
     }
 };
 
-let currentLang = localStorage.getItem('preferredLang') || 'en';
+let currentLang = 'en';
+try { currentLang = localStorage.getItem('preferredLang') || 'en'; } catch {}
 
 function setLang(lang) {
+    if (!Object.hasOwn(i18n, lang)) lang = 'en';
     currentLang = lang;
-    localStorage.setItem('preferredLang', lang);
+    try { localStorage.setItem('preferredLang', lang); } catch {}
     document.documentElement.lang = lang;
     const data = i18n[lang];
 
-    // Update body class for font switching
     document.body.className = 'lang-' + lang;
 
-    // Update lang buttons
-    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
-    const labels = { 'en': 'EN', 'zh-CN': '简', 'zh-TW': '繁' };
     document.querySelectorAll('.lang-btn').forEach(btn => {
-        if (btn.textContent.trim() === labels[lang]) btn.classList.add('active');
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+        btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang));
     });
 
     window.SiteIdentity?.setLanguage(lang);
@@ -1379,14 +865,10 @@ function setLang(lang) {
             el.innerHTML = data[key];
         }
     });
-    // Update weather location
-    const wLoc = document.getElementById('weatherLoc');
-    if (wLoc) wLoc.textContent = data.weather_loc || 'Shanghai';
+    document.querySelectorAll('.pub-summary').forEach(el => el.lang = lang);
+    document.dispatchEvent(new Event('home-language'));
     window.NewsJournal?.setLanguage(lang);
 }
-
-/* ===== Init Language ===== */
-setLang(currentLang);
 
 const CLUSTRMAPS_SRC = 'https://clustrmaps.com/globe.js?d=fX5iFnBQqkI4YOaCh2hYxnYfi2pj9aK8Fq4We1ChmH4';
 
@@ -1487,6 +969,8 @@ function scheduleClustrMaps() {
     const text = document.getElementById('emailText');
     if (link && text) {
         link.href = 'mailto:' + u + '@' + d;
+        document.getElementById('footerContact').href = link.href;
+        text.href = link.href;
         text.textContent = u + '@' + d;
     }
 })();
@@ -1559,7 +1043,8 @@ function renderWeather() {
     const ready = weatherState === 'ready';
     const retry = document.getElementById('weatherRetry');
     document.getElementById('weatherWidget').setAttribute('aria-busy', String(weatherState === 'loading'));
-    document.getElementById('weatherIcon').textContent = ready ? window._weatherInfo[0] : '🌡️';
+    document.getElementById('weatherWidget').dataset.state = weatherState;
+    document.getElementById('weatherIcon').textContent = ready ? window._weatherInfo[0] : '';
     document.getElementById('weatherTemp').textContent = ready ? window._weatherTemp + '°C' : '';
     document.getElementById('weatherDesc').textContent = ready
         ? window._weatherInfo[{ en: 1, 'zh-CN': 2, 'zh-TW': 3 }[currentLang] || 1]
@@ -1624,6 +1109,7 @@ fetchWeather();
 
 /* ===== Citations ===== */
 const citations = {
+    "LAMP_2026": "@misc{wang2026lamplearningagenticmultidimensional,\n  title={LAMP: Learning Agentic Multidimensional Planning for Image Editing},\n  author={Yuheng Wang and Zhuohan Bao and Runde Yang and Qiran Zhang and Fengyuan Ran and Ruijie Shi and Qi He and Haijie Gu and Lei Xiao and Shijia E and Chen Qian},\n  year={2026},\n  eprint={2612.07127},\n  archivePrefix={arXiv},\n  primaryClass={cs.CV},\n  url={https://arxiv.org/abs/2612.07127}\n}",
     "ModelSlices_2026": "@misc{wang2026collaborativelearningslices,\n  title={Collaborative Learning and Reasoning over Model Slices},\n  author={Yuheng Wang and Runde Yang and Zhuohan Bao and Qiran Zhang and Huatao Li and Yiyang Zheng and Lin Wu and Jingru Fan and Shu Yao and Yihan Li and Zhi Li and Chen Qian},\n  year={2026},\n  eprint={2610.12927},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2610.12927}\n}",
     "Generative_2025": "@misc{wang2025generativeteachingcode,\n  title={Generative Teaching via Code},\n  author={Yuheng Wang and Runde Yang and Lin Wu and Jie Zhang and Jingru Fan and Ruoyu Fu and Tianle Zhou and Huatao Li and Siheng Chen and Weinan E and Chen Qian},\n  year={2025},\n  eprint={2601.04204},\n  archivePrefix={arXiv},\n  primaryClass={cs.CY},\n  url={https://arxiv.org/abs/2601.04204}\n}",
     "PRISM_2026": "@misc{zhang2026prismbenchmarkprogrammaticspatialtemporal,\n      title={PRISM: A Benchmark for Programmatic Spatial-Temporal Reasoning}, \n      author={Qiran Zhang and Yuheng Wang and Runde Yang and Lin Wu and Jingru Fan and Shu Yao and Jie Zhang and Tianle Zhou and Huatao Li and Ruijie Shi and Yihan Li and Chen Qian},\n      year={2026},\n      eprint={2605.19382},\n      archivePrefix={arXiv},\n      primaryClass={cs.AI},\n      url={https://arxiv.org/abs/2605.19382}, \n}",
@@ -1639,7 +1125,7 @@ async function copyCitation(id, button) {
     button.disabled = true;
     try {
         await navigator.clipboard.writeText(bib);
-        button.innerHTML = '<i class="fas fa-check"></i> Copied';
+        button.textContent = 'Copied';
     } catch (error) {
         button.textContent = 'Copy unavailable';
     }
@@ -1648,39 +1134,6 @@ async function copyCitation(id, button) {
         button.disabled = false;
     }, 1500);
 }
-
-/* ===== Mobile Nav Toggle ===== */
-function toggleNav() {
-    const open = document.getElementById('navLinks').classList.toggle('open');
-    document.querySelector('.nav-toggle').setAttribute('aria-expanded', String(open));
-}
-
-// Close mobile nav on link click
-document.querySelectorAll('.nav-link').forEach(link => {
-    link.addEventListener('click', () => {
-        document.getElementById('navLinks').classList.remove('open');
-        document.querySelector('.nav-toggle').setAttribute('aria-expanded', 'false');
-    });
-});
-
-document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !document.getElementById('navLinks').classList.contains('open')) return;
-    document.getElementById('navLinks').classList.remove('open');
-    const toggle = document.querySelector('.nav-toggle');
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.focus();
-});
-
-/* ===== Scroll Fade-in Animation ===== */
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-        }
-    });
-}, { threshold: 0.1 });
-
-document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
 
 /* ===== Stellar route transition ===== */
 const lifePortalLink = document.getElementById('lifePortalLink');

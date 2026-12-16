@@ -6,6 +6,8 @@
     const audio = document.getElementById('siteAudio');
     const player = document.getElementById('siteMusic');
     const dock = player.querySelector('.music-dock');
+    const pageFrame = document.getElementById('sitePage');
+    const onHome = () => document.body.dataset.page === 'index';
     const element = name => document.getElementById(`music${name}`);
     const panel = element('Panel');
     const toggle = element('Toggle');
@@ -165,7 +167,19 @@
     }
 
     function layoutPlayer() {
-        if (dragState) {
+        if (onHome()) {
+            // Anchor to the actual control so the two frames agree at every breakpoint.
+            if (dragState) endDrag({ type: 'pointercancel' });
+            const theme = pageFrame.contentDocument?.getElementById('themeToggle');
+            if (!theme) return;
+            const anchor = theme.getBoundingClientRect();
+            const bounds = dock.getBoundingClientRect();
+            const gap = window.innerWidth <= 650 ? 6 : 10;
+            player.style.left = `${anchor.left - gap - bounds.width}px`;
+            player.style.top = `${anchor.top + (anchor.height - bounds.height) / 2}px`;
+            player.style.right = 'auto';
+            updatePanelPlacement();
+        } else if (dragState) {
             const bounds = dock.getBoundingClientRect();
             setPosition(bounds.left, bounds.top);
         } else if (preferredPosition) {
@@ -179,7 +193,7 @@
     }
 
     function startDrag(event) {
-        if (!event.isPrimary || event.button !== 0 || dragState) return;
+        if (onHome() || !event.isPrimary || event.button !== 0 || dragState) return;
         const control = event.target.closest('button, input, select, a');
         if (control && control !== toggle && control !== element('Drag')) return;
         const bounds = dock.getBoundingClientRect();
@@ -265,7 +279,7 @@
         const focused = document.activeElement;
         overlay.hidden = !compact;
         player.dataset.overlay = String(compact);
-        if (compact && dock.contains(focused)) restore.focus({ preventScroll: true });
+        if (compact && !onHome() && dock.contains(focused)) restore.focus({ preventScroll: true });
         if (!compact && focused === restore && panel.hidden) toggle.focus({ preventScroll: true });
     }
 
@@ -442,7 +456,7 @@
         updateOverlay();
         updatePanelPlacement();
         if (open) element('Close').focus({ preventScroll: true });
-        else if (restoreFocus) (overlay.hidden ? toggle : restore).focus({ preventScroll: true });
+        else if (restoreFocus) (onHome() || overlay.hidden ? toggle : restore).focus({ preventScroll: true });
     }
 
     dock.addEventListener('pointerdown', startDrag);
@@ -458,6 +472,7 @@
     }, true));
     element('Drag').addEventListener('dblclick', resetPosition);
     element('Drag').addEventListener('keydown', event => {
+        if (onHome()) return;
         const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
         if (event.key === 'Home') {
             event.preventDefault();
@@ -472,6 +487,8 @@
         }
     });
     window.addEventListener('resize', layoutPlayer);
+    pageFrame.addEventListener('load', layoutPlayer);
+    new MutationObserver(layoutPlayer).observe(document.body, { attributes: true, attributeFilter: ['data-page'] });
     window.visualViewport?.addEventListener('resize', layoutPlayer);
     window.visualViewport?.addEventListener('scroll', layoutPlayer);
     new ResizeObserver(layoutPlayer).observe(dock);

@@ -5,9 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex">
     <title>Runde Yang</title>
-    <link rel="stylesheet" href="player.css?v=20261125">
-    <script src="shell.js?v=20261108-music" defer></script>
-    <script src="player.js?v=20261124-lyrics" defer></script>
+    <link rel="stylesheet" href="player.css?v=20261217-dock">
+    <link rel="stylesheet" href="../glass.css">
+    <script src="../glass.js" defer></script>
+    <script src="shell.js?v=20261216" defer></script>
+    <script src="player.js?v=20261217-dock" defer></script>
 </head>
 <body>
     <iframe id="sitePage" title="Runde Yang · Website" allow="autoplay; fullscreen; clipboard-write" allowfullscreen></iframe>
@@ -32,13 +34,13 @@
         </svg>
         <section class="music-panel" id="musicPanel" aria-label="随身听" hidden>
             <header class="music-heading">
-                <div><h2>随身听</h2><span class="music-eyebrow">MUSIC</span></div>
+                <div><h2>随身听</h2><span class="music-levels" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span></div>
                 <button type="button" class="music-icon" id="musicClose" aria-label="收起播放器"><svg class="music-glyph" aria-hidden="true"><use href="#music-icon-close"/></svg></button>
             </header>
             <div class="music-now">
                 <div class="music-now-label"><span id="musicArtist">张祺然</span><span class="music-playback-status" id="musicPlaybackStatus">等待播放</span></div>
                 <div class="music-now-copy"><h3 id="musicTitle">加载歌单…</h3><p id="musicNote">让音乐陪你逛一会儿</p></div>
-                <div class="music-record" aria-hidden="true"><span></span></div>
+                <div class="music-record" aria-hidden="true"></div>
             </div>
             <div class="music-progress">
                 <label class="music-sr-only" for="musicSeek">播放进度</label>
@@ -64,25 +66,9 @@
         <div class="music-dock">
             <button type="button" class="music-drag-handle" id="musicDrag" aria-label="移动随身听" aria-describedby="musicDragHint" title="拖动调整位置；双击恢复右上角"><svg class="music-glyph" aria-hidden="true"><use href="#music-icon-grip"/></svg></button>
             <span class="music-sr-only" id="musicDragHint">拖动调整位置，也可用方向键移动，Home 键恢复右上角。</span>
-            <button type="button" class="music-toggle" id="musicToggle" aria-controls="musicPanel" aria-expanded="false" aria-label="打开音乐播放器">
-                <svg class="music-mark" viewBox="0 0 48 44" aria-hidden="true" focusable="false">
-                    <!-- Raised transport keys and the enamel case. -->
-                    <rect x="8" y="4" width="10" height="6" rx="1.5" fill="#de8265"/>
-                    <path d="M21 8V5h6v3m2 0V5h6v3" fill="#718397"/>
-                    <rect x="3" y="7" width="42" height="33" rx="5" fill="#3c506c"/>
-                    <rect x="3.75" y="7.75" width="39.5" height="29.75" rx="4" fill="#7193b7"/>
-                    <path d="M8 9h30" stroke="#adc6da" stroke-width="1.4" stroke-linecap="round"/>
-                    <!-- Tape window with two visible spool hubs. -->
-                    <rect x="7" y="12" width="32" height="16" rx="3" fill="#efe6d1"/>
-                    <rect x="9.5" y="14.5" width="27" height="11" rx="5.5" fill="#30455a"/>
-                    <path d="M19 21h8" stroke="#bd9477" stroke-width="2"/>
-                    <g class="music-reel"><circle cx="15.5" cy="20" r="3.8"/><path d="M15.5 17.3V20l2.3 1.35m-2.3-1.35-2.3 1.35"/></g>
-                    <g class="music-reel"><circle cx="30.5" cy="20" r="3.8"/><path d="M30.5 17.3V20l2.3 1.35m-2.3-1.35-2.3 1.35"/></g>
-                    <path d="M8 30h3.5l-2 5H6Z" fill="#f0d49f"/>
-                    <path d="M12.5 30H16l-2 5h-3.5Z" fill="#f0ad95"/>
-                    <path d="M28 31h10m-10 2.7h10" fill="none" stroke="#405d7a" stroke-width="1.4" stroke-linecap="round"/>
-                </svg>
-                <span class="music-dock-copy"><span class="music-dock-label">随身听<span class="music-levels" aria-hidden="true"><span></span><span></span><span></span></span></span><span class="music-dock-track"><span id="musicDockTitle">加载歌单…</span><span id="musicDockArtist">张祺然</span></span></span>
+            <button type="button" class="music-toggle" id="musicToggle" title="随身听" aria-controls="musicPanel" aria-expanded="false" aria-label="打开音乐播放器">
+                <span class="music-record music-mark" aria-hidden="true"></span>
+                <span class="music-dock-copy"><span id="musicDockTitle">加载歌单…</span><span id="musicDockArtist">张祺然</span></span>
             </button>
             <button type="button" class="music-quick-play" id="musicQuickPlay" aria-label="播放" disabled><svg class="music-glyph" aria-hidden="true"><use href="#music-icon-play"/></svg></button>
         </div>

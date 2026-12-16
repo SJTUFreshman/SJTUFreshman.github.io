@@ -88,6 +88,14 @@
     window.addEventListener('popstate', event => {
         const destination = route(location.href);
         if (!destination) return;
+        // A fragment pasted into the address bar has no saved scroll position.
+        // The target lives in the page frame, outside the shell's own document.
+        if (!event.state?.musicShell && destination.hash && pageName(destination) === 'index'
+            && frame.contentWindow.location.href.split('#')[0] === destination.href.split('#')[0]) {
+            frame.contentWindow.history.replaceState(null, '', destination.href);
+            frame.contentDocument.getElementById(destination.hash.slice(1))?.scrollIntoView();
+            return;
+        }
         restoringScroll = event.state?.scroll || [0, 0];
         if (frame.contentWindow.location.href.split('#')[0] === destination.href.split('#')[0]) {
             frame.contentWindow.history.replaceState(null, '', destination.href);
