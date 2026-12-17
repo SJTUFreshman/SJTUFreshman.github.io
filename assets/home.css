@@ -55,6 +55,9 @@ body, h1, h2, h3, p, ul, figure, dl, dd { margin: 0; padding: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-height) + 32px); }
 body { background: var(--paper); color: var(--body); font: 400 16px/1.58 var(--font-body); -webkit-font-smoothing: antialiased; }
 body:lang(zh) { font-size: 18px; line-height: 1.75; }
+body.lang-zh-CN, body.lang-zh-TW {
+    --font-body: Outfit, "Site WenKai", EduKai, KaiTi, "Site KaiTi", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
 [hidden] { display: none !important; }
 ::selection { background: #63abed42; }
 a, .pub-btn, .news-read { color: var(--link); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: .19em; text-decoration-thickness: 1px; }

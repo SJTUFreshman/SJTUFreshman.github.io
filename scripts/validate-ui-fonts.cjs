@@ -233,8 +233,10 @@ async function verifyPage(browser, base, route, width) {
                 await verifyLayout(page, `${label}/${language}: homepage`, '.nav-link, .section-title, .footer, .life-card-cta');
                 await verifyRenderedFonts(page, '.section-title', 'LANMI_yujian2_jianfan',
                     ['LANMI_yujian2_jianfan', 'Site WenKai'], `${label}/${language}: homepage heading`);
-                await verifyRenderedFonts(page, '.hero-bio', 'TW-MOE-Std-Kai',
-                    ['TW-MOE-Std-Kai', 'DFKai', '標楷體', 'KaiTi', '楷体', 'Site WenKai', 'Newsreader'], `${label}/${language}: homepage prose`);
+                await verifyRenderedFonts(page, '.hero-bio', 'SiteWenKai',
+                    ['SiteWenKai', 'Outfit'], `${label}/${language}: homepage prose`);
+                await verifyRenderedFonts(page, '.pub-summary', 'SiteWenKai',
+                    ['SiteWenKai', 'Outfit'], `${label}/${language}: publication summary`);
             }
         }
         if (isLife) {

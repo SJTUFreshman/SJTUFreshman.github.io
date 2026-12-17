@@ -159,6 +159,10 @@ async function run() {
             for (const language of ['en', 'zh-CN', 'zh-TW']) {
                 await page.evaluate(language => setLang(language), language);
                 assert(await page.locator('#tagFilter button').evaluateAll(buttons => buttons.every(button => button.scrollWidth <= button.clientWidth + 1)), 'Filter labels fit ' + language);
+                assert.deepEqual(await page.locator('#honors time').evaluateAll(nodes => nodes.map(node => node.dateTime)),
+                    ['2025-11', '2025-06', '2025-01']);
+                assert.equal(await page.locator('#honors [data-key="zhiyuan_award"]').textContent(),
+                    content.home.labels[language].zhiyuan_award);
                 for (const key of ['nav_experience', 'title_experience', 'experience_role', 'equal', 'corresponding', 'lead']) {
                     assert.equal(await page.locator('[data-key="' + key + '"]').textContent(), content.home.labels[language][key]);
                 }

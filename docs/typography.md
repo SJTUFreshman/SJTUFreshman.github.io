@@ -1,8 +1,8 @@
 # 中英文排版与字体子集
 
-首页、Life 和观景页共用 Newsreader 西文正文、IBM Plex Sans 界面字和 IBM Plex Mono 等宽字。拉丁字母和数字不随中文界面改用楷体。中文字体声明限定 CJK Unicode 范围，正文栈优先使用 Newsreader，避免中文字体中的 ASCII 字形截获英文。
+首页英文沿用 Outfit；Life 与观景页继续使用 Newsreader、IBM Plex Sans 和 IBM Plex Mono。首页简体、繁体正文使用完整的 LXGW WenKai 字形子集，拉丁字母仍由 Outfit 绘制。这样只替换原标楷正文的字形，保留首页兰米标题、原字号、行距、间距和英文排版。
 
-中文界面统一使用兰米标准楷体简繁（CSS 名称 `Lanmi Kai`，PostScript 名称 `LANMI_yujian2_jianfan`），用于首页 `--font-ui`、Life/观景页 `--ui` 和用户框的中文默认字体。包括足迹地图里的“文化区”选择器；它原先在 Windows 上回退到 `Microsoft YaHei UI`。兰米缺少的个别字（例如“線”“裡”）回退到 `Site WenKai`，英文界面继续使用 IBM Plex Sans。字体来源、版本和校验值见 `fonts/LANMI-SOURCE.md`。
+首页、Life 与观景页的中文导航和分区标题继续使用兰米标准楷体简繁（CSS 名称 `Lanmi Kai`，PostScript 名称 `LANMI_yujian2_jianfan`）。Life 与观景页用户框及足迹地图里的“文化区”选择器也继续使用兰米。兰米缺少的个别字（例如“線”“裡”）回退到 `Site WenKai`，英文界面继续使用 IBM Plex Sans。字体来源、版本和校验值见 `fonts/LANMI-SOURCE.md`。
 
 界面文案中已确认的缺字采用兰米现有字形，避免一段标签混用兰米与文楷：例如 `戶→户`、`跡→迹`、`滾→滚`、`恆→恒`、`閱→閲`、`線→线`、`錄→录`、`複製→复制`、`啟→啓`、`橫→横`。因此繁体星座名显示为“獵户座”。这项用字约定同步到 Life/观景页脚本、内容数据、用户框模板及音乐选曲配置；文章原文不做全局繁简转换。新增界面文字应核对实际使用的兰米子集，而不只检查文楷后备是否覆盖。
 
@@ -59,7 +59,7 @@ python scripts/build-edukai-subset.py --check
 
 构建扫描三张页面、Life/观景页引用的本地脚本与样式、`site_content.json`，以及拾文原文和译文 JSON。HTML 实体与 Unicode 转义均先解码。保留字体布局信息和竖排替代字形，验证生成文件后原子替换。原字库中有编码却无轮廓的汉字（例如标楷“恒”）不进入子集，使浏览器继续尝试 DFKai-SB 和文楷；合法空格仍保留。`--check` 验证空白字形和正文（EduKai + WenKai）、界面（兰米 + WenKai）的 CJK 覆盖，保证设备没有 DFKai-SB 时仍有完整网页字库后备；添加内容后应先生成页面，再重建字体。
 
-首页子集只扫描 `index.html`（包括三种语言、手账模板）、它引用的本地脚本与样式，以及按需加载的宠物控制脚本，不引入全站阅读文章。标楷和兰米各自保留首页需要且原字体确实支持的字；文楷只收录至少一种主字体缺少的字。生成过程更新首页内联 `@font-face` 的精确 `unicode-range` 和内容哈希版本，使浏览器立即识别需回退的字，不必先下载主字体再发现缺字。字体仍使用 `font-display: swap`，并保留兰米的 `size-adjust`。
+首页子集只扫描 `index.html`（包括三种语言、手账模板）、它引用的本地脚本与样式，以及按需加载的宠物控制脚本，不引入全站阅读文章。标楷和兰米各自保留首页需要且原字体确实支持的字；文楷覆盖全部首页中文字符，供简繁正文使用，并继续为兰米补字。生成过程更新首页内联 `@font-face` 的精确 `unicode-range` 和内容哈希版本，使浏览器立即识别需回退的字，不必先下载主字体再发现缺字。字体仍使用 `font-display: swap`，并保留兰米的 `size-adjust`。
 
 只改首页内容时运行 `python scripts/build-edukai-subset.py --home`，再用 `--home --check` 检查覆盖、空白字形、范围及版本。全站字体更新时仍需更换 `assets/life/styles/01-foundation-sky.css` 中字体 URL 和 Life/观景页样式引用的缓存版本。
 
@@ -67,6 +67,6 @@ python scripts/build-edukai-subset.py --check
 
 `node scripts/validate-reading.cjs` 在 Chrome 中检查首页和两个阅读页的简繁英字体，验证正文回退顺序以及 CDP 返回的实际渲染字形。西文使用 Newsreader，EduKai 已有字形使用 TW-MOE-Std-Kai，缺字允许本机 DFKai-SB、KaiTi 和 Site WenKai。
 
-`node scripts/validate-ui-fonts.cjs` 检查三个页面在 1440px、390px、320px 视口下的实际字体分工、缺字回退、界面溢出，以及语言切换和窗口变化后星图文字的测量、避让范围。场景状态验证“局部星图”与观景页标签实际使用兰米、英文使用 IBM Plex Mono；首页和深空验证兰米标题、标楷正文。它和 `validate-reading.cjs` 都可追加站点 URL 检查隔离发布包或线上版本。
+`node scripts/validate-ui-fonts.cjs` 检查三个页面在 1440px、390px、320px 视口下的实际字体分工、缺字回退、界面溢出，以及语言切换和窗口变化后星图文字的测量、避让范围。场景状态验证“局部星图”与观景页标签实际使用兰米、英文使用 IBM Plex Mono；首页验证兰米标题和文楷正文，深空验证兰米标题和标楷正文。它和 `validate-reading.cjs` 都可追加站点 URL 检查隔离发布包或线上版本。
 
 `node scripts/validate-home-loading.cjs [站点URL]` 检查字体挂起或失败时的转场、运行时晚到、首屏资源请求、滚动后的图片加载和宠物首次键盘操作。字体校验脚本可在 URL 后追加 `--home`，只验证首页；首页探针使用本页实际字符，不为其他页面的测试文本扩大首页字库。`validate-home-news.cjs` 同样接受站点 URL，验证手账三种语言和图片展开。

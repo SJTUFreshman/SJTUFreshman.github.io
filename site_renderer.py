@@ -1067,6 +1067,7 @@ def render_home_highlights(content: dict[str, Any]) -> str:
         <ul class="awards-list">
             <li><time datetime="2025-11">2025/11</time><span aria-hidden="true">🥇</span><span data-key="challenge">{labels["challenge"]}</span></li>
             <li><time datetime="2025-06">2025/06</time><span aria-hidden="true">🥉</span><span data-key="english_award">{labels["english_award"]}</span></li>
+            <li><time datetime="2025-01">2025/01</time><span aria-hidden="true">🏅</span><span data-key="zhiyuan_award">{labels["zhiyuan_award"]}</span></li>
         </ul>
     </section>"""
 
@@ -1938,7 +1939,7 @@ def render_home_updates(root: Path, content: dict[str, Any], write: bool) -> str
     translations = home_translations(content)
     current_translations = json.loads(re.search(r'const i18n = (\{.*?\});', text, re.S).group(1))
     news_keys = {key_for("news", item, index) for index, item in enumerate(content["home"]["news"])}
-    label_keys = {"nav_pubs", "title_pubs", "news_read", "equal", "corresponding", "lead"}
+    label_keys = {"nav_pubs", "title_pubs", "news_read", "equal", "corresponding", "lead", "zhiyuan_award"}
     for lang in LANGS:
         for key, value in translations[lang].items():
             if key in label_keys or key in news_keys or key.startswith(("journal_", "summary_")) or "_journal_" in key:

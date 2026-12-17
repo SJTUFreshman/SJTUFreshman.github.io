@@ -583,8 +583,6 @@ def build_home_subsets(brotli_quality: int, check_only: bool = False) -> None:
             needed = requested
             if family == "Lanmi Kai":
                 needed = collect_home_codepoints(ui_only=True)
-            elif family == "Site WenKai":
-                needed = requested - (coverage["EduKai"] & coverage["Lanmi Kai"])
             build_subset(source, output, [page], brotli_quality, cjk_only=True,
                          family_name=family if family == "Site WenKai" else None, codepoints=needed)
         with TTFont(output) as font:
@@ -609,6 +607,10 @@ def build_home_subsets(brotli_quality: int, check_only: bool = False) -> None:
                 f"Homepage {family}: missing characters: {preview}. "
                 "Run `python scripts/build-edukai-subset.py --home` and commit the regenerated subsets."
             )
+    body_missing = requested - coverage["Site WenKai"]
+    if body_missing:
+        preview = " ".join(f"{chr(value)} (U+{value:04X})" for value in sorted(body_missing))
+        raise SystemExit(f"Homepage WenKai body is missing characters: {preview}.")
     if not check_only:
         page.write_text(document, encoding="utf-8")
     total = sum(output.stat().st_size for _, _, output in faces)
