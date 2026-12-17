@@ -350,19 +350,19 @@
         }
       },
       {
-        "id": "LAMP_2026",
-        "title": "LAMP: Learning Agentic Multidimensional Planning for Image Editing",
-        "authors_html": "Yuheng Wang, Zhuohan Bao, <b>Runde Yang</b>, Qiran Zhang, Fengyuan Ran, Ruijie Shi, Qi He, Haijie Gu, Lei Xiao, Shijia E<sup>*</sup>, Chen Qian<sup>*</sup>",
-        "venue": "arXiv preprint arXiv:2612.07127",
-        "paper_url": "https://arxiv.org/abs/2612.07127",
-        "code_url": "https://github.com/Yanghuabei-design/LAMP-Tencent",
-        "citation": "@misc{wang2026lamplearningagenticmultidimensional,\n  title={LAMP: Learning Agentic Multidimensional Planning for Image Editing},\n  author={Yuheng Wang and Zhuohan Bao and Runde Yang and Qiran Zhang and Fengyuan Ran and Ruijie Shi and Qi He and Haijie Gu and Lei Xiao and Shijia E and Chen Qian},\n  year={2026},\n  eprint={2612.07127},\n  archivePrefix={arXiv},\n  primaryClass={cs.CV},\n  url={https://arxiv.org/abs/2612.07127}\n}",
-        "topics": "reasoning",
-        "image": "images/publications/lamp.webp",
+        "id": "DevicesWorld_2026",
+        "title": "DevicesWorld: Benchmarking Cross-Device Agents in Heterogeneous Environments",
+        "authors_html": "Huatao Li, Xinwei Geng<sup>*</sup>, <b>Runde Yang</b>, Hantao Chen, Xiaoyu Bian, Zhengyang Li, Ge Yan, Yuheng Wang, Shu Yao, Jingru Fan, Yutong Li, Xuhui Ren, Yuanyuan Zhao, Fei Huang, Chen Qian<sup>*</sup>",
+        "venue": "ICLR 2027",
+        "paper_url": "https://arxiv.org/abs/2607.13465",
+        "code_url": "https://github.com/AgenticOrgLab/DevicesWorld",
+        "citation": "@misc{li2026devicesworld,\n  title={DevicesWorld: Benchmarking Cross-Device Agents in Heterogeneous Environments},\n  author={Huatao Li and Xinwei Geng and Runde Yang and Hantao Chen and Xiaoyu Bian and Zhengyang Li and Ge Yan and Yuheng Wang and Shu Yao and Jingru Fan and Yutong Li and Xuhui Ren and Yuanyuan Zhao and Fei Huang and Chen Qian},\n  year={2026},\n  eprint={2607.13465},\n  archivePrefix={arXiv},\n  primaryClass={cs.CL},\n  url={https://arxiv.org/abs/2607.13465}\n}",
+        "topics": "mobile benchmark",
+        "image": "images/publications/devicesworld.webp",
         "summary": {
-          "en": "LAMP predicts how each proposed image edit will affect text legibility, product appearance and brand consistency. It rolls back edits that damage details the user wants to keep.",
-          "zh-CN": "把广告里的文字放大，会不会遮住商品？LAMP 先预测每种修改对文字、商品外观和品牌标识的影响，编辑后再检查，必要时回退。",
-          "zh-TW": "把廣告裡的文字放大，會不會遮住商品？LAMP 先預測每種修改對文字、商品外觀和品牌標誌的影響，編輯後再檢查，必要時還原。"
+          "en": "DevicesWorld tests agents on 6,140 tasks spanning phones, desktops and IoT devices. The best of five systems completed just 12.5% of them.",
+          "zh-CN": "DevicesWorld 包含 6,140 个涉及手机、桌面与物联网设备的跨设备任务。五个参评系统中，表现最好的也只完成了 12.5%。",
+          "zh-TW": "DevicesWorld 包含 6,140 個涉及手機、桌面與物聯網裝置的跨裝置任務。五個參評系統中，表現最好的也只完成了 12.5%。"
         }
       },
       {
@@ -382,19 +382,19 @@
         }
       },
       {
-        "id": "DevicesWorld_2026",
-        "title": "DevicesWorld: Benchmarking Cross-Device Agents in Heterogeneous Environments",
-        "authors_html": "Huatao Li, Xinwei Geng<sup>*</sup>, Yuheng Wang, Yutong Li, <b>Runde Yang</b>, Hantao Chen, Shu Yao, Jingru Fan, Xuhui Ren, Yuanyuan Zhao, Fei Huang, Chen Qian<sup>*</sup>",
-        "venue": "arXiv preprint arXiv:2607.13465",
-        "paper_url": "https://arxiv.org/abs/2607.13465",
-        "code_url": "https://github.com/AgenticOrgLab/DevicesWorld",
-        "citation": "@misc{li2026devicesworld,\n  title={DevicesWorld: Benchmarking Cross-Device Agents in Heterogeneous Environments},\n  author={Huatao Li and Xinwei Geng and Yuheng Wang and Yutong Li and Runde Yang and Hantao Chen and Shu Yao and Jingru Fan and Xuhui Ren and Yuanyuan Zhao and Fei Huang and Chen Qian},\n  year={2026},\n  eprint={2607.13465},\n  archivePrefix={arXiv},\n  primaryClass={cs.CL},\n  url={https://arxiv.org/abs/2607.13465}\n}",
-        "topics": "mobile benchmark",
-        "image": "images/publications/devicesworld.webp",
+        "id": "LAMP_2026",
+        "title": "LAMP: Learning Agentic Multidimensional Planning for Image Editing",
+        "authors_html": "Yuheng Wang, Zhuohan Bao, <b>Runde Yang</b>, Qiran Zhang, Fengyuan Ran, Ruijie Shi, Qi He, Haijie Gu, Lei Xiao, Shijia E<sup>*</sup>, Chen Qian<sup>*</sup>",
+        "venue": "arXiv preprint arXiv:2612.07127",
+        "paper_url": "https://arxiv.org/abs/2612.07127",
+        "code_url": "https://github.com/Yanghuabei-design/LAMP-Tencent",
+        "citation": "@misc{wang2026lamplearningagenticmultidimensional,\n  title={LAMP: Learning Agentic Multidimensional Planning for Image Editing},\n  author={Yuheng Wang and Zhuohan Bao and Runde Yang and Qiran Zhang and Fengyuan Ran and Ruijie Shi and Qi He and Haijie Gu and Lei Xiao and Shijia E and Chen Qian},\n  year={2026},\n  eprint={2612.07127},\n  archivePrefix={arXiv},\n  primaryClass={cs.CV},\n  url={https://arxiv.org/abs/2612.07127}\n}",
+        "topics": "reasoning",
+        "image": "images/publications/lamp.webp",
         "summary": {
-          "en": "DevicesWorld tests agents on 6,140 tasks spanning phones, desktops and IoT devices. The best of five systems completed just 12.5% of them.",
-          "zh-CN": "DevicesWorld 包含 6,140 个涉及手机、桌面与物联网设备的跨设备任务。五个参评系统中，表现最好的也只完成了 12.5%。",
-          "zh-TW": "DevicesWorld 包含 6,140 個涉及手機、桌面與物聯網裝置的跨裝置任務。五個參評系統中，表現最好的也只完成了 12.5%。"
+          "en": "LAMP predicts how each proposed image edit will affect text legibility, product appearance and brand consistency. It rolls back edits that damage details the user wants to keep.",
+          "zh-CN": "把广告里的文字放大，会不会遮住商品？LAMP 先预测每种修改对文字、商品外观和品牌标识的影响，编辑后再检查，必要时回退。",
+          "zh-TW": "把廣告裡的文字放大，會不會遮住商品？LAMP 先預測每種修改對文字、商品外觀和品牌標誌的影響，編輯後再檢查，必要時還原。"
         }
       },
       {

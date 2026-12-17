@@ -33,6 +33,6 @@ node scripts/validate-home-news.cjs
 浏览器验证沿用项目的 `PLAYWRIGHT_MODULE_PATH` 和 `CHROME_EXECUTABLE_PATH` 环境变量，
 默认使用本机 Chrome，截图保存在 `.render-work/home-news/`。
 
-DevicesWorld 的标题、作者顺序、年份和论文链接核对自
-<https://arxiv.org/abs/2607.13465>；代码链接来自该页面的 Comments。
+DevicesWorld 的作者顺序按作者提供的 [ICLR 2027 投稿](https://openreview.net/forum?id=9CIKCbAJKH)截图维护，论文卡片和 Cite 引用保持一致。
+论文链接和引用年份沿用 [arXiv 版本](https://arxiv.org/abs/2607.13465)，代码链接来自该页面的 Comments。
 AppCopilot 沿用完整论文档案中的资料。

@@ -75,7 +75,8 @@ async function run() {
             assert.equal(await page.locator('#publications .pub-item').count(), content.home.publications.length);
             assert.equal(await page.locator('.hero-avatar').getAttribute('src'), content.home.hero.avatar);
             const lamp = page.locator('.pub-item').filter({ hasText: 'LAMP:' });
-            assert.match(await page.locator('.pub-title-text').nth(3).textContent(), /^LAMP:/);
+            assert.match(await page.locator('.pub-title-text').nth(3).textContent(), /^DevicesWorld:/);
+            assert.match(await page.locator('.pub-title-text').nth(5).textContent(), /^LAMP:/);
             assert.equal(await lamp.getByRole('link', { name: 'Paper', exact: true }).getAttribute('href'), 'https://arxiv.org/abs/2612.07127');
             assert.deepEqual(await lamp.locator('.pub-authors sup').allTextContents(), ['*', '*']);
             const report = page.locator('.pub-item').filter({ hasText: 'AppCopilot:' });
@@ -131,6 +132,11 @@ async function run() {
             await page.locator('#preview').waitFor({ state: 'hidden' });
             assert(await figure.evaluate(el => document.activeElement === el));
             const devices = page.locator('.pub-item').filter({ hasText: 'DevicesWorld:' });
+            assert.equal(await devices.locator('.pub-venue').textContent(), 'ICLR 2027');
+            assert.equal(await devices.locator('.pub-venue.preprint').count(), 0);
+            const devicesCitation = content.home.publications.find(paper => paper.title.startsWith('DevicesWorld:')).citation;
+            const citedAuthors = devicesCitation.match(/author=\{([^}]+)\}/)[1].split(' and ');
+            assert.deepEqual((await devices.locator('.pub-authors').textContent()).replace(/[†*]/g, '').split(', '), citedAuthors);
             assert.equal(await devices.getByRole('link', { name: 'Paper', exact: true }).getAttribute('href'), 'https://arxiv.org/abs/2607.13465');
             assert.equal(await devices.getByRole('link', { name: 'Code', exact: true }).getAttribute('href'), 'https://github.com/AgenticOrgLab/DevicesWorld');
             assert.equal(await devices.locator('.pub-authors b').textContent(), 'Runde Yang');
