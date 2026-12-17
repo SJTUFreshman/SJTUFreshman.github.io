@@ -251,37 +251,6 @@
   function skyVisible() {
     return pods.some(p=>p.glyphs.some(q=>q.star>0));
   }
-  // Local tangent-plane views of Orion and the Big Dipper, in thousandths
-  // of a unit sphere. Preprojected from Life's Hipparcos records so the
-  // patterns also survive an offline start. The enclosing field still turns.
-  const patterns=[
-    {
-      points:[[3,-167],[-84,-124],[46,-105],[-21,39],[-2,26],[17,10],[-51,173],[92,148]],
-      edges:[[0,1],[0,2],[1,3],[2,5],[3,4],[4,5],[3,6],[5,7]],
-      light:[.55,1,.81,.74,.76,.68,.67,1]
-    },
-    {
-      points:[[-233,90],[-149,11],[-73,6],[20,-9],[78,45],[194,-27],[162,-115]],
-      edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]],
-      light:[.86,.73,.76,.62,.72,.73,.92]
-    }
-  ];
-  function constellation(side,ca,sa) {
-    const {points,edges,light}=patterns[side];
-    const tilt=side ? (mobile ? -.83 : -.58) : .08;
-    const xs=points.map(([x,y])=>x*cos(tilt)-y*sin(tilt));
-    const ys=points.map(([x,y])=>y*cos(tilt)+x*sin(tilt));
-    const scale=min(margin*.63/(max(...xs)-min(...xs)),
-      (mobile ? 147 : h*.46)/(max(...ys)-min(...ys)));
-    const cx=(side ? 1 : -1)*(w/2-margin*.5);
-    const cy=mobile ? 228-h/2 : h*(side ? .07 : -.07);
-    const nodes=points.map((_,i)=>{
-      const x=cx+(xs[i]-(max(...xs)+min(...xs))/2)*scale;
-      const y=cy+(ys[i]-(max(...ys)+min(...ys))/2)*scale;
-      return {x:x*ca+y*sa,y:y*ca-x*sa,light:light[i],warm:side===0 && i===1,primary:true};
-    });
-    return {nodes,edges};
-  }
   function chart() {
     const catalog=window.HipparcosSky;
     const scale=max(w,h)*.55, ca=cos(angle), sa=sin(angle);
@@ -307,20 +276,18 @@
         } else dust.push({x,y,light,warm,alpha:.18+.36*random()});
       }
     }
-    const figures=pods.map((_,side)=>constellation(side,ca,sa));
-    sky={dust,ca,sa,figures,nextPulse:clock};
+    sky={dust,ca,sa,nextPulse:clock};
     pods.forEach((p,side)=>{
       const stars=slots[side];
-      const {nodes}=figures[side];
-      for(const [i,q] of p.glyphs.entries()) {
+      for(const q of p.glyphs) {
         // Fallback for an unavailable catalogue or an exceptionally thin viewport.
         const x=p.left+random()*margin-w/2;
         const y=mobile ? 98+random()*255-h/2 : (random()-.5)*h*.92;
-        q.point=nodes[i] || stars.pop() || {x:x*ca+y*sa,y:y*ca-x*sa,light:random()**3,warm:random()<.22};
+        q.point=stars.pop() || {x:x*ca+y*sa,y:y*ca-x*sa,light:random()**3,warm:random()<.22};
         q.fire=-10;
         q.hops=0;
       }
-      // Outside the main figures, show local connections only through pulses.
+      // Nearby stars pass the pulse along without drawing connections.
       for(const q of p.glyphs) {
         const nearest=[];
         for(const n of p.glyphs) {
@@ -357,7 +324,7 @@
   }
   // Draw the faint background separately. The brighter foreground consists
   // only of the original fish, with their own magnitude and pulse envelopes.
-  function skyBackground(amount,settled) {
+  function skyBackground(amount) {
     sky.ca=cos(angle); sky.sa=sin(angle);
     pulse();
     pen.save();
@@ -370,23 +337,6 @@
       pen.fillStyle=s.warm?'#ffd6a4':'#aacbff';
       pen.globalAlpha=clamp(shade(x,y)*2.25)*amount*s.alpha*(.84+.16*sin(1.6*clock+s.x));
       pen.fillRect(s.x-r/2,s.y-r/2,r,r);
-    }
-    // Trace only after every fish has reached its star. A slow wave travels
-    // between the brightest stars while the fainter field flickers behind it.
-    pen.strokeStyle='#a7d5ff';
-    pen.lineWidth=mobile ? .85 : 1.05;
-    for(const {nodes,edges} of sky.figures) {
-      for(const [i,[a,b]] of edges.entries()) {
-        const start=nodes[a],end=nodes[b];
-        const x=w/2+start.x*sky.ca-start.y*sky.sa;
-        const y=h/2+start.y*sky.ca+start.x*sky.sa;
-        const wave=.5+.5*cos(clock*1.4-i*.82);
-        pen.globalAlpha=shade(x,y)*settled*(.76+.66*wave);
-        pen.beginPath();
-        pen.moveTo(start.x,start.y);
-        pen.lineTo(end.x,end.y);
-        pen.stroke();
-      }
     }
     pen.restore();
   }
@@ -407,18 +357,18 @@
   const body=new Path2D('M6 0 Q3 -3 -4 0 Q3 3 6 0Z');
   const tail=new Path2D('M0 0 L-3 -1.9 Q-2 0 -3 1.9Z');
   function starlight(q,x,y,opacity) {
-    const {light,warm,primary}=q.point;
+    const {light,warm}=q.point;
     const age=clock-q.fire;
     const flash=age<0 ? 0 : ease(age/.095)*Math.exp(-age*3.3);
     const shimmer=.85+.15*sin(clock*(1.8+q.depth*2)+q.phase);
-    const radius=primary ? (mobile ? 10 : 16)*shimmer : 2+light*4+flash*6;
-    if(primary || flash>.12) {
-      pen.globalAlpha=clamp(opacity*(primary ? .85 : .24+flash));
+    const radius=2+light*4+flash*6;
+    if(flash>.12) {
+      pen.globalAlpha=clamp(opacity*(.24+flash));
       pen.drawImage(glow,x-radius,y-radius,2*radius,2*radius);
     }
-    pen.globalAlpha=clamp(opacity*((primary ? 1.08 : .31+light*.56)*shimmer+flash*1.3));
-    pen.fillStyle=warm ? '#ffce99' : primary || flash>.5 ? '#fff' : '#c4e4ff';
-    const r=(primary ? 1.65+light*1.25 : .65+light*.9+flash*1.5)*(mobile ? .76 : 1);
+    pen.globalAlpha=clamp(opacity*((.31+light*.56)*shimmer+flash*1.3));
+    pen.fillStyle=warm ? '#ffce99' : flash>.5 ? '#fff' : '#c4e4ff';
+    const r=(.65+light*.9+flash*1.5)*(mobile ? .76 : 1);
     pen.beginPath();
     pen.arc(x,y,r,0,tau);
     pen.fill();
@@ -467,14 +417,13 @@
     previous=clock;
     if(!still.matches && clock>=nextAt) advance();
     const t=(clock-started)/travel[stage];
-    let stars=0,loose=0,count=0,settled=1;
+    let stars=0,loose=0,count=0;
     for(const p of pods) {
       for(const q of p.glyphs) {
         const progress=still.matches || t>=1 ? 1 : ease((t-q.delay)/.74);
         q.fish=mix(q.fromFish,Number(stage==='fish'),progress);
         q.star=mix(q.fromStar,Number(stage==='stars'),progress);
         stars+=q.star;
-        settled=min(settled,q.star);
         loose+=q.fish;
         count++;
       }
@@ -487,11 +436,9 @@
     bubbles=1-ease((loose+stars)*2/count);
     pen.clearRect(0,0,w,h);
     if(stars) {
-      // Time-lapse rotation, bounded in screen pixels to keep the figures
-      // in the margins even on ultrawide screens.
+      // Limit apparent drift on wide screens and narrow margins.
       if(!still.matches) angle-=dt*min(.008,9/w,margin*.022/h);
-      const reveal=stage==='stars' && !still.matches ? ease((t-1)*3) : 1;
-      skyBackground(stars/count,reveal*ease((settled-.97)/.03));
+      skyBackground(stars/count);
     }
     ink=still.matches ? Number(dark) : clamp(ink+(dark?dt:-dt)/.65);
     const u=ease(ink);
