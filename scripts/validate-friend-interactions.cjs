@@ -72,12 +72,15 @@ async function scenarioChecks(browser, scenario, base) {
     page.setDefaultTimeout(15000); page.on('pageerror', error => errors.push(error.message));
     try {
         await page.goto(new URL((scenario.route || 'life.html') + '?music=off', base).href, { waitUntil: 'domcontentloaded' });
-        await page.locator('#sectionDrawerToggle').click(); await page.locator('#sectionDrawer [data-portal-id="friends"]').click();
+        await page.waitForFunction(() => window.lifeStarMap?.lastFrame > 0 && !window.lifeStarMap.flight);
+        await page.evaluate(() => window.lifeStarMap.openPortal(portalDefinitions.find(portal => portal.id === 'friends'), 'keyboard'));
+        await page.waitForFunction(() => state.activePortal?.id === 'friends' && !window.lifeStarMap.flight);
         await page.locator('#friends').waitFor({ state: 'visible' });
         const people = await page.locator(groupOnly ? '.friends-feature--group .friend-name' : '#friends .friend-name').evaluateAll(nodes => nodes.map(n => ({ id: n.dataset.friendTrigger, href: n.dataset.friendHomepage || null })));
         // Real navigation is intercepted locally: never contact a friend's site.
         for (const href of new Set(people.map(p => p.href).filter(Boolean))) await context.route(href, route => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Friend homepage test</title>' }));
-        check(people.length === (groupOnly ? 8 : 10), scenario.name + ' all portrait targets present');
+        check(people.length === (groupOnly ? 9 : 11), scenario.name + ' all portrait targets present');
+        check(people.find(person => person.id === 'friend-zhuohan-bao')?.href === 'https://yanghuabei-design.github.io/', scenario.name + ' Zhuohan Bao homepage');
         const layer = page.locator('#friendMemoryLayer');
         for (const person of people) {
             const name = page.locator(`.friend-name[data-friend-trigger="${person.id}"]`);
@@ -86,7 +89,19 @@ async function scenarioChecks(browser, scenario, base) {
             await layer.locator('img').evaluateAll(nodes => Promise.all(nodes.map(node => node.decode())));
             check(await layer.locator('.friend-memory').count() === 3, `${scenario.name} ${person.id} photo slots`);
             await layout(page, scenario);
-            if (['friend-qiran-zhang', 'friend-elevator-04'].includes(person.id)) await page.screenshot({ path: path.join(output, `${scenario.name}-${person.id}.png`) });
+            if (['friend-qiran-zhang', 'friend-elevator-04', 'friend-zhuohan-bao'].includes(person.id)) await page.screenshot({ path: path.join(output, `${scenario.name}-${person.id}.png`) });
+            if (person.id === 'friend-zhuohan-bao') {
+                for (const [index, file] of [[1, 'car-group.jpg'], [2, 'mirror-trio.jpg']]) {
+                    const photo = layer.locator('.gallery-item').nth(index);
+                    assert.equal(await photo.locator('img').getAttribute('src'), 'images/friends/' + file);
+                    await photo.click();
+                    await page.locator('#lightbox.active').waitFor();
+                    await page.locator('#lightboxImg').evaluate(image => image.decode());
+                    check((await page.locator('#lightboxImg').getAttribute('src')).endsWith('friends/' + file), scenario.name + ' opens ' + file);
+                    await page.keyboard.press('Escape');
+                    await page.locator('#lightbox.active').waitFor({ state: 'hidden' });
+                }
+            }
             if (person.href) await expectHomepage(context, person.href, () => clickOutline(page, person.id, scenario.touch), `${scenario.name} ${person.id} second portrait activation navigates`);
             else {
                 const before = await layer.locator('img').getAttribute('src'); await clickOutline(page, person.id, scenario.touch);

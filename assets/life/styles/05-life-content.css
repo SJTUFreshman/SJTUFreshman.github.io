@@ -1023,6 +1023,7 @@ html:lang(zh) .portal-moment-location:not(:empty)::before {
 
 .friend-person {
     color: var(--friend-color, #bde7ef);
+    -webkit-tap-highlight-color: transparent;
     cursor: pointer;
     pointer-events: all;
     outline: none;
@@ -1079,6 +1080,7 @@ html:lang(zh) .portal-moment-location:not(:empty)::before {
 }
 
 .friend-name + .friend-name { border-left: 1px solid var(--rule); }
+.friend-name:only-child { grid-column: 1 / -1; }
 .friend-name:hover, .friend-name[aria-expanded="true"] { background: rgba(120,139,147,0.11); }
 .friend-name:focus-visible { outline: 2px solid #698996; outline-offset: -3px; }
 .friend-name-dot { width: 5px; height: 5px; flex: 0 0 auto; border-radius: 50%; background: #648994; }

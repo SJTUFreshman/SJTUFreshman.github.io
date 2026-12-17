@@ -1462,7 +1462,30 @@ def friend_group_text_values(content: dict[str, Any]) -> dict[str, Any]:
         values[f"friend_group_{group['id']}_alt"] = group["alt"]
         for person in group["people"]:
             values[f"friend_person_{person['id']}"] = person["label"]
+            for photo in person.get("memories", []):
+                if photo.get("image"):
+                    values[f"friend_memory_{photo['id']}"] = photo["caption"]
     return values
+
+
+def render_friend_memories(memories: list[dict[str, Any]], copy: dict[str, Any]) -> list[str]:
+    cards = []
+    for photo in memories:
+        if photo.get("image"):
+            caption_key = f"friend_memory_{photo['id']}"
+            caption = esc(lang_value(photo.get("caption", {}), "en"))
+            cards.append(
+                f'<button class="friend-memory gallery-item" type="button" aria-label="{caption}" onclick="openLightbox(this)">'
+                f'<img src="{esc(photo["image"])}" width="{esc(photo["width"])}" height="{esc(photo["height"])}" '
+                f'alt="{caption}" data-alt-key="{esc(caption_key)}" loading="lazy" decoding="async"></button>'
+            )
+        else:
+            cards.append(
+                '<figure class="friend-memory is-placeholder"><div class="friend-memory-placeholder">'
+                '<span class="friend-memory-mark" aria-hidden="true">✧</span>'
+                f'<span data-key="friends_placeholder">{esc(lang_value(copy.get("placeholder", {}), "en"))}</span></div></figure>'
+            )
+    return cards
 
 
 def render_friend_groups(content: dict[str, Any]) -> str:
@@ -1499,12 +1522,8 @@ def render_friend_groups(content: dict[str, Any]) -> str:
                 f'<img src="{esc(person["cutout"])}" width="{right - left}" height="{bottom - top}" '
                 f'alt="{label}" data-alt-key="{label_key}" loading="lazy" decoding="async"></button>'
             ]
-            for placeholder in range(2):
-                cards.append(
-                    '<figure class="friend-memory is-placeholder"><div class="friend-memory-placeholder">'
-                    '<span class="friend-memory-mark" aria-hidden="true">✧</span>'
-                    f'<span data-key="friends_placeholder">{esc(lang_value(copy.get("placeholder", {}), "en"))}</span></div></figure>'
-                )
+            memories = person.get("memories", [])
+            cards.extend(render_friend_memories(memories + [{}] * (2 - len(memories)), copy))
             templates.append(f'<template id="friend-photos-{person_id}">' + "".join(cards) + '</template>')
         features.append(f'''                <div class="friends-feature friends-feature--group" data-friend-portrait="{group_id}">
                     <div class="friends-portrait">
@@ -1541,22 +1560,7 @@ def render_friends(content: dict[str, Any]) -> str:
             f'aria-describedby="friendInteractionHint" aria-expanded="false" aria-controls="friendMemoryLayer">'
             f'<span class="friend-name-dot" aria-hidden="true"></span><span>{name}</span></button>'
         )
-        cards = []
-        for photo in friend.get("memories", []):
-            if photo.get("image"):
-                caption_key = f"friend_memory_{photo['id']}"
-                caption = esc(lang_value(photo.get("caption", {}), "en"))
-                cards.append(
-                    f'<button class="friend-memory gallery-item" type="button" aria-label="{caption}" onclick="openLightbox(this)">'
-                    f'<img src="{esc(photo["image"])}" width="{esc(photo["width"])}" height="{esc(photo["height"])}" '
-                    f'alt="{caption}" data-alt-key="{esc(caption_key)}" loading="lazy" decoding="async"></button>'
-                )
-            else:
-                cards.append(
-                    '<figure class="friend-memory is-placeholder"><div class="friend-memory-placeholder">'
-                    '<span class="friend-memory-mark" aria-hidden="true">✧</span>'
-                    f'<span data-key="friends_placeholder">{esc(lang_value(copy.get("placeholder", {}), "en"))}</span></div></figure>'
-                )
+        cards = render_friend_memories(friend.get("memories", []), copy)
         templates.append(f'<template id="friend-photos-{friend_id}">' + "".join(cards) + '</template>')
     portrait_html = ""
     if people:

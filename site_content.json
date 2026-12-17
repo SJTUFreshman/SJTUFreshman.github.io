@@ -1894,6 +1894,57 @@
             "cutout": "images/friends/elevator-group/person-08.webp"
           }
         ]
+      },
+      {
+        "id": "zhuohan-portrait",
+        "image": "images/friends/zhuohan-bao.jpg",
+        "width": 960,
+        "height": 1278,
+        "alt": {
+          "en": "Zhuohan Bao winking with a finger to his lips",
+          "zh-CN": "Zhuohan Bao 闭起一只眼，手指放在嘴边",
+          "zh-TW": "Zhuohan Bao 閉起一隻眼，手指放在嘴邊"
+        },
+        "people": [
+          {
+            "id": "friend-zhuohan-bao",
+            "href": "https://yanghuabei-design.github.io/",
+            "label": {
+              "en": "Zhuohan Bao",
+              "zh-CN": "Zhuohan Bao",
+              "zh-TW": "Zhuohan Bao"
+            },
+            "color": "#91dfe9",
+            "anchor": [490, 570],
+            "outline": "M209 426 L215 401 L226 373 L234 347 L249 310 L264 281 L277 241 L283 219 L280 194 L295 181 L317 188 L330 182 L355 196 L382 202 L404 195 L431 202 L454 211 L481 214 L504 199 L536 187 L565 187 L601 201 L622 211 L643 237 L664 258 L687 299 L705 342 L721 381 L735 426 L740 460 L735 493 L721 525 L705 550 L728 566 L735 578 L728 586 L711 589 L701 627 L696 664 L687 679 L680 685 L679 704 L674 725 L698 733 L737 740 L760 739 L785 731 L810 720 L836 718 L857 727 L887 731 L921 733 L960 740 L960 1278 L218 1278 L214 1221 L206 1182 L217 1140 L226 1109 L231 1073 L241 1050 L244 999 L252 966 L271 950 L289 931 L313 910 L331 875 L356 819 L338 776 L321 728 L310 714 L287 693 L273 671 L266 649 L258 645 L258 637 L262 627 L252 608 L249 593 L254 585 L265 583 L275 588 L266 568 L250 549 L234 524 L218 494 L214 459 Z",
+            "crop": [201, 176, 960, 1278],
+            "cutout": "images/friends/zhuohan-bao.webp",
+            "memories": [
+              {
+                "id": "zhuohan-car",
+                "image": "images/friends/car-group.jpg",
+                "width": 1708,
+                "height": 1279,
+                "caption": {
+                  "en": "Four friends in a car, with Zhuohan Bao in white flashing a peace sign in the back seat",
+                  "zh-CN": "车内四人合照，后排穿白衣、比剪刀手的是 Zhuohan Bao",
+                  "zh-TW": "車內四人合照，後排穿白衣、比剪刀手的是 Zhuohan Bao"
+                }
+              },
+              {
+                "id": "zhuohan-mirror",
+                "image": "images/friends/mirror-trio.jpg",
+                "width": 1280,
+                "height": 1707,
+                "caption": {
+                  "en": "Three friends taking a mirror selfie",
+                  "zh-CN": "三人在镜子前合照",
+                  "zh-TW": "三人在鏡子前合照"
+                }
+              }
+            ]
+          }
+        ]
       }
     ],
     "friends": [
