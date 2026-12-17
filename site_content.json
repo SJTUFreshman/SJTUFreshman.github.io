@@ -152,7 +152,7 @@
       }
     },
     "hero": {
-      "avatar": "me_at_dorm.jpg",
+      "avatar": "official_portray.png",
       "name_html": {
         "en": "Runde Yang",
         "zh-CN": "杨润德",
@@ -312,8 +312,7 @@
           "en": "We train smaller models to check one another’s reasoning while keeping the total parameter count close to that of a single large model.",
           "zh-CN": "我们让多个小模型相互检查推理步骤，在接近单个大模型的参数预算下协作解题。",
           "zh-TW": "我們讓多個小模型相互檢查推理過程，在接近單個大模型的參數預算下協作解題。"
-        },
-        "lead": true
+        }
       },
       {
         "id": "Generative_2025",
