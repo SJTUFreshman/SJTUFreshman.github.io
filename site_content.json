@@ -50,6 +50,7 @@
         "experience_org": "School of Artificial Intelligence, Shanghai Jiao Tong University",
         "experience_present": "Present",
         "corresponding": "Corresponding author",
+        "lead": "Lead paper",
         "life_card_heading": "Keep Exploring",
         "life_card_contact": "Get in Touch"
       },
@@ -97,6 +98,7 @@
         "experience_org": "上海交通大学人工智能学院",
         "experience_present": "至今",
         "corresponding": "通讯作者",
+        "lead": "一作 / 共同一作",
         "life_card_heading": "继续探索",
         "life_card_contact": "联系我"
       },
@@ -144,6 +146,7 @@
         "experience_org": "上海交通大學人工智能學院",
         "experience_present": "至今",
         "corresponding": "通訊作者",
+        "lead": "一作 / 共同一作",
         "life_card_heading": "繼續探索",
         "life_card_contact": "聯絡我"
       }
@@ -296,28 +299,12 @@
     ],
     "publications": [
       {
-        "id": "LAMP_2026",
-        "title": "LAMP: Learning Agentic Multidimensional Planning for Image Editing",
-        "authors_html": "Yuheng Wang, Zhuohan Bao, <b>Runde Yang</b>, Qiran Zhang, Fengyuan Ran, Ruijie Shi, Qi He, Haijie Gu, Lei Xiao, Shijia E<sup>*</sup>, Chen Qian<sup>*</sup>",
-        "venue": "arXiv preprint arXiv:2612.07127",
-        "paper_url": "https://arxiv.org/abs/2612.07127",
-        "code_url": "https://github.com/Yanghuabei-design/LAMP-Tencent",
-        "citation": "@misc{wang2026lamplearningagenticmultidimensional,\n  title={LAMP: Learning Agentic Multidimensional Planning for Image Editing},\n  author={Yuheng Wang and Zhuohan Bao and Runde Yang and Qiran Zhang and Fengyuan Ran and Ruijie Shi and Qi He and Haijie Gu and Lei Xiao and Shijia E and Chen Qian},\n  year={2026},\n  eprint={2612.07127},\n  archivePrefix={arXiv},\n  primaryClass={cs.CV},\n  url={https://arxiv.org/abs/2612.07127}\n}",
-        "topics": "reasoning",
-        "image": "images/publications/lamp.webp",
-        "summary": {
-          "en": "LAMP predicts how each proposed image edit will affect text legibility, product appearance and brand consistency. It rolls back edits that damage details the user wants to keep.",
-          "zh-CN": "把广告里的文字放大，会不会遮住商品？LAMP 先预测每种修改对文字、商品外观和品牌标识的影响，编辑后再检查，必要时回退。",
-          "zh-TW": "把廣告裡的文字放大，會不會遮住商品？LAMP 先預測每種修改對文字、商品外觀和品牌標誌的影響，編輯後再檢查，必要時還原。"
-        }
-      },
-      {
         "id": "ModelSlices_2026",
         "title": "Collaborative Learning and Reasoning over Model Slices",
         "authors_html": "<b>Yuheng Wang</b><sup>†</sup>, <b>Runde Yang</b><sup>†</sup>, Zhuohan Bao, Qiran Zhang, Huatao Li, Yiyang Zheng, Lin Wu, Jingru Fan, Shu Yao, Yihan Li, Zhi Li, Chen Qian<sup>*</sup>",
         "venue": "arXiv preprint arXiv:2610.12927",
         "paper_url": "https://arxiv.org/abs/2610.12927",
-        "code_url": "",
+        "code_url": "https://github.com/SJTUFreshman/collaborative-learning",
         "citation": "@misc{wang2026collaborativelearningslices,\n  title={Collaborative Learning and Reasoning over Model Slices},\n  author={Yuheng Wang and Runde Yang and Zhuohan Bao and Qiran Zhang and Huatao Li and Yiyang Zheng and Lin Wu and Jingru Fan and Shu Yao and Yihan Li and Zhi Li and Chen Qian},\n  year={2026},\n  eprint={2610.12927},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2610.12927}\n}",
         "topics": "multi reasoning",
         "image": "images/publications/slices.webp",
@@ -325,7 +312,8 @@
           "en": "We train smaller models to check one another’s reasoning while keeping the total parameter count close to that of a single large model.",
           "zh-CN": "我们让多个小模型相互检查推理步骤，在接近单个大模型的参数预算下协作解题。",
           "zh-TW": "我們讓多個小模型相互檢查推理過程，在接近單個大模型的參數預算下協作解題。"
-        }
+        },
+        "lead": true
       },
       {
         "id": "Generative_2025",
@@ -333,7 +321,7 @@
         "authors_html": "Yuheng Wang, <b>Runde Yang</b>, Lin Wu, Jie Zhang, Jingru Fan, Ruoyu Fu, Tianle Zhou, Huatao Li, Siheng Chen, Weinan E, Chen Qian<sup>*</sup>",
         "venue": "ACL 2026 Industry Track",
         "paper_url": "https://arxiv.org/abs/2601.04204v1",
-        "code_url": "#",
+        "code_url": "https://github.com/AgenticOrgLab/TeachMaster",
         "citation": "@misc{wang2025generativeteachingcode,\n  title={Generative Teaching via Code},\n  author={Yuheng Wang and Runde Yang and Lin Wu and Jie Zhang and Jingru Fan and Ruoyu Fu and Tianle Zhou and Huatao Li and Siheng Chen and Weinan E and Chen Qian},\n  year={2025},\n  eprint={2601.04204},\n  archivePrefix={arXiv},\n  primaryClass={cs.CY},\n  url={https://arxiv.org/abs/2601.04204}\n}",
         "topics": "multi",
         "image": "images/publications/teachmaster.webp",
@@ -360,12 +348,28 @@
         }
       },
       {
+        "id": "LAMP_2026",
+        "title": "LAMP: Learning Agentic Multidimensional Planning for Image Editing",
+        "authors_html": "Yuheng Wang, Zhuohan Bao, <b>Runde Yang</b>, Qiran Zhang, Fengyuan Ran, Ruijie Shi, Qi He, Haijie Gu, Lei Xiao, Shijia E<sup>*</sup>, Chen Qian<sup>*</sup>",
+        "venue": "arXiv preprint arXiv:2612.07127",
+        "paper_url": "https://arxiv.org/abs/2612.07127",
+        "code_url": "https://github.com/Yanghuabei-design/LAMP-Tencent",
+        "citation": "@misc{wang2026lamplearningagenticmultidimensional,\n  title={LAMP: Learning Agentic Multidimensional Planning for Image Editing},\n  author={Yuheng Wang and Zhuohan Bao and Runde Yang and Qiran Zhang and Fengyuan Ran and Ruijie Shi and Qi He and Haijie Gu and Lei Xiao and Shijia E and Chen Qian},\n  year={2026},\n  eprint={2612.07127},\n  archivePrefix={arXiv},\n  primaryClass={cs.CV},\n  url={https://arxiv.org/abs/2612.07127}\n}",
+        "topics": "reasoning",
+        "image": "images/publications/lamp.webp",
+        "summary": {
+          "en": "LAMP predicts how each proposed image edit will affect text legibility, product appearance and brand consistency. It rolls back edits that damage details the user wants to keep.",
+          "zh-CN": "把广告里的文字放大，会不会遮住商品？LAMP 先预测每种修改对文字、商品外观和品牌标识的影响，编辑后再检查，必要时回退。",
+          "zh-TW": "把廣告裡的文字放大，會不會遮住商品？LAMP 先預測每種修改對文字、商品外觀和品牌標誌的影響，編輯後再檢查，必要時還原。"
+        }
+      },
+      {
         "id": "AgentXRay_2026",
         "title": "AgentXRay: White-Boxing Agentic Systems via Workflow Reconstruction",
         "authors_html": "Ruijie Shi, Houbin Zhang, Yuecheng Han, Yuheng Wang, Jingru Fan, <b>Runde Yang</b>, Yufan Dang, Huatao Li, Dewen Liu, Yuan Cheng, Chen Qian<sup>*</sup>",
         "venue": "ICML 2026",
         "paper_url": "https://arxiv.org/abs/2602.05353",
-        "code_url": "#",
+        "code_url": "https://github.com/shiowen/AgentXRay",
         "citation": "@misc{shi2026agentxraywhiteboxingagenticsystems,\n  title={AgentXRay: White-Boxing Agentic Systems via Workflow Reconstruction},\n  author={Ruijie Shi and Houbin Zhang and Yuecheng Han and Yuheng Wang and Jingru Fan and Runde Yang and Yufan Dang and Huatao Li and Dewen Liu and Yuan Cheng and Chen Qian},\n  year={2026},\n  eprint={2602.05353},\n  archivePrefix={arXiv},\n  primaryClass={cs.AI},\n  url={https://arxiv.org/abs/2602.05353}\n}",
         "topics": "multi",
         "image": "images/publications/agentxray.webp",

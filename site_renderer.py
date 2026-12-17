@@ -908,6 +908,19 @@ def render_figure(src: str, alt: str, class_name: str) -> str:
                 </button>"""
 
 
+def render_paper_stars(url: str | None) -> str:
+    match = re.fullmatch(r"https://github\.com/([\w.-]+/[\w.-]+)/?", (url or "").strip())
+    if not match:
+        return ""
+    repo = match[1]
+    badge = (f"https://img.shields.io/github/stars/{repo}"
+             "?style=flat&color=ffffff&labelColor=f2f2f2&label=Stars&logo=github&logoColor=181717")
+    return f"""<a class="paper-stars" href="https://github.com/{repo}" target="_blank" rel="noopener noreferrer" aria-label="{repo} GitHub stars">
+                        <img src="{esc(badge)}" alt="GitHub Stars" height="20" loading="lazy" fetchpriority="low">
+                        <span aria-hidden="true">{home_icon("github")}Stars <span>—</span></span>
+                    </a>"""
+
+
 def render_publications(content: dict[str, Any]) -> str:
     home = content["home"]
     labels = home["labels"]["en"]
@@ -918,19 +931,26 @@ def render_publications(content: dict[str, Any]) -> str:
         for topic in topics:
             counts[topic] = counts.get(topic, 0) + 1
         title = item["title"]
+        title_html = f'<span class="pub-title-text">{esc(title)}</span>'
+        paper_url = (item.get("paper_url") or "").strip()
+        if paper_url and paper_url != "#":
+            title_html = f'<a class="paper-title" href="{esc(paper_url)}">{title_html}</a>'
         authors = item.get("authors_html", "")
         avatar = home["hero"].get("avatar")
         if avatar:
-            authors = authors.replace("<b>Runde Yang</b>", f'<img src="{esc(avatar)}" width="16" height="16" alt=""><b>Runde Yang</b>')
+            authors = authors.replace("<b>Runde Yang</b>", f'<b><img src="{esc(avatar)}" width="15" height="15" alt="">Runde Yang</b>')
         figure = render_figure(item.get("image", ""), title, "pub-figure")
+        stars = render_paper_stars(item.get("code_url"))
+        media = f'<div class="paper-media">{figure}\n                    {stars}</div>' if figure or stars else ""
         venue = item.get("venue", "")
+        marker = '<span class="lead-marker">◆</span> ' if item.get("lead") else ""
         if venue.startswith("arXiv preprint"):
-            badge = f'<span class="pub-venue preprint" title="{esc(venue)}">Preprint</span>'
+            badge = f'<span class="pub-venue preprint" title="{esc(venue)}">{marker}Preprint</span>'
         else:
-            badge = f'<span class="pub-venue">{esc(venue)}</span>' if venue else ""
+            badge = f'<span class="pub-venue">{marker}{esc(venue)}</span>' if venue else ""
         actions = [
-            render_resource_link(item.get("paper_url"), "pub-btn", "paper", "Paper"),
-            render_resource_link(item.get("code_url"), "pub-btn", "github", "Code")
+            render_resource_link(item.get("code_url"), "pub-btn", "github", "Code"),
+            render_resource_link(paper_url, "pub-btn", "paper", "Paper")
         ]
         if item.get("citation"):
             actions.append(f'<button class="pub-btn" type="button" data-citation="{esc(item["id"])}">{home_icon("cite")}<span>Cite</span></button>')
@@ -938,11 +958,11 @@ def render_publications(content: dict[str, Any]) -> str:
         if item.get("summary"):
             summary = f'<p class="pub-summary" data-key="summary_{esc(item["id"])}">{esc(lang_value(item["summary"], "en"))}</p>'
         rows.append(f"""            <article class="pub-item" data-topics="{esc(" ".join(topics))}">
-                {figure}
+                {media}
                 <div class="pub-info" lang="en">
-                    <h3><span class="pub-title-text">{esc(title)}</span> {badge}</h3>
+                    <h3>{title_html} {badge}</h3>
                     <button class="author-toggle" type="button" aria-expanded="false">
-                        <span class="pub-authors">{authors}</span>{home_icon("chevron")}
+                        <span class="pub-authors">{authors}</span>
                     </button>
                     <div class="pub-actions">{"".join(actions)}</div>
                     {summary}
@@ -963,6 +983,7 @@ def render_publications(content: dict[str, Any]) -> str:
         <ul class="paper-key" aria-label="Publication symbols">
             <li><svg viewBox="0 0 24 24" role="img" aria-label="†"><path pathLength="1" d="M12 3v18M5.5 9h13"/></svg><span data-key="equal">{esc(labels["equal"])}</span></li>
             <li><svg viewBox="0 0 24 24" role="img" aria-label="*"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg><span data-key="corresponding">{esc(labels["corresponding"])}</span></li>
+            <li><svg viewBox="0 0 24 24" role="img" aria-label="◆"><path d="M12 3 21 12 12 21 3 12Z" fill="currentColor" stroke="none"/></svg><span data-key="lead">{esc(labels["lead"])}</span></li>
         </ul>
         <div class="filters glass" id="tagFilter" role="group" aria-label="Filter publications">
 """ + "\n".join(filters) + """
@@ -1917,7 +1938,7 @@ def render_home_updates(root: Path, content: dict[str, Any], write: bool) -> str
     translations = home_translations(content)
     current_translations = json.loads(re.search(r'const i18n = (\{.*?\});', text, re.S).group(1))
     news_keys = {key_for("news", item, index) for index, item in enumerate(content["home"]["news"])}
-    label_keys = {"nav_pubs", "title_pubs", "news_read", "equal", "corresponding"}
+    label_keys = {"nav_pubs", "title_pubs", "news_read", "equal", "corresponding", "lead"}
     for lang in LANGS:
         for key, value in translations[lang].items():
             if key in label_keys or key in news_keys or key.startswith(("journal_", "summary_")) or "_journal_" in key:

@@ -511,7 +511,7 @@ def collect_home_codepoints(*, ui_only: bool = False) -> set[int]:
         for data in translations.values():
             for key, value in data.items():
                 if key.startswith(("nav_", "title_", "life_card_", "journal_", "cap_")) or key in {
-                    "all", "mobile", "benchmark", "reasoning", "multi", "equal", "corresponding", "hero_name",
+                    "all", "mobile", "benchmark", "reasoning", "multi", "equal", "corresponding", "lead", "hero_name",
                     "other_name", "hero_location", "news_read", "grant", "patent", "software",
                 }:
                     requested.update(text_codepoints(value))

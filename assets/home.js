@@ -133,6 +133,12 @@
             paper.hidden = topic !== 'all' && !paper.dataset.topics.split(' ').includes(topic);
         });
     }));
+    // Keep the local Stars placeholder if the badge service is unreachable.
+    document.querySelectorAll('.paper-stars img').forEach(image => {
+        const showBadge = () => image.classList.add('loaded');
+        if (image.naturalWidth) showBadge();
+        else image.addEventListener('load', showBadge, { once: true });
+    });
     document.querySelectorAll('.author-toggle').forEach(button => button.addEventListener('click', () => {
         button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true'));
     }));

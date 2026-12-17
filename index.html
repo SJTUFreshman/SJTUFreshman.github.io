@@ -347,117 +347,146 @@ This is a journal preview; the real memories are still to come.</p>
         <ul class="paper-key" aria-label="Publication symbols">
             <li><svg viewBox="0 0 24 24" role="img" aria-label="†"><path pathLength="1" d="M12 3v18M5.5 9h13"/></svg><span data-key="equal">Equal contribution</span></li>
             <li><svg viewBox="0 0 24 24" role="img" aria-label="*"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg><span data-key="corresponding">Corresponding author</span></li>
+            <li><svg viewBox="0 0 24 24" role="img" aria-label="◆"><path d="M12 3 21 12 12 21 3 12Z" fill="currentColor" stroke="none"/></svg><span data-key="lead">Lead paper</span></li>
         </ul>
         <div class="filters glass" id="tagFilter" role="group" aria-label="Filter publications">
             <button type="button" data-filter="all" aria-pressed="true"><span data-key="all">All</span> <small>7</small></button>
-            <button type="button" data-filter="reasoning" aria-pressed="false"><span data-key="reasoning">Reasoning</span> <small>3</small></button>
             <button type="button" data-filter="multi" aria-pressed="false"><span data-key="multi">Multi-Agent Systems</span> <small>4</small></button>
+            <button type="button" data-filter="reasoning" aria-pressed="false"><span data-key="reasoning">Reasoning</span> <small>3</small></button>
             <button type="button" data-filter="benchmark" aria-pressed="false"><span data-key="benchmark">Benchmarks</span> <small>2</small></button>
             <button type="button" data-filter="mobile" aria-pressed="false"><span data-key="mobile">Mobile Agents</span> <small>2</small></button>
         </div>
         <div class="pub-list" aria-live="polite">
-            <article class="pub-item" data-topics="reasoning">
-                <button type="button" class="pub-figure figure" aria-haspopup="dialog" aria-label="Zoom · LAMP: Learning Agentic Multidimensional Planning for Image Editing">
-                    <img data-deferred-src="images/publications/lamp.webp" alt="LAMP: Learning Agentic Multidimensional Planning for Image Editing" loading="lazy" decoding="async" fetchpriority="low">
-                    <noscript><img src="images/publications/lamp.webp" alt="LAMP: Learning Agentic Multidimensional Planning for Image Editing" loading="lazy" decoding="async"></noscript>
-                    <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
-                </button>
-                <div class="pub-info" lang="en">
-                    <h3><span class="pub-title-text">LAMP: Learning Agentic Multidimensional Planning for Image Editing</span> <span class="pub-venue preprint" title="arXiv preprint arXiv:2612.07127">Preprint</span></h3>
-                    <button class="author-toggle" type="button" aria-expanded="false">
-                        <span class="pub-authors">Yuheng Wang, Zhuohan Bao, <img src="me_at_dorm.jpg" width="16" height="16" alt=""><b>Runde Yang</b>, Qiran Zhang, Fengyuan Ran, Ruijie Shi, Qi He, Haijie Gu, Lei Xiao, Shijia E<sup>*</sup>, Chen Qian<sup>*</sup></span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
-                    </button>
-                    <div class="pub-actions"><a class="pub-btn" href="https://arxiv.org/abs/2612.07127" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><a class="pub-btn" href="https://github.com/Yanghuabei-design/LAMP-Tencent" aria-label="Code"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg><span>Code</span></a><button class="pub-btn" type="button" data-citation="LAMP_2026"><svg class="icon" aria-hidden="true"><use href="#icon-cite"/></svg><span>Cite</span></button></div>
-                    <p class="pub-summary" data-key="summary_LAMP_2026">LAMP predicts how each proposed image edit will affect text legibility, product appearance and brand consistency. It rolls back edits that damage details the user wants to keep.</p>
-                </div>
-            </article>
             <article class="pub-item" data-topics="multi reasoning">
-                <button type="button" class="pub-figure figure" aria-haspopup="dialog" aria-label="Zoom · Collaborative Learning and Reasoning over Model Slices">
+                <div class="paper-media"><button type="button" class="pub-figure figure" aria-haspopup="dialog" aria-label="Zoom · Collaborative Learning and Reasoning over Model Slices">
                     <img data-deferred-src="images/publications/slices.webp" alt="Collaborative Learning and Reasoning over Model Slices" loading="lazy" decoding="async" fetchpriority="low">
                     <noscript><img src="images/publications/slices.webp" alt="Collaborative Learning and Reasoning over Model Slices" loading="lazy" decoding="async"></noscript>
                     <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
                 </button>
+                    <a class="paper-stars" href="https://github.com/SJTUFreshman/collaborative-learning" target="_blank" rel="noopener noreferrer" aria-label="SJTUFreshman/collaborative-learning GitHub stars">
+                        <img src="https://img.shields.io/github/stars/SJTUFreshman/collaborative-learning?style=flat&amp;color=ffffff&amp;labelColor=f2f2f2&amp;label=Stars&amp;logo=github&amp;logoColor=181717" alt="GitHub Stars" height="20" loading="lazy" fetchpriority="low">
+                        <span aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>Stars <span>—</span></span>
+                    </a></div>
                 <div class="pub-info" lang="en">
-                    <h3><span class="pub-title-text">Collaborative Learning and Reasoning over Model Slices</span> <span class="pub-venue preprint" title="arXiv preprint arXiv:2610.12927">Preprint</span></h3>
+                    <h3><a class="paper-title" href="https://arxiv.org/abs/2610.12927"><span class="pub-title-text">Collaborative Learning and Reasoning over Model Slices</span></a> <span class="pub-venue preprint" title="arXiv preprint arXiv:2610.12927"><span class="lead-marker">◆</span> Preprint</span></h3>
                     <button class="author-toggle" type="button" aria-expanded="false">
-                        <span class="pub-authors"><b>Yuheng Wang</b><sup>†</sup>, <img src="me_at_dorm.jpg" width="16" height="16" alt=""><b>Runde Yang</b><sup>†</sup>, Zhuohan Bao, Qiran Zhang, Huatao Li, Yiyang Zheng, Lin Wu, Jingru Fan, Shu Yao, Yihan Li, Zhi Li, Chen Qian<sup>*</sup></span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
+                        <span class="pub-authors"><b>Yuheng Wang</b><sup>†</sup>, <b><img src="me_at_dorm.jpg" width="15" height="15" alt="">Runde Yang</b><sup>†</sup>, Zhuohan Bao, Qiran Zhang, Huatao Li, Yiyang Zheng, Lin Wu, Jingru Fan, Shu Yao, Yihan Li, Zhi Li, Chen Qian<sup>*</sup></span>
                     </button>
-                    <div class="pub-actions"><a class="pub-btn" href="https://arxiv.org/abs/2610.12927" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><button class="pub-btn" type="button" data-citation="ModelSlices_2026"><svg class="icon" aria-hidden="true"><use href="#icon-cite"/></svg><span>Cite</span></button></div>
+                    <div class="pub-actions"><a class="pub-btn" href="https://github.com/SJTUFreshman/collaborative-learning" aria-label="Code"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg><span>Code</span></a><a class="pub-btn" href="https://arxiv.org/abs/2610.12927" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><button class="pub-btn" type="button" data-citation="ModelSlices_2026"><svg class="icon" aria-hidden="true"><use href="#icon-cite"/></svg><span>Cite</span></button></div>
                     <p class="pub-summary" data-key="summary_ModelSlices_2026">We train smaller models to check one another’s reasoning while keeping the total parameter count close to that of a single large model.</p>
                 </div>
             </article>
             <article class="pub-item" data-topics="multi">
-                <button type="button" class="pub-figure figure" aria-haspopup="dialog" aria-label="Zoom · Generative Teaching via Code (TeachMaster)">
+                <div class="paper-media"><button type="button" class="pub-figure figure" aria-haspopup="dialog" aria-label="Zoom · Generative Teaching via Code (TeachMaster)">
                     <img data-deferred-src="images/publications/teachmaster.webp" alt="Generative Teaching via Code (TeachMaster)" loading="lazy" decoding="async" fetchpriority="low">
                     <noscript><img src="images/publications/teachmaster.webp" alt="Generative Teaching via Code (TeachMaster)" loading="lazy" decoding="async"></noscript>
                     <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
                 </button>
+                    <a class="paper-stars" href="https://github.com/AgenticOrgLab/TeachMaster" target="_blank" rel="noopener noreferrer" aria-label="AgenticOrgLab/TeachMaster GitHub stars">
+                        <img src="https://img.shields.io/github/stars/AgenticOrgLab/TeachMaster?style=flat&amp;color=ffffff&amp;labelColor=f2f2f2&amp;label=Stars&amp;logo=github&amp;logoColor=181717" alt="GitHub Stars" height="20" loading="lazy" fetchpriority="low">
+                        <span aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>Stars <span>—</span></span>
+                    </a></div>
                 <div class="pub-info" lang="en">
-                    <h3><span class="pub-title-text">Generative Teaching via Code (TeachMaster)</span> <span class="pub-venue">ACL 2026 Industry Track</span></h3>
+                    <h3><a class="paper-title" href="https://arxiv.org/abs/2601.04204v1"><span class="pub-title-text">Generative Teaching via Code (TeachMaster)</span></a> <span class="pub-venue">ACL 2026 Industry Track</span></h3>
                     <button class="author-toggle" type="button" aria-expanded="false">
-                        <span class="pub-authors">Yuheng Wang, <img src="me_at_dorm.jpg" width="16" height="16" alt=""><b>Runde Yang</b>, Lin Wu, Jie Zhang, Jingru Fan, Ruoyu Fu, Tianle Zhou, Huatao Li, Siheng Chen, Weinan E, Chen Qian<sup>*</sup></span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
+                        <span class="pub-authors">Yuheng Wang, <b><img src="me_at_dorm.jpg" width="15" height="15" alt="">Runde Yang</b>, Lin Wu, Jie Zhang, Jingru Fan, Ruoyu Fu, Tianle Zhou, Huatao Li, Siheng Chen, Weinan E, Chen Qian<sup>*</sup></span>
                     </button>
-                    <div class="pub-actions"><a class="pub-btn" href="https://arxiv.org/abs/2601.04204v1" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><button class="pub-btn" type="button" data-citation="Generative_2025"><svg class="icon" aria-hidden="true"><use href="#icon-cite"/></svg><span>Cite</span></button></div>
+                    <div class="pub-actions"><a class="pub-btn" href="https://github.com/AgenticOrgLab/TeachMaster" aria-label="Code"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg><span>Code</span></a><a class="pub-btn" href="https://arxiv.org/abs/2601.04204v1" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><button class="pub-btn" type="button" data-citation="Generative_2025"><svg class="icon" aria-hidden="true"><use href="#icon-cite"/></svg><span>Cite</span></button></div>
                     <p class="pub-summary" data-key="summary_Generative_2025">TeachMaster uses code to turn teaching goals into videos. Agents plan the lesson, generate visuals and review the result.</p>
                 </div>
             </article>
             <article class="pub-item" data-topics="reasoning benchmark">
-                <button type="button" class="pub-figure figure" aria-haspopup="dialog" aria-label="Zoom · PRISM: A Benchmark for Programmatic Spatial-Temporal Reasoning">
+                <div class="paper-media"><button type="button" class="pub-figure figure" aria-haspopup="dialog" aria-label="Zoom · PRISM: A Benchmark for Programmatic Spatial-Temporal Reasoning">
                     <img data-deferred-src="images/publications/prism.webp" alt="PRISM: A Benchmark for Programmatic Spatial-Temporal Reasoning" loading="lazy" decoding="async" fetchpriority="low">
                     <noscript><img src="images/publications/prism.webp" alt="PRISM: A Benchmark for Programmatic Spatial-Temporal Reasoning" loading="lazy" decoding="async"></noscript>
                     <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
                 </button>
+                    <a class="paper-stars" href="https://github.com/positionprivacy/PRISM" target="_blank" rel="noopener noreferrer" aria-label="positionprivacy/PRISM GitHub stars">
+                        <img src="https://img.shields.io/github/stars/positionprivacy/PRISM?style=flat&amp;color=ffffff&amp;labelColor=f2f2f2&amp;label=Stars&amp;logo=github&amp;logoColor=181717" alt="GitHub Stars" height="20" loading="lazy" fetchpriority="low">
+                        <span aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>Stars <span>—</span></span>
+                    </a></div>
                 <div class="pub-info" lang="en">
-                    <h3><span class="pub-title-text">PRISM: A Benchmark for Programmatic Spatial-Temporal Reasoning</span> <span class="pub-venue">NeurIPS 2026</span></h3>
+                    <h3><a class="paper-title" href="https://arxiv.org/abs/2605.19382"><span class="pub-title-text">PRISM: A Benchmark for Programmatic Spatial-Temporal Reasoning</span></a> <span class="pub-venue">NeurIPS 2026</span></h3>
                     <button class="author-toggle" type="button" aria-expanded="false">
-                        <span class="pub-authors">Qiran Zhang<sup>†</sup>, Yuheng Wang<sup>†</sup>, <img src="me_at_dorm.jpg" width="16" height="16" alt=""><b>Runde Yang</b>, Lin Wu, Jingru Fan, Shu Yao, Jie Zhang, Tianle Zhou, Huatao Li, Ruijie Shi, Yihan Li, Chen Qian<sup>*</sup></span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
+                        <span class="pub-authors">Qiran Zhang<sup>†</sup>, Yuheng Wang<sup>†</sup>, <b><img src="me_at_dorm.jpg" width="15" height="15" alt="">Runde Yang</b>, Lin Wu, Jingru Fan, Shu Yao, Jie Zhang, Tianle Zhou, Huatao Li, Ruijie Shi, Yihan Li, Chen Qian<sup>*</sup></span>
                     </button>
-                    <div class="pub-actions"><a class="pub-btn" href="https://arxiv.org/abs/2605.19382" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><a class="pub-btn" href="https://github.com/positionprivacy/PRISM" aria-label="Code"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg><span>Code</span></a><button class="pub-btn" type="button" data-citation="PRISM_2026"><svg class="icon" aria-hidden="true"><use href="#icon-cite"/></svg><span>Cite</span></button></div>
+                    <div class="pub-actions"><a class="pub-btn" href="https://github.com/positionprivacy/PRISM" aria-label="Code"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg><span>Code</span></a><a class="pub-btn" href="https://arxiv.org/abs/2605.19382" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><button class="pub-btn" type="button" data-citation="PRISM_2026"><svg class="icon" aria-hidden="true"><use href="#icon-cite"/></svg><span>Cite</span></button></div>
                     <p class="pub-summary" data-key="summary_PRISM_2026">PRISM tests whether generated code puts objects in the right place at the right time, using 10,372 bilingual instruction–code pairs across 437 subjects.</p>
                 </div>
             </article>
+            <article class="pub-item" data-topics="reasoning">
+                <div class="paper-media"><button type="button" class="pub-figure figure" aria-haspopup="dialog" aria-label="Zoom · LAMP: Learning Agentic Multidimensional Planning for Image Editing">
+                    <img data-deferred-src="images/publications/lamp.webp" alt="LAMP: Learning Agentic Multidimensional Planning for Image Editing" loading="lazy" decoding="async" fetchpriority="low">
+                    <noscript><img src="images/publications/lamp.webp" alt="LAMP: Learning Agentic Multidimensional Planning for Image Editing" loading="lazy" decoding="async"></noscript>
+                    <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
+                </button>
+                    <a class="paper-stars" href="https://github.com/Yanghuabei-design/LAMP-Tencent" target="_blank" rel="noopener noreferrer" aria-label="Yanghuabei-design/LAMP-Tencent GitHub stars">
+                        <img src="https://img.shields.io/github/stars/Yanghuabei-design/LAMP-Tencent?style=flat&amp;color=ffffff&amp;labelColor=f2f2f2&amp;label=Stars&amp;logo=github&amp;logoColor=181717" alt="GitHub Stars" height="20" loading="lazy" fetchpriority="low">
+                        <span aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>Stars <span>—</span></span>
+                    </a></div>
+                <div class="pub-info" lang="en">
+                    <h3><a class="paper-title" href="https://arxiv.org/abs/2612.07127"><span class="pub-title-text">LAMP: Learning Agentic Multidimensional Planning for Image Editing</span></a> <span class="pub-venue preprint" title="arXiv preprint arXiv:2612.07127">Preprint</span></h3>
+                    <button class="author-toggle" type="button" aria-expanded="false">
+                        <span class="pub-authors">Yuheng Wang, Zhuohan Bao, <b><img src="me_at_dorm.jpg" width="15" height="15" alt="">Runde Yang</b>, Qiran Zhang, Fengyuan Ran, Ruijie Shi, Qi He, Haijie Gu, Lei Xiao, Shijia E<sup>*</sup>, Chen Qian<sup>*</sup></span>
+                    </button>
+                    <div class="pub-actions"><a class="pub-btn" href="https://github.com/Yanghuabei-design/LAMP-Tencent" aria-label="Code"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg><span>Code</span></a><a class="pub-btn" href="https://arxiv.org/abs/2612.07127" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><button class="pub-btn" type="button" data-citation="LAMP_2026"><svg class="icon" aria-hidden="true"><use href="#icon-cite"/></svg><span>Cite</span></button></div>
+                    <p class="pub-summary" data-key="summary_LAMP_2026">LAMP predicts how each proposed image edit will affect text legibility, product appearance and brand consistency. It rolls back edits that damage details the user wants to keep.</p>
+                </div>
+            </article>
             <article class="pub-item" data-topics="multi">
-                <button type="button" class="pub-figure figure" aria-haspopup="dialog" aria-label="Zoom · AgentXRay: White-Boxing Agentic Systems via Workflow Reconstruction">
+                <div class="paper-media"><button type="button" class="pub-figure figure" aria-haspopup="dialog" aria-label="Zoom · AgentXRay: White-Boxing Agentic Systems via Workflow Reconstruction">
                     <img data-deferred-src="images/publications/agentxray.webp" alt="AgentXRay: White-Boxing Agentic Systems via Workflow Reconstruction" loading="lazy" decoding="async" fetchpriority="low">
                     <noscript><img src="images/publications/agentxray.webp" alt="AgentXRay: White-Boxing Agentic Systems via Workflow Reconstruction" loading="lazy" decoding="async"></noscript>
                     <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
                 </button>
+                    <a class="paper-stars" href="https://github.com/shiowen/AgentXRay" target="_blank" rel="noopener noreferrer" aria-label="shiowen/AgentXRay GitHub stars">
+                        <img src="https://img.shields.io/github/stars/shiowen/AgentXRay?style=flat&amp;color=ffffff&amp;labelColor=f2f2f2&amp;label=Stars&amp;logo=github&amp;logoColor=181717" alt="GitHub Stars" height="20" loading="lazy" fetchpriority="low">
+                        <span aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>Stars <span>—</span></span>
+                    </a></div>
                 <div class="pub-info" lang="en">
-                    <h3><span class="pub-title-text">AgentXRay: White-Boxing Agentic Systems via Workflow Reconstruction</span> <span class="pub-venue">ICML 2026</span></h3>
+                    <h3><a class="paper-title" href="https://arxiv.org/abs/2602.05353"><span class="pub-title-text">AgentXRay: White-Boxing Agentic Systems via Workflow Reconstruction</span></a> <span class="pub-venue">ICML 2026</span></h3>
                     <button class="author-toggle" type="button" aria-expanded="false">
-                        <span class="pub-authors">Ruijie Shi, Houbin Zhang, Yuecheng Han, Yuheng Wang, Jingru Fan, <img src="me_at_dorm.jpg" width="16" height="16" alt=""><b>Runde Yang</b>, Yufan Dang, Huatao Li, Dewen Liu, Yuan Cheng, Chen Qian<sup>*</sup></span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
+                        <span class="pub-authors">Ruijie Shi, Houbin Zhang, Yuecheng Han, Yuheng Wang, Jingru Fan, <b><img src="me_at_dorm.jpg" width="15" height="15" alt="">Runde Yang</b>, Yufan Dang, Huatao Li, Dewen Liu, Yuan Cheng, Chen Qian<sup>*</sup></span>
                     </button>
-                    <div class="pub-actions"><a class="pub-btn" href="https://arxiv.org/abs/2602.05353" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><button class="pub-btn" type="button" data-citation="AgentXRay_2026"><svg class="icon" aria-hidden="true"><use href="#icon-cite"/></svg><span>Cite</span></button></div>
+                    <div class="pub-actions"><a class="pub-btn" href="https://github.com/shiowen/AgentXRay" aria-label="Code"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg><span>Code</span></a><a class="pub-btn" href="https://arxiv.org/abs/2602.05353" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><button class="pub-btn" type="button" data-citation="AgentXRay_2026"><svg class="icon" aria-hidden="true"><use href="#icon-cite"/></svg><span>Cite</span></button></div>
                     <p class="pub-summary" data-key="summary_AgentXRay_2026">AgentXRay uses Monte Carlo tree search to reconstruct an editable agent workflow from a system’s inputs and outputs alone.</p>
                 </div>
             </article>
             <article class="pub-item" data-topics="mobile benchmark">
-                <button type="button" class="pub-figure figure" aria-haspopup="dialog" aria-label="Zoom · DevicesWorld: Benchmarking Cross-Device Agents in Heterogeneous Environments">
+                <div class="paper-media"><button type="button" class="pub-figure figure" aria-haspopup="dialog" aria-label="Zoom · DevicesWorld: Benchmarking Cross-Device Agents in Heterogeneous Environments">
                     <img data-deferred-src="images/publications/devicesworld.webp" alt="DevicesWorld: Benchmarking Cross-Device Agents in Heterogeneous Environments" loading="lazy" decoding="async" fetchpriority="low">
                     <noscript><img src="images/publications/devicesworld.webp" alt="DevicesWorld: Benchmarking Cross-Device Agents in Heterogeneous Environments" loading="lazy" decoding="async"></noscript>
                     <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
                 </button>
+                    <a class="paper-stars" href="https://github.com/AgenticOrgLab/DevicesWorld" target="_blank" rel="noopener noreferrer" aria-label="AgenticOrgLab/DevicesWorld GitHub stars">
+                        <img src="https://img.shields.io/github/stars/AgenticOrgLab/DevicesWorld?style=flat&amp;color=ffffff&amp;labelColor=f2f2f2&amp;label=Stars&amp;logo=github&amp;logoColor=181717" alt="GitHub Stars" height="20" loading="lazy" fetchpriority="low">
+                        <span aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>Stars <span>—</span></span>
+                    </a></div>
                 <div class="pub-info" lang="en">
-                    <h3><span class="pub-title-text">DevicesWorld: Benchmarking Cross-Device Agents in Heterogeneous Environments</span> <span class="pub-venue preprint" title="arXiv preprint arXiv:2607.13465">Preprint</span></h3>
+                    <h3><a class="paper-title" href="https://arxiv.org/abs/2607.13465"><span class="pub-title-text">DevicesWorld: Benchmarking Cross-Device Agents in Heterogeneous Environments</span></a> <span class="pub-venue preprint" title="arXiv preprint arXiv:2607.13465">Preprint</span></h3>
                     <button class="author-toggle" type="button" aria-expanded="false">
-                        <span class="pub-authors">Huatao Li, Xinwei Geng<sup>*</sup>, Yuheng Wang, Yutong Li, <img src="me_at_dorm.jpg" width="16" height="16" alt=""><b>Runde Yang</b>, Hantao Chen, Shu Yao, Jingru Fan, Xuhui Ren, Yuanyuan Zhao, Fei Huang, Chen Qian<sup>*</sup></span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
+                        <span class="pub-authors">Huatao Li, Xinwei Geng<sup>*</sup>, Yuheng Wang, Yutong Li, <b><img src="me_at_dorm.jpg" width="15" height="15" alt="">Runde Yang</b>, Hantao Chen, Shu Yao, Jingru Fan, Xuhui Ren, Yuanyuan Zhao, Fei Huang, Chen Qian<sup>*</sup></span>
                     </button>
-                    <div class="pub-actions"><a class="pub-btn" href="https://arxiv.org/abs/2607.13465" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><a class="pub-btn" href="https://github.com/AgenticOrgLab/DevicesWorld" aria-label="Code"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg><span>Code</span></a><button class="pub-btn" type="button" data-citation="DevicesWorld_2026"><svg class="icon" aria-hidden="true"><use href="#icon-cite"/></svg><span>Cite</span></button></div>
+                    <div class="pub-actions"><a class="pub-btn" href="https://github.com/AgenticOrgLab/DevicesWorld" aria-label="Code"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg><span>Code</span></a><a class="pub-btn" href="https://arxiv.org/abs/2607.13465" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><button class="pub-btn" type="button" data-citation="DevicesWorld_2026"><svg class="icon" aria-hidden="true"><use href="#icon-cite"/></svg><span>Cite</span></button></div>
                     <p class="pub-summary" data-key="summary_DevicesWorld_2026">DevicesWorld tests agents on 6,140 tasks spanning phones, desktops and IoT devices. The best of five systems completed just 12.5% of them.</p>
                 </div>
             </article>
             <article class="pub-item" data-topics="multi mobile">
-                <button type="button" class="pub-figure figure" aria-haspopup="dialog" aria-label="Zoom · AppCopilot: Toward General, Accurate, Long-Horizon, and Efficient Mobile Agent">
+                <div class="paper-media"><button type="button" class="pub-figure figure" aria-haspopup="dialog" aria-label="Zoom · AppCopilot: Toward General, Accurate, Long-Horizon, and Efficient Mobile Agent">
                     <img data-deferred-src="images/publications/appcopilot.webp" alt="AppCopilot: Toward General, Accurate, Long-Horizon, and Efficient Mobile Agent" loading="lazy" decoding="async" fetchpriority="low">
                     <noscript><img src="images/publications/appcopilot.webp" alt="AppCopilot: Toward General, Accurate, Long-Horizon, and Efficient Mobile Agent" loading="lazy" decoding="async"></noscript>
                     <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
                 </button>
+                    <a class="paper-stars" href="https://github.com/OpenBMB/AppCopilot" target="_blank" rel="noopener noreferrer" aria-label="OpenBMB/AppCopilot GitHub stars">
+                        <img src="https://img.shields.io/github/stars/OpenBMB/AppCopilot?style=flat&amp;color=ffffff&amp;labelColor=f2f2f2&amp;label=Stars&amp;logo=github&amp;logoColor=181717" alt="GitHub Stars" height="20" loading="lazy" fetchpriority="low">
+                        <span aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>Stars <span>—</span></span>
+                    </a></div>
                 <div class="pub-info" lang="en">
-                    <h3><span class="pub-title-text">AppCopilot: Toward General, Accurate, Long-Horizon, and Efficient Mobile Agent</span> <span class="pub-venue">Technical Report</span></h3>
+                    <h3><a class="paper-title" href="https://arxiv.org/abs/2509.02444"><span class="pub-title-text">AppCopilot: Toward General, Accurate, Long-Horizon, and Efficient Mobile Agent</span></a> <span class="pub-venue">Technical Report</span></h3>
                     <button class="author-toggle" type="button" aria-expanded="false">
-                        <span class="pub-authors">Jingru Fan<sup>†</sup>, Yufan Dang<sup>†</sup>, Jingyao Wu, Huatao Li, <img src="me_at_dorm.jpg" width="16" height="16" alt=""><b>Runde Yang</b>, Xiyuan Yang, Yuheng Wang, Chen Qian<sup>*</sup></span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
+                        <span class="pub-authors">Jingru Fan<sup>†</sup>, Yufan Dang<sup>†</sup>, Jingyao Wu, Huatao Li, <b><img src="me_at_dorm.jpg" width="15" height="15" alt="">Runde Yang</b>, Xiyuan Yang, Yuheng Wang, Chen Qian<sup>*</sup></span>
                     </button>
-                    <div class="pub-actions"><a class="pub-btn" href="https://arxiv.org/abs/2509.02444" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><a class="pub-btn" href="https://github.com/OpenBMB/AppCopilot" aria-label="Code"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg><span>Code</span></a><button class="pub-btn" type="button" data-citation="AppCopilot_2025"><svg class="icon" aria-hidden="true"><use href="#icon-cite"/></svg><span>Cite</span></button></div>
+                    <div class="pub-actions"><a class="pub-btn" href="https://github.com/OpenBMB/AppCopilot" aria-label="Code"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg><span>Code</span></a><a class="pub-btn" href="https://arxiv.org/abs/2509.02444" aria-label="Paper"><svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg><span>Paper</span></a><button class="pub-btn" type="button" data-citation="AppCopilot_2025"><svg class="icon" aria-hidden="true"><use href="#icon-cite"/></svg><span>Cite</span></button></div>
                     <p class="pub-summary" data-key="summary_AppCopilot_2025">Technical report for AppCopilot, which won the National Grand Prize and ranked first in its track at the Challenge Cup. The assistant learns from past interactions to complete tasks across apps and devices.</p>
                 </div>
             </article>
@@ -632,6 +661,7 @@ const i18n = {
         "experience_org": "School of Artificial Intelligence, Shanghai Jiao Tong University",
         "experience_present": "Present",
         "corresponding": "Corresponding author",
+        "lead": "Lead paper",
         "life_card_heading": "Keep Exploring",
         "life_card_contact": "Get in Touch",
         "hero_name": "Runde Yang",
@@ -654,10 +684,10 @@ const i18n = {
         "news_1_journal_body": "Saving a page for this day.\nPhotos, little stories, and scribbles will find their way here.\n\nThis is a journal preview; the real memories are still to come.",
         "news_1_journal_caption": "Photo placeholder · a memory goes here",
         "news_1_journal_image_alt": "Hand-drawn illustration standing in for a future journal photo",
-        "summary_LAMP_2026": "LAMP predicts how each proposed image edit will affect text legibility, product appearance and brand consistency. It rolls back edits that damage details the user wants to keep.",
         "summary_ModelSlices_2026": "We train smaller models to check one another’s reasoning while keeping the total parameter count close to that of a single large model.",
         "summary_Generative_2025": "TeachMaster uses code to turn teaching goals into videos. Agents plan the lesson, generate visuals and review the result.",
         "summary_PRISM_2026": "PRISM tests whether generated code puts objects in the right place at the right time, using 10,372 bilingual instruction–code pairs across 437 subjects.",
+        "summary_LAMP_2026": "LAMP predicts how each proposed image edit will affect text legibility, product appearance and brand consistency. It rolls back edits that damage details the user wants to keep.",
         "summary_AgentXRay_2026": "AgentXRay uses Monte Carlo tree search to reconstruct an editable agent workflow from a system’s inputs and outputs alone.",
         "summary_DevicesWorld_2026": "DevicesWorld tests agents on 6,140 tasks spanning phones, desktops and IoT devices. The best of five systems completed just 12.5% of them.",
         "summary_AppCopilot_2025": "Technical report for AppCopilot, which won the National Grand Prize and ranked first in its track at the Challenge Cup. The assistant learns from past interactions to complete tasks across apps and devices.",
@@ -715,6 +745,7 @@ const i18n = {
         "experience_org": "上海交通大学人工智能学院",
         "experience_present": "至今",
         "corresponding": "通讯作者",
+        "lead": "一作 / 共同一作",
         "life_card_heading": "继续探索",
         "life_card_contact": "联系我",
         "hero_name": "杨润德",
@@ -737,10 +768,10 @@ const i18n = {
         "news_1_journal_body": "先给这一天留一页。\n照片、当天的小事和随手画下的涂鸦，之后慢慢贴进来。\n\n这里是手账样式的占位演示，正式记录稍后补上。",
         "news_1_journal_caption": "照片占位 · 以后把回忆贴在这里",
         "news_1_journal_image_alt": "用于手账照片占位的手绘插画",
-        "summary_LAMP_2026": "把广告里的文字放大，会不会遮住商品？LAMP 先预测每种修改对文字、商品外观和品牌标识的影响，编辑后再检查，必要时回退。",
         "summary_ModelSlices_2026": "我们让多个小模型相互检查推理步骤，在接近单个大模型的参数预算下协作解题。",
         "summary_Generative_2025": "TeachMaster 以代码为中介，让多个智能体依次规划课程、生成演示画面、检查教学视频质量。",
         "summary_PRISM_2026": "代码能运行，画面中物体的位置和运动就一定正确吗？PRISM 用 437 个学科类别的 10,372 组中英文指令与代码对来检验这一点。",
+        "summary_LAMP_2026": "把广告里的文字放大，会不会遮住商品？LAMP 先预测每种修改对文字、商品外观和品牌标识的影响，编辑后再检查，必要时回退。",
         "summary_AgentXRay_2026": "AgentXRay 仅凭系统的输入与输出，通过蒙特卡洛树搜索重构出可查看、可编辑的智能体工作流。",
         "summary_DevicesWorld_2026": "DevicesWorld 包含 6,140 个涉及手机、桌面与物联网设备的跨设备任务。五个参评系统中，表现最好的也只完成了 12.5%。",
         "summary_AppCopilot_2025": "“挑战杯”国家级特等奖（赛道第一名）项目技术报告。AppCopilot 利用以往的交互经验，规划并执行跨应用、跨设备的多步任务。",
@@ -798,6 +829,7 @@ const i18n = {
         "experience_org": "上海交通大學人工智能學院",
         "experience_present": "至今",
         "corresponding": "通訊作者",
+        "lead": "一作 / 共同一作",
         "life_card_heading": "繼續探索",
         "life_card_contact": "聯絡我",
         "hero_name": "楊潤德",
@@ -820,10 +852,10 @@ const i18n = {
         "news_1_journal_body": "先給這一天留一頁。\n照片、當天的小事和隨手畫下的塗鴉，之後慢慢貼進來。\n\n這裡是手帳樣式的佔位示範，正式記錄稍後補上。",
         "news_1_journal_caption": "照片佔位 · 以後把回憶貼在這裡",
         "news_1_journal_image_alt": "用於手帳照片佔位的手繪插畫",
-        "summary_LAMP_2026": "把廣告裡的文字放大，會不會遮住商品？LAMP 先預測每種修改對文字、商品外觀和品牌標誌的影響，編輯後再檢查，必要時還原。",
         "summary_ModelSlices_2026": "我們讓多個小模型相互檢查推理過程，在接近單個大模型的參數預算下協作解題。",
         "summary_Generative_2025": "TeachMaster 以程式碼為中介，讓多個智能體依次規劃課程、產生演示畫面、檢查教學影片品質。",
         "summary_PRISM_2026": "程式碼能執行，畫面中物體的位置和運動就一定正確嗎？PRISM 用 437 個學科類別的 10,372 組中英文指令與程式碼配對來檢驗這一點。",
+        "summary_LAMP_2026": "把廣告裡的文字放大，會不會遮住商品？LAMP 先預測每種修改對文字、商品外觀和品牌標誌的影響，編輯後再檢查，必要時還原。",
         "summary_AgentXRay_2026": "AgentXRay 僅憑系統的輸入與輸出，透過蒙地卡羅樹搜尋重建出可查看、可編輯的智能體工作流程。",
         "summary_DevicesWorld_2026": "DevicesWorld 包含 6,140 個涉及手機、桌面與物聯網裝置的跨裝置任務。五個參評系統中，表現最好的也只完成了 12.5%。",
         "summary_AppCopilot_2025": "「挑戰盃」國家級特等獎（賽道第一名）專案技術報告。AppCopilot 利用以往的互動經驗，規劃並執行跨應用、跨裝置的多步任務。",
@@ -1109,10 +1141,10 @@ fetchWeather();
 
 /* ===== Citations ===== */
 const citations = {
-    "LAMP_2026": "@misc{wang2026lamplearningagenticmultidimensional,\n  title={LAMP: Learning Agentic Multidimensional Planning for Image Editing},\n  author={Yuheng Wang and Zhuohan Bao and Runde Yang and Qiran Zhang and Fengyuan Ran and Ruijie Shi and Qi He and Haijie Gu and Lei Xiao and Shijia E and Chen Qian},\n  year={2026},\n  eprint={2612.07127},\n  archivePrefix={arXiv},\n  primaryClass={cs.CV},\n  url={https://arxiv.org/abs/2612.07127}\n}",
     "ModelSlices_2026": "@misc{wang2026collaborativelearningslices,\n  title={Collaborative Learning and Reasoning over Model Slices},\n  author={Yuheng Wang and Runde Yang and Zhuohan Bao and Qiran Zhang and Huatao Li and Yiyang Zheng and Lin Wu and Jingru Fan and Shu Yao and Yihan Li and Zhi Li and Chen Qian},\n  year={2026},\n  eprint={2610.12927},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2610.12927}\n}",
     "Generative_2025": "@misc{wang2025generativeteachingcode,\n  title={Generative Teaching via Code},\n  author={Yuheng Wang and Runde Yang and Lin Wu and Jie Zhang and Jingru Fan and Ruoyu Fu and Tianle Zhou and Huatao Li and Siheng Chen and Weinan E and Chen Qian},\n  year={2025},\n  eprint={2601.04204},\n  archivePrefix={arXiv},\n  primaryClass={cs.CY},\n  url={https://arxiv.org/abs/2601.04204}\n}",
     "PRISM_2026": "@misc{zhang2026prismbenchmarkprogrammaticspatialtemporal,\n      title={PRISM: A Benchmark for Programmatic Spatial-Temporal Reasoning}, \n      author={Qiran Zhang and Yuheng Wang and Runde Yang and Lin Wu and Jingru Fan and Shu Yao and Jie Zhang and Tianle Zhou and Huatao Li and Ruijie Shi and Yihan Li and Chen Qian},\n      year={2026},\n      eprint={2605.19382},\n      archivePrefix={arXiv},\n      primaryClass={cs.AI},\n      url={https://arxiv.org/abs/2605.19382}, \n}",
+    "LAMP_2026": "@misc{wang2026lamplearningagenticmultidimensional,\n  title={LAMP: Learning Agentic Multidimensional Planning for Image Editing},\n  author={Yuheng Wang and Zhuohan Bao and Runde Yang and Qiran Zhang and Fengyuan Ran and Ruijie Shi and Qi He and Haijie Gu and Lei Xiao and Shijia E and Chen Qian},\n  year={2026},\n  eprint={2612.07127},\n  archivePrefix={arXiv},\n  primaryClass={cs.CV},\n  url={https://arxiv.org/abs/2612.07127}\n}",
     "AgentXRay_2026": "@misc{shi2026agentxraywhiteboxingagenticsystems,\n  title={AgentXRay: White-Boxing Agentic Systems via Workflow Reconstruction},\n  author={Ruijie Shi and Houbin Zhang and Yuecheng Han and Yuheng Wang and Jingru Fan and Runde Yang and Yufan Dang and Huatao Li and Dewen Liu and Yuan Cheng and Chen Qian},\n  year={2026},\n  eprint={2602.05353},\n  archivePrefix={arXiv},\n  primaryClass={cs.AI},\n  url={https://arxiv.org/abs/2602.05353}\n}",
     "DevicesWorld_2026": "@misc{li2026devicesworld,\n  title={DevicesWorld: Benchmarking Cross-Device Agents in Heterogeneous Environments},\n  author={Huatao Li and Xinwei Geng and Yuheng Wang and Yutong Li and Runde Yang and Hantao Chen and Shu Yao and Jingru Fan and Xuhui Ren and Yuanyuan Zhao and Fei Huang and Chen Qian},\n  year={2026},\n  eprint={2607.13465},\n  archivePrefix={arXiv},\n  primaryClass={cs.CL},\n  url={https://arxiv.org/abs/2607.13465}\n}",
     "AppCopilot_2025": "@misc{fan2025appcopilotgeneralaccuratelonghorizon,\n  title={AppCopilot: Toward General, Accurate, Long-Horizon, and Efficient Mobile Agent},\n  author={Jingru Fan and Yufan Dang and Jingyao Wu and Huatao Li and Runde Yang and Xiyuan Yang and Yuheng Wang and Chen Qian},\n  year={2025},\n  eprint={2509.02444},\n  archivePrefix={arXiv},\n  primaryClass={cs.AI},\n  url={https://arxiv.org/abs/2509.02444}\n}"
