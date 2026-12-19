@@ -8,7 +8,7 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_ROOTS = {'assets', 'documents', 'fonts', 'images'}
-ROOT_FILES = {'index.html', 'life.html', 'observatory.html', 'pet-cache-worker.js', 'me_at_dorm.jpg', 'official_portray.png'}
+ROOT_FILES = {'index.html', 'life.html', 'observatory.html', 'favicon.ico', 'pet-cache-worker.js', 'me_at_dorm.jpg', 'official_portray.png'}
 STATIC_SUFFIXES = {'.html', '.css', '.js', '.mjs', '.atm', '.wgd', '.wph', '.json', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg',
                    '.ico', '.woff', '.woff2', '.ttf', '.otf', '.pdf', '.md', '.txt', '.m4a', '.vtt'}
 MAX_FILES = 20000
@@ -98,6 +98,7 @@ def prepare(root, output):
     entries = public_files(root)
     entries['404.html'] = {'data': (
         '<!doctype html><html lang="en"><meta charset="utf-8"><title>Page not found</title>'
+        '<link rel="icon" href="/favicon.ico">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<h1>Page not found</h1><p><a href="/">Return home</a></p></html>\n').encode('utf-8')}
     entries['_headers'] = {'data': (

@@ -51,6 +51,7 @@ jobs:
             /images/
             /scripts/
             /index.html
+            /favicon.ico
             /life.html
             /observatory.html
             /site_content.json
